@@ -46,7 +46,7 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
               accessibilityLabel={`Filter insights by tag ${tag}`}
               hitSlop={6}
             >
-              <Text className="text-xs font-sansMedium text-text">{tag}</Text>
+              <Text className="text-base font-sansMedium text-text px-2 py-1/2">{tag}</Text>
             </Pressable>
           ))}
         </View>
