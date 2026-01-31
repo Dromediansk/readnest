@@ -1,0 +1,258 @@
+import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { Pressable, SectionList, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+
+import BookInsight from "@/components/BookInsight";
+import { useBooksStore } from "@/store/booksStore";
+import { useInsightsStore } from "@/store/insightsStore";
+import themeColors from "@/utils/colors";
+import type { Book } from "@/types/book";
+import type { Insight } from "@/types/insight";
+
+const normalize = (value: string) => value.trim().toLowerCase();
+
+type InsightsSection = {
+  bookId: string;
+  data: Insight[];
+};
+
+type InsightsHeaderProps = {
+  query: string;
+  setQuery: (value: string) => void;
+  hasActiveFilters: boolean;
+  clearFilters: () => void;
+  totalInsights: number;
+  filteredInsights: number;
+};
+
+const InsightsHeader = ({
+  query,
+  setQuery,
+  hasActiveFilters,
+  clearFilters,
+  totalInsights,
+  filteredInsights,
+}: InsightsHeaderProps) => {
+  const inputRef = useRef<TextInput>(null);
+
+  const handleClear = () => {
+    clearFilters();
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  return (
+    <View>
+      <View className="rounded-control border border-border bg-surface px-card">
+        <View className="flex-row items-center">
+          <TextInput
+            ref={inputRef}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search insights…"
+            placeholderTextColor={themeColors.text.placeholder}
+            className="flex-1 py-field text-base font-sans text-text"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          {hasActiveFilters ? (
+            <Pressable
+              onPress={handleClear}
+              hitSlop={10}
+              className="ml-2"
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Ionicons
+                name="close-circle"
+                size={20}
+                color={themeColors.text.muted}
+              />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+
+      <View className="mt-6 mb-3 flex-row items-center justify-between">
+        <Text className="text-base font-sansSemibold text-brand">
+          {hasActiveFilters
+            ? `${filteredInsights} Result${filteredInsights === 1 ? "" : "s"}`
+            : `${totalInsights} Insight${totalInsights === 1 ? "" : "s"} in Total`}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+export const InsightsTabScreen = () => {
+  const { books, hasHydrated: booksHydrated } = useBooksStore();
+  const { insights, hasHydrated: insightsHydrated } = useInsightsStore();
+
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
+
+  const filteredInsights = useMemo(() => {
+    const normalizedQuery = normalize(deferredQuery);
+
+    return insights.filter((insight) => {
+      const passesQuery = (() => {
+        if (!normalizedQuery) return true;
+
+        const content = normalize(insight.content ?? "");
+        if (content.includes(normalizedQuery)) return true;
+
+        const tags = insight.tags ?? [];
+        return tags.some((tag) => normalize(tag).includes(normalizedQuery));
+      })();
+
+      return passesQuery;
+    });
+  }, [deferredQuery, insights]);
+
+  const clearFilters = () => {
+    setQuery("");
+  };
+
+  const bookById = useMemo(() => {
+    const map = new Map<string, Book>();
+    for (const book of books) map.set(book.id, book);
+    return map;
+  }, [books]);
+
+  const sections: InsightsSection[] = useMemo(() => {
+    if (filteredInsights.length === 0) return [];
+
+    const grouped = new Map<string, Insight[]>();
+    const order: string[] = [];
+
+    // Preserve the insight ordering (and resulting section ordering)
+    // from the filtered list.
+    for (const insight of filteredInsights) {
+      if (!grouped.has(insight.bookId)) {
+        grouped.set(insight.bookId, []);
+        order.push(insight.bookId);
+      }
+
+      grouped.get(insight.bookId)!.push(insight);
+    }
+
+    return order
+      .map((bookId) => ({ bookId, data: grouped.get(bookId)! }))
+      .filter((section) => section.data.length > 0);
+  }, [filteredInsights]);
+
+  if (!booksHydrated || !insightsHydrated) {
+    return (
+      <View className="flex-1 items-center justify-center px-screen">
+        <Text className="text-sm font-sans text-text-muted">
+          Preparing your insights…
+        </Text>
+      </View>
+    );
+  }
+
+  const hasAnyInsights = insights.length > 0;
+  const hasActiveFilters = query.trim().length > 0;
+
+  return (
+    <View className="flex-1 bg-surface-screen py-screen">
+      <SectionList<Insight, InsightsSection>
+        sections={sections}
+        keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="px-screen pb-8"
+        stickySectionHeadersEnabled
+        ItemSeparatorComponent={() => <View className="h-3" />}
+        ListHeaderComponent={
+          <InsightsHeader
+            query={query}
+            setQuery={setQuery}
+            hasActiveFilters={hasActiveFilters}
+            clearFilters={clearFilters}
+            totalInsights={insights.length}
+            filteredInsights={filteredInsights.length}
+          />
+        }
+        renderSectionHeader={({ section }) => {
+          const book = bookById.get(section.bookId);
+
+          return (
+            <View className="pb-2 pt-5">
+              <View className="rounded-card border border-border bg-surface px-card py-3">
+                <View className="flex-row items-start justify-between gap-3">
+                  <View className="flex-1">
+                    <Text
+                      className="text-base font-sansSemibold text-text"
+                      numberOfLines={1}
+                    >
+                      {book?.title ?? "Unknown book"}
+                    </Text>
+                    {book?.author ? (
+                      <Text
+                        className="mt-0.5 text-sm font-sans text-text-muted"
+                        numberOfLines={1}
+                      >
+                        {book.author}
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View className="rounded-full bg-brand-subtle px-3 py-1">
+                    <Text className="text-xs font-sansSemibold text-brand">
+                      {section.data.length} insight
+                      {section.data.length === 1 ? "" : "s"}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          );
+        }}
+        renderItem={({ item }) => (
+          <View className="px-4">
+            <BookInsight bookId={item.bookId} insight={item} />
+          </View>
+        )}
+        ListEmptyComponent={() => {
+          if (!hasAnyInsights) {
+            return (
+              <View className="mt-3 rounded-card border border-border bg-surface px-card py-card">
+                <Text className="text-sm font-sans text-text-muted">
+                  No insights yet.
+                </Text>
+                <Text className="mt-1 text-sm font-sans text-text-subtle">
+                  Write an insight from a book to see it here.
+                </Text>
+              </View>
+            );
+          }
+
+          if (hasActiveFilters) {
+            return (
+              <View className="mt-3 rounded-card border border-border bg-surface px-card py-card">
+                <Text className="text-sm font-sans text-text-muted">
+                  No insights match your filters.
+                </Text>
+                <Pressable
+                  onPress={clearFilters}
+                  className="mt-4 self-center"
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear filters"
+                  hitSlop={10}
+                >
+                  <Text className="text-sm font-sansSemibold text-brand">
+                    Clear filters
+                  </Text>
+                </Pressable>
+              </View>
+            );
+          }
+
+          return <View className="h-3" />;
+        }}
+      />
+    </View>
+  );
+};
+
+export default InsightsTabScreen;

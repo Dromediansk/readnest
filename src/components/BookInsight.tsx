@@ -1,7 +1,7 @@
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { Insight } from "@/types/insight";
-import { toTime } from "@/utils/helpers";
+import { formatRelativeTime } from "@/utils/helpers";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { FC } from "react";
@@ -12,22 +12,66 @@ type BookInsightProps = {
   insight: Insight;
 };
 
-function formatInsightDate(value: string | undefined) {
-  const time = toTime(value);
-  if (!time) return undefined;
-
-  return new Date(time).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
   const { hasHydrated } = useBooksStore();
   const { deleteInsight } = useInsightsStore();
 
-  const dateLabel = formatInsightDate(insight.createdAt);
+  const nowMs = Date.now();
+  const dateLabel = formatRelativeTime(insight.createdAt, nowMs);
+
+  const content = (
+    <View className={hasHydrated ? undefined : "opacity-60"}>
+      <View className="flex-row items-start justify-between gap-3">
+        <Text className="flex-1 text-md font-sans text-text">
+          {insight.content}
+        </Text>
+        {dateLabel ? (
+          <Text className="text-xs font-sans text-text-subtle">
+            {dateLabel}
+          </Text>
+        ) : null}
+      </View>
+
+      <View className="mt-3 flex-row items-start justify-between gap-3">
+        <View className="flex-1 flex-row flex-wrap gap-2">
+          {insight.tags?.map((tag) => (
+            <View
+              key={`${insight.id}:${tag}`}
+              className="rounded-full border border-border bg-surface px-2 py-1"
+            >
+              <Text className="text-xs font-sansMedium text-text">{tag}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Pressable
+          onPress={(event) => {
+            event.stopPropagation?.();
+            if (!hasHydrated) return;
+
+            Alert.alert("Delete insight?", "This action can’t be undone.", [
+              { text: "Cancel", style: "cancel" },
+              {
+                text: "Delete",
+                style: "destructive",
+                onPress: () => deleteInsight(bookId, insight.id),
+              },
+            ]);
+          }}
+          disabled={!hasHydrated}
+          className={
+            hasHydrated
+              ? "rounded-control border border-border bg-surface p-2"
+              : "rounded-control border border-border bg-surface-muted p-2"
+          }
+          accessibilityRole="button"
+          accessibilityLabel="Delete insight"
+        >
+          <Ionicons name="trash-outline" size={18} />
+        </Pressable>
+      </View>
+    </View>
+  );
 
   return (
     <Pressable
@@ -43,57 +87,7 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
       accessibilityRole="button"
       accessibilityLabel="Edit insight"
     >
-      <View className={hasHydrated ? undefined : "opacity-60"}>
-        <View className="flex-row items-start justify-between gap-3">
-          <Text className="flex-1 text-sm font-sans text-text">
-            {insight.content}
-          </Text>
-          {dateLabel ? (
-            <Text className="text-xs font-sans text-text-subtle">
-              {dateLabel}
-            </Text>
-          ) : null}
-        </View>
-
-        <View className="mt-3 flex-row items-start justify-between gap-3">
-          <View className="flex-1 flex-row flex-wrap gap-2">
-            {insight.tags?.map((tag) => (
-              <View
-                key={`${insight.id}:${tag}`}
-                className="rounded-full border border-border bg-surface px-2 py-1"
-              >
-                <Text className="text-xs font-sansMedium text-text">{tag}</Text>
-              </View>
-            ))}
-          </View>
-
-          <Pressable
-            onPress={(event) => {
-              event.stopPropagation?.();
-              if (!hasHydrated) return;
-
-              Alert.alert("Delete insight?", "This action can’t be undone.", [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Delete",
-                  style: "destructive",
-                  onPress: () => deleteInsight(bookId, insight.id),
-                },
-              ]);
-            }}
-            disabled={!hasHydrated}
-            className={
-              hasHydrated
-                ? "rounded-control border border-border bg-surface p-2"
-                : "rounded-control border border-border bg-surface-muted p-2"
-            }
-            accessibilityRole="button"
-            accessibilityLabel="Delete insight"
-          >
-            <Ionicons name="trash-outline" size={18} />
-          </Pressable>
-        </View>
-      </View>
+      {content}
     </Pressable>
   );
 };

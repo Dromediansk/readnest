@@ -60,6 +60,18 @@ export const TabsLayout = () => {
       />
 
       <Tabs.Screen
+        name="insights"
+        options={{
+          title: "Insights",
+          headerTitleAlign: "left",
+          tabBarLabel: "Insights",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="bulb-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
         name="timeline"
         options={{
           title: "Timeline",

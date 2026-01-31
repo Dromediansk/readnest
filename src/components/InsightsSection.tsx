@@ -21,7 +21,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
   const insights = insightIds.length ? getInsightsByIds(insightIds) : [];
 
   const sortedInsights = [...insights].sort(
-    (a, b) => toTime(b.createdAt) - toTime(a.createdAt)
+    (a, b) => toTime(b.createdAt) - toTime(a.createdAt),
   );
 
   const insightsCountLabel =
@@ -32,7 +32,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
   return (
     <View className="flex-1 border border-border bg-surface px-card py-card">
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="text-md font-sansMedium text-brand font-bold">
+        <Text className="text-base font-sansSemibold text-brand">
           {insightsCountLabel}
         </Text>
       </View>

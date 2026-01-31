@@ -115,7 +115,7 @@ export const TimelineScreen = () => {
     recentInsights.length > 0 || recentFinishedBooks.length > 0;
 
   return (
-    <View className="flex-1 bg-surface-muted py-screen">
+    <View className="flex-1 bg-surface-screen py-screen">
       <FlatList
         data={events}
         keyExtractor={(item) => item.id}

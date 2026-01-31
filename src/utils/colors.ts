@@ -9,6 +9,7 @@ const themeColors = {
   surface: {
     DEFAULT: colors.white,
     muted: colors.slate[50],
+    screen: colors.gray[100],
   },
   text: {
     DEFAULT: colors.slate[900],

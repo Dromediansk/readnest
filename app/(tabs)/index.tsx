@@ -29,7 +29,7 @@ export const LibraryScreen = () => {
   })();
 
   return (
-    <View className="relative flex-1 px-2">
+    <View className="relative flex-1 px-2 bg-surface-screen">
       {!hasHydrated ? (
         <View className="flex-1 items-center justify-center px-2">
           <Text className="text-sm font-sans text-text-muted">
