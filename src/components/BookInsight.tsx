@@ -25,11 +25,6 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
         <Text className="flex-1 text-md font-sans text-text">
           {insight.content}
         </Text>
-        {dateLabel ? (
-          <Text className="text-xs font-sans text-text-subtle">
-            {dateLabel}
-          </Text>
-        ) : null}
       </View>
 
       <View className="mt-4 flex-row items-start justify-between gap-3">
@@ -46,7 +41,9 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
               accessibilityLabel={`Filter insights by tag ${tag}`}
               hitSlop={6}
             >
-              <Text className="text-base font-sansMedium text-text px-2 py-1/2">{tag}</Text>
+              <Text className="text-base font-sansMedium text-text px-2 py-1/2">
+                {tag}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -77,6 +74,12 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
           <Ionicons name="trash-outline" size={18} />
         </Pressable>
       </View>
+
+      {dateLabel ? (
+        <Text className="mt-2 self-end text-xs font-sans text-text-subtle">
+          {dateLabel}
+        </Text>
+      ) : null}
     </View>
   );
 
