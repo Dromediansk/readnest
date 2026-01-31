@@ -160,7 +160,7 @@ export const InsightsTabScreen = () => {
         sections={sections}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="px-screen pb-8"
+        contentContainerClassName="px-4 pb-8"
         stickySectionHeadersEnabled
         ItemSeparatorComponent={() => <View className="h-3" />}
         ListHeaderComponent={
