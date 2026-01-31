@@ -32,7 +32,7 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
         ) : null}
       </View>
 
-      <View className="mt-3 flex-row items-start justify-between gap-3">
+      <View className="mt-4 flex-row items-start justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap gap-2">
           {insight.tags?.map((tag) => (
             <Pressable
