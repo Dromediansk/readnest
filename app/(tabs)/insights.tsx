@@ -1,6 +1,7 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, SectionList, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
 
 import BookInsight from "@/components/BookInsight";
 import { useBooksStore } from "@/store/booksStore";
@@ -85,11 +86,25 @@ const InsightsHeader = ({
 };
 
 export const InsightsTabScreen = () => {
+  const { tag } = useLocalSearchParams<{ tag?: string | string[] }>();
   const { books, hasHydrated: booksHydrated } = useBooksStore();
   const { insights, hasHydrated: insightsHydrated } = useInsightsStore();
 
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
+
+  const tagParam = useMemo(() => {
+    if (!tag) return "";
+    return Array.isArray(tag) ? (tag[0] ?? "") : tag;
+  }, [tag]);
+
+  useEffect(() => {
+    const next = tagParam.trim();
+    if (!next) return;
+
+    setQuery(next);
+    router.setParams({ tag: undefined });
+  }, [tagParam]);
 
   const filteredInsights = useMemo(() => {
     const normalizedQuery = normalize(deferredQuery);

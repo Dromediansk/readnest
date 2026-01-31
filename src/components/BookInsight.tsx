@@ -35,12 +35,19 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
       <View className="mt-3 flex-row items-start justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap gap-2">
           {insight.tags?.map((tag) => (
-            <View
+            <Pressable
               key={`${insight.id}:${tag}`}
+              onPress={(event) => {
+                event.stopPropagation?.();
+                router.push({ pathname: "/insights", params: { tag } });
+              }}
               className="rounded-full border border-border bg-surface px-2 py-1"
+              accessibilityRole="button"
+              accessibilityLabel={`Filter insights by tag ${tag}`}
+              hitSlop={6}
             >
               <Text className="text-xs font-sansMedium text-text">{tag}</Text>
-            </View>
+            </Pressable>
           ))}
         </View>
 
