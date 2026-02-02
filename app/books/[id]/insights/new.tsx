@@ -49,9 +49,14 @@ const NewInsightModal = () => {
 
     if (best) {
       const labelCount = best.count;
+      const message =
+        labelCount === 1
+          ? `There is 1 insight that matches tag "${best.tag}". \nCheck it out?`
+          : `There are ${labelCount} insights that match tag "${best.tag}". \nCheck them out?`;
+
       requestAnimationFrame(() => {
         toast.show({
-          message: `There are ${labelCount} insight${labelCount === 1 ? "" : "s"} that match "${best.tag}". Check them out?`,
+          message,
           onAction: () =>
             router.push({ pathname: "/insights", params: { tag: best.tag } }),
           durationMs: 6500,
