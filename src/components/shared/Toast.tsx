@@ -162,7 +162,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
             <Text
               className="flex-1 text-base font-sansSemibold"
               style={{ color: themeColors.info.text }}
-              numberOfLines={2}
+              numberOfLines={3}
             >
               {toast.message}
             </Text>
