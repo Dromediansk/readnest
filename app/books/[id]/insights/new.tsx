@@ -7,6 +7,12 @@ import InsightForm, { type InsightFormHandle } from "@/components/InsightForm";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import themeColors from "@/utils/colors";
+import { useToast } from "@/components/shared/Toast";
+import {
+  buildInsightTagCounts,
+  normalizeTags,
+  pickBestCommonTag,
+} from "@/utils/tags";
 
 type NewInsightParams = {
   id: string;
@@ -17,7 +23,8 @@ const NewInsightModal = () => {
   const bookId = params.id;
 
   const { hasHydrated, getBookById } = useBooksStore();
-  const { addInsight } = useInsightsStore();
+  const { insights, addInsight } = useInsightsStore();
+  const toast = useToast();
 
   const book = bookId ? getBookById(bookId) : undefined;
 
@@ -29,8 +36,28 @@ const NewInsightModal = () => {
 
   const submitInsight = () => {
     if (!hasHydrated) return;
+
+    const candidateTags = normalizeTags(draftTags);
+    const best = (() => {
+      if (candidateTags.length === 0) return null;
+      const counts = buildInsightTagCounts(insights);
+      return pickBestCommonTag(candidateTags, counts);
+    })();
+
     addInsight(bookId, { content: draftContent, tags: draftTags });
     router.back();
+
+    if (best) {
+      const labelCount = best.count;
+      requestAnimationFrame(() => {
+        toast.show({
+          message: `There are ${labelCount} insight${labelCount === 1 ? "" : "s"} that match "${best.tag}". Want to check them out?`,
+          onAction: () =>
+            router.push({ pathname: "/insights", params: { tag: best.tag } }),
+          durationMs: 6500,
+        });
+      });
+    }
   };
 
   if (!bookId || !book) {

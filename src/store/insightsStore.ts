@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useBooksStore } from "@/store/booksStore";
 import type { Insight } from "@/types/insight";
 import { randomUUID } from "expo-crypto";
+import { normalizeTags } from "@/utils/tags";
 
 type InsightInput = {
   content: string;
@@ -23,7 +24,7 @@ type InsightsState = {
   updateInsight: (
     bookId: string,
     insightId: string,
-    updates: InsightUpdates
+    updates: InsightUpdates,
   ) => void;
   deleteInsight: (bookId: string, insightId: string) => void;
   setInsights: (insights: Insight[]) => void;
@@ -31,27 +32,6 @@ type InsightsState = {
   getInsightsByBookId: (bookId: string) => Insight[];
   getInsightsByIds: (ids: string[]) => Insight[];
 };
-
-function normalizeTags(tags: string[] | string | undefined): string[] {
-  const values = Array.isArray(tags)
-    ? tags
-    : typeof tags === "string"
-      ? tags.split(",")
-      : [];
-
-  const result: string[] = [];
-  const seen = new Set<string>();
-
-  for (const value of values) {
-    const normalized = value.trim().toLowerCase();
-    if (!normalized) continue;
-    if (seen.has(normalized)) continue;
-    seen.add(normalized);
-    result.push(normalized);
-  }
-
-  return result;
-}
 
 export const useInsightsStore = create<InsightsState>()(
   persist(
@@ -138,7 +118,7 @@ export const useInsightsStore = create<InsightsState>()(
         // 1) Remove the insight content from the global insights list.
         set((state) => ({
           insights: state.insights.filter(
-            (insight) => insight.id !== insightId
+            (insight) => insight.id !== insightId,
           ),
         }));
 
@@ -166,6 +146,6 @@ export const useInsightsStore = create<InsightsState>()(
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
-    }
-  )
+    },
+  ),
 );

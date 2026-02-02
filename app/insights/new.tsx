@@ -10,6 +10,12 @@ import themeColors from "@/utils/colors";
 import { sortBooksForList } from "@/utils/helpers";
 import { Book } from "@/types/book";
 import IconButton from "@/components/shared/IconButton";
+import { useToast } from "@/components/shared/Toast";
+import {
+  buildInsightTagCounts,
+  normalizeTags,
+  pickBestCommonTag,
+} from "@/utils/tags";
 
 const IOS_PICKER_HEIGHT = 140;
 const IOS_PICKER_Y_OFFSET = 24;
@@ -64,7 +70,8 @@ const BookPicker = ({
 
 const NewInsightModal = () => {
   const { books, hasHydrated } = useBooksStore();
-  const { addInsight } = useInsightsStore();
+  const { insights, addInsight } = useInsightsStore();
+  const toast = useToast();
 
   const formRef = useRef<InsightFormHandle>(null);
   const [canSubmit, setCanSubmit] = useState(false);
@@ -76,7 +83,7 @@ const NewInsightModal = () => {
   }, [sortedBooks]);
 
   const [selectedBookId, setSelectedBookId] = useState<string | undefined>(
-    undefined
+    undefined,
   );
 
   useEffect(() => {
@@ -150,11 +157,30 @@ const NewInsightModal = () => {
   const submitInsight = () => {
     if (!isFormReady || !effectiveSelectedBookId) return;
 
+    const candidateTags = normalizeTags(draftTags);
+    const best = (() => {
+      if (candidateTags.length === 0) return null;
+      const counts = buildInsightTagCounts(insights);
+      return pickBestCommonTag(candidateTags, counts);
+    })();
+
     addInsight(effectiveSelectedBookId, {
       content: draftContent,
       tags: draftTags,
     });
     router.back();
+
+    if (best) {
+      const labelCount = best.count;
+      requestAnimationFrame(() => {
+        toast.show({
+          message: `Nice — I found ${labelCount} insight${labelCount === 1 ? "" : "s"} that match "${best.tag}". Want to check them out?`,
+          onAction: () =>
+            router.push({ pathname: "/insights", params: { tag: best.tag } }),
+          durationMs: 6500,
+        });
+      });
+    }
   };
 
   return (

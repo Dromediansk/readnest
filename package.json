@@ -8,6 +8,7 @@
     "ios": "expo run:ios",
     "lint": "expo lint",
     "check-deps": "expo install --fix",
+    "prebuild": "expo prebuild --clean",
     "update:preview": "eas update --branch preview"
   },
   "dependencies": {
