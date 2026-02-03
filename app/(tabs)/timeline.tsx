@@ -12,6 +12,7 @@ import {
   sortByDateDesc,
 } from "@/utils/helpers";
 import { LAST_N_DAYS, TIMELINE_DAYS } from "@/utils/contants";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type TimelineEvent = {
   id: string;
@@ -115,69 +116,81 @@ export const TimelineScreen = () => {
     recentInsights.length > 0 || recentFinishedBooks.length > 0;
 
   return (
-    <View className="flex-1 bg-surface-screen py-screen">
+    <SafeAreaView className="flex-1 bg-surface-screen">
+      <View className="bg-surface-screen">
+        <View className="px-screen">
+          <View className="rounded-card border border-border bg-surface px-card py-card">
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="flex-1">
+                <Text className="text-base font-sansSemibold text-text">
+                  Last 3 months in your reading
+                </Text>
+                <Text className="mt-1 text-sm font-sans text-text-muted">
+                  A quick snapshot of your recent activity.
+                </Text>
+              </View>
+            </View>
+
+            {!hasRecentData ? (
+              <Text className="mt-3 text-sm font-sans text-text-muted">
+                Start reading and writing insights to see your summary.
+              </Text>
+            ) : (
+              <View className="mt-4">
+                <View className="flex-row gap-3">
+                  <View className="flex-1 rounded-control border border-info-border bg-info-bg px-card py-3">
+                    <Text className="text-xs font-sansMedium text-info-text">
+                      Insights written
+                    </Text>
+                    <Text className="mt-1 text-xl font-sansSemibold text-info-text">
+                      {recentInsights.length}
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 rounded-control border border-success-border bg-success-bg px-card py-3">
+                    <Text className="text-xs font-sansMedium text-success-text">
+                      Books finished
+                    </Text>
+                    <Text className="mt-1 text-xl font-sansSemibold text-success-text">
+                      {recentFinishedBooks.length}
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="mt-3 rounded-control border border-border bg-brand-subtle px-card py-3">
+                  <Text className="text-xs font-sansMedium text-brand">
+                    Most recent insight
+                  </Text>
+                  {!!mostRecentInsight ? (
+                    <Text
+                      className="mt-2 text-sm font-sans text-text"
+                      numberOfLines={3}
+                    >
+                      {mostRecentInsight.content}
+                    </Text>
+                  ) : (
+                    <Text className="mt-2 text-sm font-sans text-text-muted">
+                      No insights in the last 3 months.
+                    </Text>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View className="px-screen">
+          <Text className="mt-5 mb-3 text-base font-sansSemibold text-text">
+            Activity in the last {TIMELINE_DAYS} days
+          </Text>
+        </View>
+      </View>
+
       <FlatList
         data={events}
         keyExtractor={(item) => item.id}
         contentContainerClassName="px-screen pb-8"
         ItemSeparatorComponent={() => <View className="h-3" />}
-        ListHeaderComponent={() => (
-          <View>
-            <View className="rounded-card border border-border bg-surface px-card py-card">
-              <Text className="text-base font-sansSemibold text-text">
-                Last 3 months in your reading
-              </Text>
-
-              {!hasRecentData ? (
-                <Text className="mt-3 text-sm font-sans text-text-muted">
-                  Start reading and writing insights to see your summary.
-                </Text>
-              ) : (
-                <View className="mt-3">
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-sm font-sans text-text-muted">
-                      Insights written
-                    </Text>
-                    <Text className="text-sm font-sansSemibold text-text">
-                      {recentInsights.length}
-                    </Text>
-                  </View>
-
-                  <View className="mt-2 flex-row items-center justify-between">
-                    <Text className="text-sm font-sans text-text-muted">
-                      Books finished
-                    </Text>
-                    <Text className="text-sm font-sansSemibold text-text">
-                      {recentFinishedBooks.length}
-                    </Text>
-                  </View>
-
-                  <View className="mt-4">
-                    <Text className="text-sm font-sans text-text-muted">
-                      Most recent insight
-                    </Text>
-                    {!!mostRecentInsight ? (
-                      <Text
-                        className="mt-2 text-sm font-sans text-text"
-                        numberOfLines={2}
-                      >
-                        {mostRecentInsight.content}
-                      </Text>
-                    ) : (
-                      <Text className="mt-2 text-sm font-sans text-text-subtle">
-                        No insights in the last 3 months.
-                      </Text>
-                    )}
-                  </View>
-                </View>
-              )}
-            </View>
-
-            <Text className="mt-6 mb-3 text-base font-sansSemibold text-text">
-              Activity in the last {TIMELINE_DAYS} days
-            </Text>
-          </View>
-        )}
         renderItem={({ item }) => {
           const relative = formatRelativeTime(item.createdAt, nowMs);
 
@@ -233,7 +246,7 @@ export const TimelineScreen = () => {
           );
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

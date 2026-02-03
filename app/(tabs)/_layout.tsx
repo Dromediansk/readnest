@@ -62,6 +62,7 @@ export const TabsLayout = () => {
       <Tabs.Screen
         name="insights"
         options={{
+          headerShown: false,
           title: "Insights",
           headerTitleAlign: "left",
           tabBarLabel: "Insights",
@@ -74,6 +75,7 @@ export const TabsLayout = () => {
       <Tabs.Screen
         name="timeline"
         options={{
+          headerShown: false,
           title: "Timeline",
           headerTitleAlign: "left",
           tabBarLabel: "Timeline",

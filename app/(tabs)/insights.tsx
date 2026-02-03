@@ -9,6 +9,7 @@ import { useInsightsStore } from "@/store/insightsStore";
 import themeColors from "@/utils/colors";
 import type { Book } from "@/types/book";
 import type { Insight } from "@/types/insight";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const normalize = (value: string) => value.trim().toLowerCase();
 
@@ -74,7 +75,7 @@ const InsightsHeader = ({
         </View>
       </View>
 
-      <View className="mt-6 mb-3 flex-row items-center justify-between">
+      <View className="mt-6 flex-row items-center justify-between">
         <Text className="text-base font-sansSemibold text-brand">
           {hasActiveFilters
             ? `${filteredInsights} Result${filteredInsights === 1 ? "" : "s"}`
@@ -170,7 +171,18 @@ export const InsightsTabScreen = () => {
   const hasActiveFilters = query.trim().length > 0;
 
   return (
-    <View className="flex-1 bg-surface-screen py-screen">
+    <SafeAreaView className="flex-1 bg-surface-screen py-screen">
+      <View className="px-4 pb-4">
+        <InsightsHeader
+          query={query}
+          setQuery={setQuery}
+          hasActiveFilters={hasActiveFilters}
+          clearFilters={clearFilters}
+          totalInsights={insights.length}
+          filteredInsights={filteredInsights.length}
+        />
+      </View>
+
       <SectionList<Insight, InsightsSection>
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -178,21 +190,11 @@ export const InsightsTabScreen = () => {
         contentContainerClassName="px-4 pb-8"
         stickySectionHeadersEnabled
         ItemSeparatorComponent={() => <View className="h-3" />}
-        ListHeaderComponent={
-          <InsightsHeader
-            query={query}
-            setQuery={setQuery}
-            hasActiveFilters={hasActiveFilters}
-            clearFilters={clearFilters}
-            totalInsights={insights.length}
-            filteredInsights={filteredInsights.length}
-          />
-        }
         renderSectionHeader={({ section }) => {
           const book = bookById.get(section.bookId);
 
           return (
-            <View className="pb-2 pt-5">
+            <View className="pb-2">
               <View className="rounded-card border border-border bg-surface px-card py-3">
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1">
@@ -266,7 +268,7 @@ export const InsightsTabScreen = () => {
           return <View className="h-3" />;
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
