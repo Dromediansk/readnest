@@ -46,10 +46,11 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
       {sortedInsights.length === 0 ? (
         <View className="mt-4 rounded-card border border-border bg-surface-muted px-card py-card">
           <Text className="text-sm font-sansSemibold text-text">
-            No insights yet
+            This is where patterns begin
           </Text>
           <Text className="mt-2 text-sm font-sans text-text-muted">
-            Your personal insights and ideas for this book will show up here.
+            Insights connect across books by tags. Your future ideas start with
+            the first one.
           </Text>
 
           <Pressable
@@ -70,6 +71,11 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
             }
           >
             <View className="flex-row gap-2">
+              <Ionicons
+                name="bulb"
+                size={16}
+                color={themeColors.text.inverse}
+              />
               <Text
                 className={
                   hasHydrated
@@ -77,13 +83,8 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
                     : "text-center text-sm font-sansSemibold text-text-subtle"
                 }
               >
-                Add first insight
+                Write an insight
               </Text>
-              <Ionicons
-                name="bulb"
-                size={16}
-                color={themeColors.text.inverse}
-              />
             </View>
           </Pressable>
         </View>

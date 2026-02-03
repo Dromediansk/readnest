@@ -50,11 +50,27 @@ export const LibraryScreen = () => {
           ListEmptyComponent={() => (
             <View className="mt-10 items-center">
               <Text className="text-base font-sansMedium text-text">
-                No books yet
+                Your reading journey starts here
               </Text>
-              <Text className="mt-2 text-sm font-sans text-text-muted">
-                Add your first book to get started.
+              <Text className="mt-4 mx-6 text-md font-sans text-text-muted">
+                Track what you read and capture the ideas that stay with you
+                long after.
               </Text>
+
+              <Pressable
+                onPress={() => router.push("/add-book")}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Add your first book"
+                className="mt-6 self-center rounded-control bg-brand px-3 py-2"
+              >
+                <View className="flex-row items-center gap-2">
+                  <Ionicons name="book" size={18} color={colors.text.inverse} />
+                  <Text className="text-center text-sm font-sansSemibold text-text-inverse">
+                    Add your first book
+                  </Text>
+                </View>
+              </Pressable>
             </View>
           )}
         />

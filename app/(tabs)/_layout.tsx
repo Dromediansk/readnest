@@ -29,30 +29,35 @@ export const TabsLayout = () => {
       <Tabs.Screen
         name="index"
         options={{
-          title: hasHydrated
-            ? `${books.length} book${books.length === 1 ? "" : "s"}`
-            : "Loading…",
+          title: !hasHydrated
+            ? "Loading…"
+            : books.length === 0
+              ? "Library"
+              : `${books.length} book${books.length === 1 ? "" : "s"}`,
           headerTitleAlign: "left",
           tabBarLabel: "Library",
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.push("/add-book")}
-              accessibilityRole="button"
-              accessibilityLabel="Add a new book"
-              style={{ marginRight: 12 }}
-              hitSlop={10}
-            >
-              <Text
-                style={{
-                  color: colors.brand.DEFAULT,
-                  fontFamily: "Montserrat_600SemiBold",
-                  fontSize: 16,
-                }}
-              >
-                New book
-              </Text>
-            </Pressable>
-          ),
+          headerRight:
+            hasHydrated && books.length === 0
+              ? undefined
+              : () => (
+                  <Pressable
+                    onPress={() => router.push("/add-book")}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add a new book"
+                    style={{ marginRight: 12 }}
+                    hitSlop={10}
+                  >
+                    <Text
+                      style={{
+                        color: colors.brand.DEFAULT,
+                        fontFamily: "Montserrat_600SemiBold",
+                        fontSize: 16,
+                      }}
+                    >
+                      New book
+                    </Text>
+                  </Pressable>
+                ),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="library-outline" size={size} color={color} />
           ),
