@@ -3,30 +3,46 @@ import { router, Stack } from "expo-router";
 
 import IconButton from "@/components/shared/IconButton";
 
-const PRIVACY_POLICY_PLACEHOLDER = `Privacy Policy (Placeholder)
+const PRIVACY_POLICY = `
+This app respects your privacy and is designed to work without collecting personal data.
 
-We’re still preparing the final Privacy Policy text.
+Data Collection
 
-For now, this screen is a placeholder so we can validate the UI and the in-app flow.
+The app does not collect, transmit, or store any personal data on external servers.
 
-What we plan to cover here:
-• What data the app stores on your device
-• Whether any data is sent to our servers
-• How you can request deletion or export
-• How we handle analytics and crash reports (if enabled)
-• Contact information
+All books, insights, tags, and activity data are stored locally on your device.
 
-Data storage
-Readnest currently focuses on offline-first functionality. Your library and insights are stored on your device.
+Data Storage
 
-Network
-If and when online features are introduced, we’ll describe what’s sent, why, and how it’s protected.
+Your data remains on your device and is not accessible to the developer.
+If you delete the app, all stored data is permanently removed.
 
-Your choices
-You can contact us any time if you have questions about privacy.
+Third-Party Services
 
-Last updated
-TBD`;
+The app does not use third-party analytics, advertising, or tracking services.
+
+Payments (if you add donations)
+
+Optional in-app purchases are processed by Apple / Google according to their privacy policies.
+The app does not receive or store payment information.
+
+Your Control
+
+You are fully in control of your data.
+There is currently no account system or cloud synchronization.
+
+Changes to This Policy
+
+If privacy-related features are added in the future, this policy will be updated and users will be informed.
+
+Contact
+
+If you have questions about privacy, you can contact:
+
+Bitloom s. r. o.
+Email: info@bitloom.sk
+
+Last updated: 10.02.2026`;
 
 export const PrivacyPolicyModal = () => {
   return (
@@ -56,7 +72,7 @@ export const PrivacyPolicyModal = () => {
       >
         <View className="rounded-card border border-border bg-surface px-card py-card">
           <Text className="text-sm font-sans text-text leading-6">
-            {PRIVACY_POLICY_PLACEHOLDER}
+            {PRIVACY_POLICY}
           </Text>
         </View>
       </ScrollView>

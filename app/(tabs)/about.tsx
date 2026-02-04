@@ -85,10 +85,7 @@ export const AboutTabScreen = () => {
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert(
-        "Unable to open Email app",
-        `\nEmail us at ${CONTACT_EMAIL}`,
-      );
+      Alert.alert("Unable to open Email app", `\nEmail us at ${CONTACT_EMAIL}`);
     }
   };
 
@@ -139,7 +136,7 @@ export const AboutTabScreen = () => {
 
       <View className="mt-auto">
         <Text className="text-center text-xs font-sans text-text-muted">
-          Made by Bitloom s. r. o.
+          Made by Bitloom
         </Text>
       </View>
     </View>
