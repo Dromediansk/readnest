@@ -1,8 +1,8 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
+import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
-import * as Linking from "expo-linking";
 import Constants from "expo-constants";
 
 import themeColors from "@/utils/colors";
@@ -13,17 +13,10 @@ type RowProps = {
   title: string;
   subtitle?: string;
   onPress?: () => void;
-  right?: ReactNode;
   accessibilityLabel?: string;
 };
 
-const Row = ({
-  title,
-  subtitle,
-  onPress,
-  right,
-  accessibilityLabel,
-}: RowProps) => {
+const Row = ({ title, subtitle, onPress, accessibilityLabel }: RowProps) => {
   const content = (
     <View className="flex-row items-center justify-between gap-3">
       <View className="flex-1">
@@ -35,7 +28,7 @@ const Row = ({
         ) : null}
       </View>
 
-      {right ?? (
+      {onPress && (
         <Ionicons
           name="chevron-forward"
           size={18}
@@ -90,14 +83,12 @@ export const AboutTabScreen = () => {
     const url = `mailto:${CONTACT_EMAIL}`;
 
     try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (!canOpen) {
-        Alert.alert("Unable to open Mail", `Email us at ${CONTACT_EMAIL}`);
-        return;
-      }
       await Linking.openURL(url);
     } catch {
-      Alert.alert("Unable to open Mail", `Email us at ${CONTACT_EMAIL}`);
+      Alert.alert(
+        "Unable to open Email app",
+        `\nEmail us at ${CONTACT_EMAIL}`,
+      );
     }
   };
 
@@ -119,14 +110,13 @@ export const AboutTabScreen = () => {
         </View>
       </View>
 
-      <View className="rounded-card border border-border bg-surface px-card py-card">
-        <Text className="text-lg font-sansSemibold text-text">{appName}</Text>
-        {versionLabel ? (
-          <Text className="mt-1 text-sm font-sans text-text-muted">
-            Version {versionLabel}
-          </Text>
-        ) : null}
-      </View>
+      <Row
+        title={appName}
+        subtitle={versionLabel ? `Version ${versionLabel}` : undefined}
+        accessibilityLabel={
+          versionLabel ? `${appName}, version ${versionLabel}` : appName
+        }
+      />
 
       <Text className="mt-8 mb-3 text-sm font-sansSemibold text-text-subtle">
         Legal
@@ -147,7 +137,7 @@ export const AboutTabScreen = () => {
         accessibilityLabel={`Email ${CONTACT_EMAIL}`}
       />
 
-      <View className="mt-auto pt-10">
+      <View className="mt-auto">
         <Text className="text-center text-xs font-sans text-text-muted">
           Made by Bitloom s. r. o.
         </Text>
