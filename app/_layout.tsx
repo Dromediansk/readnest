@@ -70,6 +70,11 @@ export const RootLayout = () => {
                   name="books/[id]/edit"
                   options={{ title: "Edit Book" }}
                 />
+
+                <Stack.Screen
+                  name="privacy-policy"
+                  options={{ presentation: "modal" }}
+                />
               </Stack>
             </>
           </ToastProvider>

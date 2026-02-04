@@ -89,6 +89,22 @@ export const TabsLayout = () => {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: "About",
+          headerTitleAlign: "left",
+          tabBarLabel: "About",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="information-circle-outline"
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 };
