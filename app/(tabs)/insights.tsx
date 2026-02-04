@@ -3,19 +3,19 @@ import { Pressable, SectionList, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
-import BookInsight from "@/components/BookInsight";
+import { Insight } from "@/components/Insight";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import themeColors from "@/utils/colors";
 import type { Book } from "@/types/book";
-import type { Insight } from "@/types/insight";
+import type { Insight as InsightType } from "@/types/insight";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const normalize = (value: string) => value.trim().toLowerCase();
 
 type InsightsSection = {
   bookId: string;
-  data: Insight[];
+  data: InsightType[];
 };
 
 type InsightsHeaderProps = {
@@ -138,7 +138,7 @@ export const InsightsTabScreen = () => {
   const sections: InsightsSection[] = useMemo(() => {
     if (filteredInsights.length === 0) return [];
 
-    const grouped = new Map<string, Insight[]>();
+    const grouped = new Map<string, InsightType[]>();
     const order: string[] = [];
 
     // Preserve the insight ordering (and resulting section ordering)
@@ -183,7 +183,7 @@ export const InsightsTabScreen = () => {
         />
       </View>
 
-      <SectionList<Insight, InsightsSection>
+      <SectionList<InsightType, InsightsSection>
         sections={sections}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
@@ -227,7 +227,7 @@ export const InsightsTabScreen = () => {
         }}
         renderItem={({ item }) => (
           <View className="px-4">
-            <BookInsight bookId={item.bookId} insight={item} />
+            <Insight bookId={item.bookId} insight={item} />
           </View>
         )}
         ListEmptyComponent={() => {

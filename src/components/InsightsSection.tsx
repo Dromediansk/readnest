@@ -5,7 +5,7 @@ import { toTime } from "@/utils/helpers";
 import { router } from "expo-router";
 import { FC } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import BookInsight from "./BookInsight";
+import { Insight } from "./Insight";
 import { Ionicons } from "@expo/vector-icons";
 import themeColors from "@/utils/colors";
 
@@ -98,7 +98,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
         >
           {sortedInsights.map((insight) => {
             return (
-              <BookInsight
+              <Insight
                 key={insight.id}
                 bookId={id}
                 insight={insight}

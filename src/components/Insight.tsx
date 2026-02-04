@@ -1,19 +1,19 @@
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import { Insight } from "@/types/insight";
+import { Insight as InsightType } from "@/types/insight";
 import { formatRelativeTime } from "@/utils/helpers";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { FC } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 
-type BookInsightProps = {
+type InsightProps = {
   bookId: string;
-  insight: Insight;
+  insight: InsightType;
   onTagPress?: (tag: string) => void;
 };
 
-const BookInsight: FC<BookInsightProps> = ({ bookId, insight, onTagPress }) => {
+export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
   const { hasHydrated } = useBooksStore();
   const { deleteInsight } = useInsightsStore();
 
@@ -113,5 +113,3 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight, onTagPress }) => {
     </Pressable>
   );
 };
-
-export default BookInsight;
