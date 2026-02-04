@@ -10,9 +10,10 @@ import { Alert, Pressable, Text, View } from "react-native";
 type BookInsightProps = {
   bookId: string;
   insight: Insight;
+  onTagPress?: (tag: string) => void;
 };
 
-const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
+const BookInsight: FC<BookInsightProps> = ({ bookId, insight, onTagPress }) => {
   const { hasHydrated } = useBooksStore();
   const { deleteInsight } = useInsightsStore();
 
@@ -29,23 +30,34 @@ const BookInsight: FC<BookInsightProps> = ({ bookId, insight }) => {
 
       <View className="mt-4 flex-row items-start justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap gap-2">
-          {insight.tags?.map((tag) => (
-            <Pressable
-              key={`${insight.id}:${tag}`}
-              onPress={(event) => {
-                event.stopPropagation?.();
-                router.push({ pathname: "/insights", params: { tag } });
-              }}
-              className="rounded-full border border-border bg-surface px-2 py-1"
-              accessibilityRole="button"
-              accessibilityLabel={`Filter insights by tag ${tag}`}
-              hitSlop={6}
-            >
-              <Text className="text-base font-sansMedium text-text px-2 py-1/2">
-                {tag}
-              </Text>
-            </Pressable>
-          ))}
+          {insight.tags?.map((tag) =>
+            onTagPress ? (
+              <Pressable
+                key={`${insight.id}:${tag}`}
+                onPress={(event) => {
+                  event.stopPropagation?.();
+                  onTagPress(tag);
+                }}
+                className="rounded-full border border-border bg-surface px-2 py-1"
+                accessibilityRole="button"
+                accessibilityLabel={`Filter insights by tag ${tag}`}
+                hitSlop={6}
+              >
+                <Text className="text-base font-sansMedium text-text px-2 py-1/2">
+                  {tag}
+                </Text>
+              </Pressable>
+            ) : (
+              <View
+                key={`${insight.id}:${tag}`}
+                className="rounded-full border border-border bg-surface px-2 py-1"
+              >
+                <Text className="text-base font-sansMedium text-text px-2 py-1/2">
+                  {tag}
+                </Text>
+              </View>
+            ),
+          )}
         </View>
 
         <Pressable

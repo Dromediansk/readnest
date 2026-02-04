@@ -98,7 +98,14 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
         >
           {sortedInsights.map((insight) => {
             return (
-              <BookInsight key={insight.id} bookId={id} insight={insight} />
+              <BookInsight
+                key={insight.id}
+                bookId={id}
+                insight={insight}
+                onTagPress={(tag) =>
+                  router.push({ pathname: "/insights", params: { tag } })
+                }
+              />
             );
           })}
         </ScrollView>

@@ -5,14 +5,14 @@ import { isWithinLastNDays, sortByDateDesc } from "@/utils/helpers";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
-const nowMs = Date.now();
-
 const TimelineHeader = () => {
   const { books } = useBooksStore();
   const { insights } = useInsightsStore();
 
   const { recentInsights, recentFinishedBooks, mostRecentInsight } =
     useMemo(() => {
+      const nowMs = Date.now();
+
       const recentInsights = insights.filter((insight) =>
         isWithinLastNDays(insight.createdAt, LAST_N_DAYS, nowMs),
       );
