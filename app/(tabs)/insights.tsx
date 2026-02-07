@@ -46,6 +46,12 @@ const InsightsHeader = ({
     <View>
       <View className="rounded-control border border-border bg-surface px-card">
         <View className="flex-row items-center">
+          <Ionicons
+            name="search"
+            size={20}
+            color={themeColors.text.muted}
+            style={{ marginRight: 8 }}
+          />
           <TextInput
             ref={inputRef}
             value={query}
