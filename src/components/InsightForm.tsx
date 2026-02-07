@@ -44,7 +44,7 @@ const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
       bookPicker,
       onCanSubmitChange,
     },
-    ref
+    ref,
   ) => {
     const canSubmit =
       isReady &&
@@ -66,7 +66,7 @@ const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
       () => ({
         submit: handleSubmit,
       }),
-      [handleSubmit]
+      [handleSubmit],
     );
 
     return (
@@ -87,7 +87,7 @@ const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
             <TextInput
               value={draftContent}
               onChangeText={setDraftContent}
-              placeholder="Write an idea you want to remember…"
+              placeholder="What stood out to you in the book? What ideas do you want to remember or act on?"
               placeholderTextColor={themeColors.text.placeholder}
               className="rounded-control border border-border bg-surface px-card py-field text-base font-sans text-text h-48"
               multiline
@@ -123,7 +123,7 @@ const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
         </View>
       </KeyboardAwareScrollView>
     );
-  }
+  },
 );
 
 InsightForm.displayName = "InsightForm";

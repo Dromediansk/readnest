@@ -52,7 +52,7 @@ export const LibraryScreen = () => {
               <Text className="text-base font-sansMedium text-text">
                 Your reading journey starts here
               </Text>
-              <Text className="mt-4 mx-6 text-md font-sans text-text-muted">
+              <Text className="my-4 mx-6 text-md font-sans text-text-muted text-center">
                 Track what you read and capture the ideas that stay with you
                 long after.
               </Text>

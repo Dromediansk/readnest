@@ -45,12 +45,11 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
 
       {sortedInsights.length === 0 ? (
         <View className="mt-4 rounded-card border border-border bg-surface-muted px-card py-card">
-          <Text className="text-sm font-sansSemibold text-text">
+          <Text className="text-base font-sansSemibold text-text text-center">
             This is where patterns begin
           </Text>
-          <Text className="mt-2 text-sm font-sans text-text-muted">
-            Insights connect across books by tags. Your future ideas start with
-            the first one.
+          <Text className="my-4 text-sm text-center font-sans text-text-muted">
+            {`Insights connect across books by tags.\nYour future ideas start with the first one.`}
           </Text>
 
           <Pressable
