@@ -13,7 +13,7 @@ type RowProps = {
   title: string;
   subtitle?: string;
   onPress?: () => void;
-  accessibilityLabel?: string;
+  accessibilityLabel: string;
 };
 
 const Row = ({ title, subtitle, onPress, accessibilityLabel }: RowProps) => {
@@ -89,18 +89,25 @@ export const AboutTabScreen = () => {
     }
   };
 
+  const openBitloomWebsite = async () => {
+    const url = "https://bitloom.sk";
+
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
+    }
+  };
+
   return (
     <View className="flex-1 bg-surface-screen px-4 py-screen">
       <Stack.Screen options={{ title: "About", headerTitleAlign: "left" }} />
 
       <View className="items-center pb-card">
-        <View
-          className="rounded-card border border-border p-4"
-          style={{ backgroundColor: "#fff" }}
-        >
+        <View className="bg-white rounded-card border border-border p-4">
           <Image
             source={require("../../assets/icon.png")}
-            style={{ width: 200, height: 200 }}
+            style={{ width: 150, height: 150 }}
             resizeMode="contain"
             accessibilityLabel="App logo"
           />
@@ -122,6 +129,7 @@ export const AboutTabScreen = () => {
         title="Privacy Policy"
         subtitle="How we handle your data"
         onPress={openPrivacyPolicy}
+        accessibilityLabel="View Privacy Policy"
       />
 
       <Text className="mt-8 mb-3 text-sm font-sansSemibold text-text-subtle">
@@ -131,13 +139,20 @@ export const AboutTabScreen = () => {
         title="Email"
         subtitle={CONTACT_EMAIL}
         onPress={openEmail}
-        accessibilityLabel={`Email ${CONTACT_EMAIL}`}
+        accessibilityLabel={`Write Email to ${CONTACT_EMAIL}`}
       />
 
       <View className="mt-auto">
-        <Text className="text-center text-xs font-sans text-text-muted">
-          Made by Bitloom
-        </Text>
+        <Pressable
+          onPress={openBitloomWebsite}
+          accessibilityRole="link"
+          accessibilityLabel="Visit Bitloom website"
+          hitSlop={10}
+        >
+          <Text className="text-center text-xs font-sans text-text-muted">
+            Made by Bitloom
+          </Text>
+        </Pressable>
       </View>
     </View>
   );

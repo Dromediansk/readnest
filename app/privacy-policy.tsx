@@ -70,7 +70,7 @@ export const PrivacyPolicyModal = () => {
         contentContainerClassName="px-4 py-screen pb-10"
         showsVerticalScrollIndicator
       >
-        <View className="rounded-card border border-border bg-surface px-card py-card">
+        <View className="rounded-card border border-border bg-surface px-card py-2">
           <Text className="text-sm font-sans text-text leading-6">
             {PRIVACY_POLICY}
           </Text>
