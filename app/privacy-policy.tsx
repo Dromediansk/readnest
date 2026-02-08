@@ -21,10 +21,13 @@ Third-Party Services
 
 The app does not use third-party analytics, advertising, or tracking services.
 
-Payments (if you add donations)
+Donations
 
-Optional in-app purchases are processed by Apple / Google according to their privacy policies.
-The app does not receive or store payment information.
+The app includes an optional "Support the Developer" button that opens an external donation platform in your browser.
+This is a link to a third-party website Buy Me a Coffee.
+The app does not process, receive, or store any payment information.
+Any donations are handled entirely by the external platform according to their privacy policies.
+Donations are optional and do not unlock any features or content in the app.
 
 Your Control
 

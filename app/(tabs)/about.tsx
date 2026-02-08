@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Alert, Image, Pressable, Text, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
@@ -18,7 +19,7 @@ type RowProps = {
 
 const Row = ({ title, subtitle, onPress, accessibilityLabel }: RowProps) => {
   const content = (
-    <View className="flex-row items-center justify-between gap-3">
+    <View className="flex-row items-center justify-between">
       <View className="flex-1">
         <Text className="text-base font-sansSemibold text-text">{title}</Text>
         {subtitle ? (
@@ -93,14 +94,24 @@ export const AboutTabScreen = () => {
     const url = "https://bitloom.sk";
 
     try {
-      await Linking.openURL(url);
+      await WebBrowser.openBrowserAsync(url);
+    } catch {
+      Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
+    }
+  };
+
+  const openDonation = async () => {
+    const url = "https://buymeacoffee.com/bitloom";
+
+    try {
+      await WebBrowser.openBrowserAsync(url);
     } catch {
       Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
     }
   };
 
   return (
-    <View className="flex-1 bg-surface-screen px-4 py-screen">
+    <ScrollView className="flex-1 bg-surface-screen px-4 py-screen">
       <Stack.Screen options={{ title: "About", headerTitleAlign: "left" }} />
 
       <View className="items-center pb-card">
@@ -142,19 +153,36 @@ export const AboutTabScreen = () => {
         accessibilityLabel={`Write Email to ${CONTACT_EMAIL}`}
       />
 
-      <View className="mt-auto">
+      <Text className="mt-8 mb-3 text-sm font-sansSemibold text-text-subtle">
+        Support
+      </Text>
+      <Row
+        title="Support the Developer"
+        subtitle="Buy me a coffee ☕"
+        onPress={openDonation}
+        accessibilityLabel="Support the developer"
+      />
+
+      <View className="my-card">
         <Pressable
           onPress={openBitloomWebsite}
           accessibilityRole="link"
           accessibilityLabel="Visit Bitloom website"
           hitSlop={10}
+          className="flex-row items-center justify-center"
         >
-          <Text className="text-center text-xs font-sans text-text-muted">
+          <Text className="text-center text-base font-sans text-text-muted">
             Made by Bitloom
           </Text>
+          <Ionicons
+            name="open-outline"
+            size={16}
+            color={themeColors.text.muted}
+            style={{ marginLeft: 6 }}
+          />
         </Pressable>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
