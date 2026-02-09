@@ -4,7 +4,7 @@ import { Alert, Image, Pressable, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import Constants from "expo-constants";
+import * as Application from "expo-application";
 
 import themeColors from "@/utils/colors";
 
@@ -58,18 +58,15 @@ const Row = ({ title, subtitle, onPress, accessibilityLabel }: RowProps) => {
 
 export const AboutTabScreen = () => {
   const { appName, versionLabel } = useMemo(() => {
-    const name =
-      Constants.expoConfig?.name ?? Constants.expoConfig?.slug ?? "Readnest";
-
-    const version =
-      Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? "";
-
-    const build = Constants.nativeBuildVersion ?? "";
+    const name = Application.applicationName ?? "Readnest";
+    const version = Application.nativeApplicationVersion;
+    const build = Application.nativeBuildVersion;
 
     const label = (() => {
-      if (version && build) return `${version} (${build})`;
+      // Only show build number in development
+      if (version && build && __DEV__) return `${version}. Build: ${build}`;
       if (version) return version;
-      if (build) return build;
+      if (build && __DEV__) return build;
       return "";
     })();
 
@@ -135,7 +132,7 @@ export const AboutTabScreen = () => {
         Contact
       </Text>
       <Row
-        title="Email"
+        title="Write us a feedback via Email"
         subtitle={CONTACT_EMAIL}
         onPress={openEmail}
         accessibilityLabel={`Write Email to ${CONTACT_EMAIL}`}
@@ -151,7 +148,7 @@ export const AboutTabScreen = () => {
         accessibilityLabel="Support the developer"
       />
 
-      <View className="py-card flex-row items-center justify-center flex-wrap">
+      <View className="py-card flex-row items-center justify-center flex-wrap mt-auto">
         <Pressable
           onPress={openPrivacyPolicy}
           accessibilityRole="link"
