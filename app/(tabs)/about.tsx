@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -111,11 +111,7 @@ export const AboutTabScreen = () => {
   };
 
   return (
-    <ScrollView
-      className="flex-1 bg-surface-screen px-4"
-      contentContainerClassName="py-screen"
-      showsVerticalScrollIndicator={false}
-    >
+    <View className="flex-1 bg-surface-screen px-4 py-screen">
       <View className="items-center pb-card">
         <View className="bg-white rounded-card border border-border p-4">
           <Image
@@ -133,16 +129,6 @@ export const AboutTabScreen = () => {
         accessibilityLabel={
           versionLabel ? `${appName}, version ${versionLabel}` : appName
         }
-      />
-
-      <Text className="mt-8 mb-3 text-sm font-sansSemibold text-text-subtle">
-        Legal
-      </Text>
-      <Row
-        title="Privacy Policy"
-        subtitle="How we handle your data"
-        onPress={openPrivacyPolicy}
-        accessibilityLabel="View Privacy Policy"
       />
 
       <Text className="mt-8 mb-3 text-sm font-sansSemibold text-text-subtle">
@@ -165,13 +151,26 @@ export const AboutTabScreen = () => {
         accessibilityLabel="Support the developer"
       />
 
-      <View className="py-card">
+      <View className="py-card flex-row items-center justify-center flex-wrap">
+        <Pressable
+          onPress={openPrivacyPolicy}
+          accessibilityRole="link"
+          accessibilityLabel="View Privacy Policy"
+          hitSlop={10}
+        >
+          <Text className="text-center text-base font-sans text-text-muted">
+            Privacy Policy
+          </Text>
+        </Pressable>
+        <Text className="text-center text-base font-sans text-text-muted px-4">
+          {"\u00B7"}
+        </Text>
         <Pressable
           onPress={openBitloomWebsite}
           accessibilityRole="link"
           accessibilityLabel="Visit Bitloom website"
           hitSlop={10}
-          className="flex-row items-center justify-center"
+          className="flex-row items-center"
         >
           <Text className="text-center text-base font-sans text-text-muted">
             Made by Bitloom
@@ -184,7 +183,7 @@ export const AboutTabScreen = () => {
           />
         </Pressable>
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
