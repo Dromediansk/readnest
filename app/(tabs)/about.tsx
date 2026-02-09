@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import Constants from "expo-constants";
 
 import themeColors from "@/utils/colors";
@@ -111,9 +111,11 @@ export const AboutTabScreen = () => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-surface-screen px-4 py-screen">
-      <Stack.Screen options={{ title: "About", headerTitleAlign: "left" }} />
-
+    <ScrollView
+      className="flex-1 bg-surface-screen px-4"
+      contentContainerClassName="py-screen"
+      showsVerticalScrollIndicator={false}
+    >
       <View className="items-center pb-card">
         <View className="bg-white rounded-card border border-border p-4">
           <Image
@@ -163,7 +165,7 @@ export const AboutTabScreen = () => {
         accessibilityLabel="Support the developer"
       />
 
-      <View className="my-card">
+      <View className="py-card">
         <Pressable
           onPress={openBitloomWebsite}
           accessibilityRole="link"

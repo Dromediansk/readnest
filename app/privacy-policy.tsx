@@ -1,7 +1,5 @@
 import { ScrollView, Text, View } from "react-native";
-import { router, Stack } from "expo-router";
-
-import IconButton from "@/components/shared/IconButton";
+import { Stack } from "expo-router";
 
 const PRIVACY_POLICY = `
 This app respects your privacy and is designed to work without collecting personal data.
@@ -54,27 +52,16 @@ export const PrivacyPolicyModal = () => {
         options={{
           title: "Privacy Policy",
           headerTitleAlign: "left",
-          headerRight: ({ tintColor }) => (
-            <IconButton
-              icon="close"
-              tintColor={tintColor}
-              accessibilityLabel="Close"
-              onPress={() => {
-                if (router.canGoBack()) router.back();
-                else router.replace("/");
-              }}
-            />
-          ),
         }}
       />
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-4 py-screen pb-10"
+        contentContainerClassName="px-4 pb-10"
         showsVerticalScrollIndicator
       >
-        <View className="rounded-card border border-border bg-surface px-card py-2">
-          <Text className="text-sm font-sans text-text leading-6">
+        <View className="rounded-card border border-border bg-surface px-card">
+          <Text className="text-sm font-sans text-text leading-6 pb-card">
             {PRIVACY_POLICY}
           </Text>
         </View>
