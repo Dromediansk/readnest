@@ -98,7 +98,7 @@ export const AboutTabScreen = () => {
   };
 
   const openDonation = async () => {
-    const url = "https://buymeacoffee.com/bitloom";
+    const url = "https://buymeacoffee.com/miro_pll";
 
     try {
       await WebBrowser.openBrowserAsync(url);
@@ -143,12 +143,29 @@ export const AboutTabScreen = () => {
       </Text>
       <Row
         title="Support the Developer"
-        subtitle="Buy me a coffee ☕"
+        subtitle="Buy Miroslav a coffee to keep the project alive ☕"
         onPress={openDonation}
         accessibilityLabel="Support the developer"
       />
 
-      <View className="py-card flex-row items-center justify-center flex-wrap mt-auto">
+      <View className="py-2 flex-col items-center justify-center flex-wrap mt-auto mx-auto gap-2">
+        <Pressable
+          onPress={openBitloomWebsite}
+          accessibilityRole="link"
+          accessibilityLabel="Visit Bitloom website"
+          hitSlop={10}
+          className="flex-row items-center"
+        >
+          <Text className="text-center text-base font-sans text-text-muted">
+            Crafted by Miroslav, provided by Bitloom
+          </Text>
+          <Ionicons
+            name="open-outline"
+            size={16}
+            color={themeColors.text.muted}
+            style={{ marginLeft: 6 }}
+          />
+        </Pressable>
         <Pressable
           onPress={openPrivacyPolicy}
           accessibilityRole="link"
@@ -158,26 +175,6 @@ export const AboutTabScreen = () => {
           <Text className="text-center text-base font-sans text-text-muted">
             Privacy Policy
           </Text>
-        </Pressable>
-        <Text className="text-center text-base font-sans text-text-muted px-4">
-          {"\u00B7"}
-        </Text>
-        <Pressable
-          onPress={openBitloomWebsite}
-          accessibilityRole="link"
-          accessibilityLabel="Visit Bitloom website"
-          hitSlop={10}
-          className="flex-row items-center"
-        >
-          <Text className="text-center text-base font-sans text-text-muted">
-            Made by Bitloom
-          </Text>
-          <Ionicons
-            name="open-outline"
-            size={16}
-            color={themeColors.text.muted}
-            style={{ marginLeft: 6 }}
-          />
         </Pressable>
       </View>
     </View>
