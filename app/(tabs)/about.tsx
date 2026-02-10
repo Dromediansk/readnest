@@ -156,7 +156,7 @@ export const AboutTabScreen = () => {
           hitSlop={10}
           className="flex-row items-center"
         >
-          <Text className="text-center text-base font-sans text-text-muted">
+          <Text className="text-center text-sm font-sans text-text-muted">
             Crafted by Miroslav, provided by Bitloom
           </Text>
           <Ionicons
@@ -172,7 +172,7 @@ export const AboutTabScreen = () => {
           accessibilityLabel="View Privacy Policy"
           hitSlop={10}
         >
-          <Text className="text-center text-base font-sans text-text-muted">
+          <Text className="text-center text-sm font-sans text-text-muted">
             Privacy Policy
           </Text>
         </Pressable>
