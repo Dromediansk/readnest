@@ -8,6 +8,8 @@ import { useBooksStore } from "@/store/booksStore";
 import { InsightsSection } from "@/components/InsightsSection";
 import { AboutBookModal } from "@/components/AboutBookModal";
 import { getBookDateLabelByPriority } from "@/utils/helpers";
+import { BOOK_STATUSES } from "@/utils/contants";
+import type { BookStatus } from "@/types/book";
 import themeColors from "@/utils/colors";
 import { HeaderTitle } from "@/components/shared/HeaderTitle";
 import IconButton from "@/components/shared/IconButton";
@@ -26,7 +28,7 @@ export const BookDetailScreen = () => {
 
   const { showActionSheetWithOptions } = useActionSheet();
 
-  const { getBookById, hasHydrated, removeBook } = useBooksStore();
+  const { getBookById, hasHydrated, removeBook, updateBook } = useBooksStore();
   const book = getBookById(bookId);
 
   if (!bookId || !book) {
@@ -55,6 +57,13 @@ export const BookDetailScreen = () => {
   }
 
   const { id, title, author, genre, status, description } = book;
+
+  const cycleStatus = () => {
+    const currentIndex = BOOK_STATUSES.indexOf(status);
+    const nextStatus = BOOK_STATUSES[(currentIndex + 1) % BOOK_STATUSES.length] as BookStatus;
+    const finishedAt = nextStatus === "finished" ? new Date().toISOString() : null;
+    updateBook(id, { status: nextStatus, finishedAt });
+  };
 
   const dateLabel = getBookDateLabelByPriority(book);
 
@@ -128,7 +137,7 @@ export const BookDetailScreen = () => {
             </View>
 
             <View className="flex-row items-center gap-2 mt-2">
-              <StatusBadge status={status} />
+              <StatusBadge status={status} onPress={cycleStatus} />
 
               <IconButton
                 onPress={openAbout}

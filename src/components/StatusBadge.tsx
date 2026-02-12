@@ -1,9 +1,10 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { BookStatus } from "@/types/book";
 
 type StatusBadgeProps = {
   status: BookStatus;
+  onPress?: () => void;
 };
 
 const STATUS_META: Record<
@@ -31,14 +32,21 @@ const STATUS_META: Record<
   },
 };
 
-export const StatusBadge = ({ status }: StatusBadgeProps) => {
+export const StatusBadge = ({ status, onPress }: StatusBadgeProps) => {
   const meta = STATUS_META[status];
 
+  const Wrapper = onPress ? Pressable : View;
+
   return (
-    <View className={`rounded-full px-2 py-1 ${meta.containerClassName}`}>
+    <Wrapper
+      onPress={onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={onPress ? `Status: ${meta.label}. Tap to change.` : undefined}
+      className={`rounded-full px-2 py-1 ${meta.containerClassName}`}
+    >
       <Text className={`text-xs font-sansMedium ${meta.textClassName}`}>
         {meta.label}
       </Text>
-    </View>
+    </Wrapper>
   );
 };
