@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 
@@ -32,9 +31,7 @@ describe("Insight", () => {
   it("calls onTagPress with the tag value when a tag is pressed", async () => {
     const onTagPress = jest.fn();
     const insight = makeInsight({ tags: ["sci-fi"] });
-    render(
-      <Insight bookId="bk-1" insight={insight} onTagPress={onTagPress} />,
-    );
+    render(<Insight bookId="bk-1" insight={insight} onTagPress={onTagPress} />);
 
     const user = userEvent.setup();
     await user.press(screen.getByLabelText("Filter insights by tag sci-fi"));

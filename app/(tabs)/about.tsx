@@ -87,15 +87,15 @@ export const AboutTabScreen = () => {
     }
   };
 
-  const openBitloomWebsite = async () => {
-    const url = "https://bitloom.sk";
+  // const openBitloomWebsite = async () => {
+  //   const url = "https://bitloom.sk";
 
-    try {
-      await WebBrowser.openBrowserAsync(url);
-    } catch {
-      Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
-    }
-  };
+  //   try {
+  //     await WebBrowser.openBrowserAsync(url);
+  //   } catch {
+  //     Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
+  //   }
+  // };
 
   const openDonation = async () => {
     const url = "https://buymeacoffee.com/miro_pll";
@@ -148,24 +148,8 @@ export const AboutTabScreen = () => {
         accessibilityLabel="Support the developer"
       />
 
-      <View className="py-2 flex-col items-center justify-center flex-wrap mt-auto mx-auto gap-2">
-        <Pressable
-          onPress={openBitloomWebsite}
-          accessibilityRole="link"
-          accessibilityLabel="Visit Bitloom website"
-          hitSlop={10}
-          className="flex-row items-center"
-        >
-          <Text className="text-center text-sm font-sans text-text-muted">
-            Crafted by Miroslav, provided by Bitloom
-          </Text>
-          <Ionicons
-            name="open-outline"
-            size={16}
-            color={themeColors.text.muted}
-            style={{ marginLeft: 6 }}
-          />
-        </Pressable>
+      <View className="py-2 flex-row items-center justify-center flex-wrap mt-auto mx-auto gap-2">
+        <Text className="text-center text-sm font-sans text-text-muted">·</Text>
         <Pressable
           onPress={openPrivacyPolicy}
           accessibilityRole="link"

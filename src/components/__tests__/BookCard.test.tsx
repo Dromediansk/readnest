@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 
@@ -37,9 +36,7 @@ describe("BookCard", () => {
     const book = makeBook({ id: "bk-42" });
     render(<BookCard book={book} />);
 
-    fireEvent.press(
-      screen.getByRole("button", { name: /view details/i }),
-    );
+    fireEvent.press(screen.getByRole("button", { name: /view details/i }));
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/books/[id]",
@@ -51,8 +48,6 @@ describe("BookCard", () => {
     const book = makeBook({ title: "Dune" });
     render(<BookCard book={book} />);
 
-    expect(
-      screen.getByLabelText("View details for Dune"),
-    ).toBeTruthy();
+    expect(screen.getByLabelText("View details for Dune")).toBeTruthy();
   });
 });

@@ -1,4 +1,4 @@
-import React, { createRef } from "react";
+import { createRef } from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react-native";
 
 import { BookForm, type BookFormHandle } from "../BookForm";
@@ -121,16 +121,14 @@ describe("BookForm", () => {
     render(<BookForm onSubmit={jest.fn()} />);
 
     // Default status is "to-read", so finished date should not appear
-    expect(
-      screen.queryByText("When did you finish the book?"),
-    ).toBeNull();
+    expect(screen.queryByText("When did you finish the book?")).toBeNull();
 
     // Tap the "Finished" status button
-    fireEvent.press(screen.getByRole("button", { name: /set status to finished/i }));
+    fireEvent.press(
+      screen.getByRole("button", { name: /set status to finished/i }),
+    );
 
-    expect(
-      screen.getByText("When did you finish the book?"),
-    ).toBeTruthy();
+    expect(screen.getByText("When did you finish the book?")).toBeTruthy();
   });
 
   it("trims title and author on submit", () => {
