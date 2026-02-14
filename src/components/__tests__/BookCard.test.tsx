@@ -1,0 +1,58 @@
+import React from "react";
+import { render, screen, fireEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
+
+import { BookCard } from "../BookCard";
+import { makeBook } from "@/test-utils/factories";
+
+describe("BookCard", () => {
+  it("renders book title, author, and genre", () => {
+    const book = makeBook({
+      title: "Dune",
+      author: "Frank Herbert",
+      genre: "Sci-Fi",
+    });
+    render(<BookCard book={book} />);
+
+    expect(screen.getByText("Dune")).toBeTruthy();
+    expect(screen.getByText("Frank Herbert")).toBeTruthy();
+    expect(screen.getByText("Sci-Fi")).toBeTruthy();
+  });
+
+  it("renders insight count from insightIds length", () => {
+    const book = makeBook({ insightIds: ["i1", "i2", "i3"] });
+    render(<BookCard book={book} />);
+
+    expect(screen.getByText("3")).toBeTruthy();
+  });
+
+  it("renders 0 when insightIds is empty", () => {
+    const book = makeBook({ insightIds: [] });
+    render(<BookCard book={book} />);
+
+    expect(screen.getByText("0")).toBeTruthy();
+  });
+
+  it("navigates to /books/[id] on press", () => {
+    const book = makeBook({ id: "bk-42" });
+    render(<BookCard book={book} />);
+
+    fireEvent.press(
+      screen.getByRole("button", { name: /view details/i }),
+    );
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/books/[id]",
+      params: { id: "bk-42" },
+    });
+  });
+
+  it("has correct accessibility label", () => {
+    const book = makeBook({ title: "Dune" });
+    render(<BookCard book={book} />);
+
+    expect(
+      screen.getByLabelText("View details for Dune"),
+    ).toBeTruthy();
+  });
+});
