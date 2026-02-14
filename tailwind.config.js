@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-import colors from "./src/utils/colors";
+import { themeColors as colors } from "./src/utils/colors";
 
 module.exports = {
   content: [

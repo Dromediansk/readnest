@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Insight } from "@/components/Insight";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import type { Book } from "@/types/book";
 import type { Insight as InsightType } from "@/types/insight";
 import { SafeAreaView } from "react-native-safe-area-context";

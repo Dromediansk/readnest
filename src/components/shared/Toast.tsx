@@ -20,7 +20,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 export type ToastOptions = {
   message: string;

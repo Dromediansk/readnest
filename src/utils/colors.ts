@@ -1,6 +1,6 @@
 import colors from "tailwindcss/colors";
 
-const themeColors = {
+export const themeColors = {
   brand: {
     DEFAULT: colors.emerald[600],
     pressed: colors.emerald[700],
@@ -43,5 +43,3 @@ const themeColors = {
     text: colors.rose[900],
   },
 };
-
-export default themeColors;

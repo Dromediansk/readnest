@@ -7,12 +7,12 @@ import {
   useImperativeHandle,
 } from "react";
 import { Text, TextInput, View } from "react-native";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import {
   MAX_INSIGHT_CONTENT_CHARS,
   MAX_INSIGHT_TAGS_CHARS,
 } from "@/utils/contants";
-import CharacterCountHint from "@/components/shared/CharacterCountHint";
+import { CharacterCountHint } from "@/components/shared/CharacterCountHint";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 export type InsightFormHandle = {
@@ -31,7 +31,7 @@ type InsightFormProps = {
   onCanSubmitChange?: (canSubmit: boolean) => void;
 };
 
-const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
+export const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
   (
     {
       insightMode,
@@ -127,5 +127,3 @@ const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
 );
 
 InsightForm.displayName = "InsightForm";
-
-export default InsightForm;

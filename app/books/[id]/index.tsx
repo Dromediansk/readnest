@@ -10,9 +10,9 @@ import { AboutBookModal } from "@/components/AboutBookModal";
 import { getBookDateLabelByPriority } from "@/utils/helpers";
 import { BOOK_STATUSES } from "@/utils/contants";
 import type { BookStatus } from "@/types/book";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import { HeaderTitle } from "@/components/shared/HeaderTitle";
-import IconButton from "@/components/shared/IconButton";
+import { IconButton } from "@/components/shared/IconButton";
 
 type BookDetailScreenParams = {
   id: string;
@@ -60,8 +60,11 @@ export const BookDetailScreen = () => {
 
   const cycleStatus = () => {
     const currentIndex = BOOK_STATUSES.indexOf(status);
-    const nextStatus = BOOK_STATUSES[(currentIndex + 1) % BOOK_STATUSES.length] as BookStatus;
-    const finishedAt = nextStatus === "finished" ? new Date().toISOString() : null;
+    const nextStatus = BOOK_STATUSES[
+      (currentIndex + 1) % BOOK_STATUSES.length
+    ] as BookStatus;
+    const finishedAt =
+      nextStatus === "finished" ? new Date().toISOString() : null;
     updateBook(id, { status: nextStatus, finishedAt });
   };
 
@@ -114,10 +117,10 @@ export const BookDetailScreen = () => {
                               router.replace("/");
                             },
                           },
-                        ]
+                        ],
                       );
                     }
-                  }
+                  },
                 );
               }}
             />
@@ -157,7 +160,7 @@ export const BookDetailScreen = () => {
 
             <View className="items-end">
               <Text className="text-sm font-sans text-text-muted">
-                {dateLabel.label}: {dateLabel.value}
+                {dateLabel.label} {dateLabel.value}
               </Text>
             </View>
           </View>

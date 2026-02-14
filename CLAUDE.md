@@ -38,6 +38,9 @@ assets/               # App icons and splash screen images
 
 ## Code Conventions
 
+### Exports
+- Prefer **named exports** over default exports wherever possible
+
 ### Components
 - Use **arrow functions**, not regular function declarations
 - Named exports: `export const ComponentName = ({ prop }: Props) => { ... }`
@@ -67,6 +70,10 @@ assets/               # App icons and splash screen images
 
 ### Icons
 - Use **Ionicons** (`@expo/vector-icons`) for all icons to keep a consistent design across the app
+
+### Formatting
+- Follow **Prettier** defaults (no project-level config override): double quotes, semicolons, 2-space indentation, 80-char print width, trailing commas (ES5)
+- Run `npm run lint` to check formatting and lint rules
 
 ### Accessibility
 - Use `accessibilityRole` and `accessibilityLabel` on interactive elements

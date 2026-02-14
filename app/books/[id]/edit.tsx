@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import IconButton from "@/components/shared/IconButton";
+import { IconButton } from "@/components/shared/IconButton";
 
 import { BookForm, type BookFormHandle } from "@/components/BookForm";
 import { useBooksStore } from "@/store/booksStore";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 type EditBookScreenParams = {
   id: string;

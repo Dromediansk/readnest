@@ -2,18 +2,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 
-import InsightForm, { type InsightFormHandle } from "@/components/InsightForm";
+import { InsightForm, type InsightFormHandle } from "@/components/InsightForm";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import themeColors from "@/utils/colors";
-import IconButton from "@/components/shared/IconButton";
+import { themeColors } from "@/utils/colors";
+import { IconButton } from "@/components/shared/IconButton";
 
 type EditInsightParams = {
   id: string;
   insightId: string;
 };
 
-const EditInsightModal = () => {
+export const EditInsightModal = () => {
   const params = useLocalSearchParams<EditInsightParams>();
   const bookId = params.id;
   const insightId = params.insightId;

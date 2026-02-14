@@ -40,7 +40,7 @@ const GenrePill = ({ genre, selected, onPress }: GenrePillProps) => {
   );
 };
 
-const FormGenresSection = ({ genre, setGenre }: FormGenresSectionProps) => {
+export const FormGenresSection = ({ genre, setGenre }: FormGenresSectionProps) => {
   const [showAllGenres, setShowAllGenres] = useState(false);
 
   const { baseGenres, otherGenres } = useMemo(() => {
@@ -114,5 +114,3 @@ const FormGenresSection = ({ genre, setGenre }: FormGenresSectionProps) => {
     </>
   );
 };
-
-export default FormGenresSection;

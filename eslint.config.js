@@ -9,4 +9,15 @@ module.exports = defineConfig([
   {
     ignores: ["dist/*"],
   },
+  {
+    rules: {
+      "import/no-default-export": "error",
+    },
+  },
+  {
+    files: ["app/**/*.tsx"],
+    rules: {
+      "import/no-default-export": "off",
+    },
+  },
 ]);

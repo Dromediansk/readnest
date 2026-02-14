@@ -13,7 +13,7 @@ import {
 } from "@/utils/helpers";
 import { TIMELINE_DAYS } from "@/utils/contants";
 import { SafeAreaView } from "react-native-safe-area-context";
-import TimelineHeader from "@/components/TimelineHeader";
+import { TimelineHeader } from "@/components/TimelineHeader";
 
 type TimelineEvent = {
   id: string;

@@ -5,7 +5,7 @@ import { isWithinLastNDays, sortByDateDesc } from "@/utils/helpers";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
-const TimelineHeader = () => {
+export const TimelineHeader = () => {
   const { books } = useBooksStore();
   const { insights } = useInsightsStore();
 
@@ -104,5 +104,3 @@ const TimelineHeader = () => {
     </View>
   );
 };
-
-export default TimelineHeader;

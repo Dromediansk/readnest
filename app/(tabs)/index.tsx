@@ -6,8 +6,8 @@ import { BookCard } from "@/components/BookCard";
 import { useBooksStore } from "@/store/booksStore";
 import { sortBooksForList } from "@/utils/helpers";
 import type { Book, BookStatus } from "@/types/book";
-import BookSectionHeader from "@/components/BookSectionHeader";
-import colors from "@/utils/colors";
+import { BookSectionHeader } from "@/components/BookSectionHeader";
+import { themeColors as colors } from "@/utils/colors";
 
 type BookSection = {
   status: BookStatus;

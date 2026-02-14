@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import IconButton from "@/components/shared/IconButton";
+import { IconButton } from "@/components/shared/IconButton";
 import { router, Stack } from "expo-router";
 
 import {
@@ -10,7 +10,7 @@ import {
 import { useBooksStore } from "@/store/booksStore";
 import type { Book } from "@/types/book";
 import { randomUUID } from "expo-crypto";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 export const AddBookScreen = () => {
   const { addBook } = useBooksStore();

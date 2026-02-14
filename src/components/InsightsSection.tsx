@@ -7,7 +7,7 @@ import { FC } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Insight } from "./Insight";
 import { Ionicons } from "@expo/vector-icons";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 type InsightsSectionProps = {
   book: Book;

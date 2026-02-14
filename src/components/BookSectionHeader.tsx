@@ -39,7 +39,7 @@ const styleByStatus: Record<BookStatus, StatusStyle> = {
   },
 } as const;
 
-const BookSectionHeader = ({ section }: BookSectionHeaderProps) => {
+export const BookSectionHeader = ({ section }: BookSectionHeaderProps) => {
   const style = styleByStatus[section.status];
 
   return (
@@ -57,5 +57,3 @@ const BookSectionHeader = ({ section }: BookSectionHeaderProps) => {
     </View>
   );
 };
-
-export default BookSectionHeader;

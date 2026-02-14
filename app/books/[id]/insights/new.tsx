@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import IconButton from "@/components/shared/IconButton";
+import { IconButton } from "@/components/shared/IconButton";
 
-import InsightForm, { type InsightFormHandle } from "@/components/InsightForm";
+import { InsightForm, type InsightFormHandle } from "@/components/InsightForm";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import { useToast } from "@/components/shared/Toast";
 import {
   buildInsightTagCounts,
@@ -18,7 +18,7 @@ type NewInsightParams = {
   id: string;
 };
 
-const NewInsightModal = () => {
+export const NewInsightModal = () => {
   const params = useLocalSearchParams<NewInsightParams>();
   const bookId = params.id;
 

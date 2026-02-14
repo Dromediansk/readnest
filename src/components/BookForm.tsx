@@ -10,15 +10,15 @@ import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { type BookGenre, type BookStatus } from "@/types/book";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import {
   MAX_BOOK_AUTHOR_CHARS,
   MAX_BOOK_DESCRIPTION_CHARS,
   MAX_BOOK_TITLE_CHARS,
 } from "@/utils/contants";
-import FormGenresSection from "./FormGenresSection";
-import DateField from "./shared/DateField";
-import CharacterCountHint from "./shared/CharacterCountHint";
+import { FormGenresSection } from "./FormGenresSection";
+import { DateField } from "./shared/DateField";
+import { CharacterCountHint } from "./shared/CharacterCountHint";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 export type BookFormValues = {

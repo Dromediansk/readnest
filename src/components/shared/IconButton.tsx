@@ -1,4 +1,4 @@
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { cssInterop } from "nativewind";
 import { Pressable, PressableProps, View } from "react-native";
@@ -12,7 +12,7 @@ type IconButtonProps = PressableProps & {
 
 const TailwindIonicons = cssInterop(Ionicons, { className: "style" });
 
-const IconButton = ({
+export const IconButton = ({
   children,
   icon,
   tintColor,
@@ -35,5 +35,3 @@ const IconButton = ({
     </Pressable>
   );
 };
-
-export default IconButton;

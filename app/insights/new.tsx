@@ -3,13 +3,13 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { router, Stack } from "expo-router";
 import { Picker } from "@react-native-picker/picker";
 
-import InsightForm, { type InsightFormHandle } from "@/components/InsightForm";
+import { InsightForm, type InsightFormHandle } from "@/components/InsightForm";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 import { sortBooksForList } from "@/utils/helpers";
 import { Book } from "@/types/book";
-import IconButton from "@/components/shared/IconButton";
+import { IconButton } from "@/components/shared/IconButton";
 import { useToast } from "@/components/shared/Toast";
 import {
   buildInsightTagCounts,
@@ -68,7 +68,7 @@ const BookPicker = ({
   );
 };
 
-const NewInsightModal = () => {
+export const NewInsightModal = () => {
   const { books, hasHydrated } = useBooksStore();
   const { insights, addInsight } = useInsightsStore();
   const toast = useToast();

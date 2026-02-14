@@ -2,7 +2,7 @@ import { Platform, Pressable, Text } from "react-native";
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 type DateFieldProps = {
   date: Date;
@@ -10,7 +10,7 @@ type DateFieldProps = {
   label: string;
 };
 
-const DateField = ({ date, setDate, label }: DateFieldProps) => {
+export const DateField = ({ date, setDate, label }: DateFieldProps) => {
   return (
     <>
       <Text className="mb-2 text-sm font-sansMedium text-text">{label}</Text>
@@ -61,5 +61,3 @@ const DateField = ({ date, setDate, label }: DateFieldProps) => {
     </>
   );
 };
-
-export default DateField;

@@ -2,7 +2,7 @@ import { router, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text } from "react-native";
 
-import colors from "@/utils/colors";
+import { themeColors as colors } from "@/utils/colors";
 import { DEFAULT_HEADER_OPTIONS } from "@/utils/navigation";
 import { useBooksStore } from "@/store/booksStore";
 

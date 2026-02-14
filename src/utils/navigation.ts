@@ -1,4 +1,4 @@
-import colors from "@/utils/colors";
+import { themeColors as colors } from "@/utils/colors";
 
 export const HEADER_TITLE_STYLE = {
   fontFamily: "Montserrat_600SemiBold",

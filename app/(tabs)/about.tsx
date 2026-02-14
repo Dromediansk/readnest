@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as Application from "expo-application";
 
-import themeColors from "@/utils/colors";
+import { themeColors } from "@/utils/colors";
 
 const CONTACT_EMAIL = "info@bitloom.sk";
 
