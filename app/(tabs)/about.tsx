@@ -87,16 +87,6 @@ export const AboutTabScreen = () => {
     }
   };
 
-  // const openBitloomWebsite = async () => {
-  //   const url = "https://bitloom.sk";
-
-  //   try {
-  //     await WebBrowser.openBrowserAsync(url);
-  //   } catch {
-  //     Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
-  //   }
-  // };
-
   const openDonation = async () => {
     const url = "https://buymeacoffee.com/miro_pll";
 
