@@ -14,6 +14,7 @@ import {
 import { DEFAULT_HEADER_OPTIONS } from "@/utils/navigation";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ToastProvider } from "@/components/shared/Toast";
+import { useNotificationScheduler } from "@/hooks/useNotificationScheduler";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,6 +25,8 @@ export const RootLayout = () => {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
   });
+
+  useNotificationScheduler();
 
   useEffect(() => {
     if (!fontsLoaded) return;
