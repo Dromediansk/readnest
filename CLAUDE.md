@@ -109,7 +109,9 @@ assets/               # App icons and splash screen images
 
 ### Workflow
 
-- When files are changed, run the related tests to verify nothing is broken
+- When files are changed:
+  - make sure that formatting and linting is fixed
+  - run the related tests to verify nothing is broken
 - When a new feature is implemented, consider writing tests for it
 
 ### Stack
