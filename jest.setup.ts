@@ -104,5 +104,5 @@ jest.mock("expo-notifications", () => ({
     remove: jest.fn(),
   })),
   AndroidImportance: { DEFAULT: 3 },
-  SchedulableTriggerInputTypes: { DAILY: "daily" },
+  SchedulableTriggerInputTypes: { DAILY: "daily", DATE: "date" },
 }));

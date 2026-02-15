@@ -8,7 +8,6 @@ import { useBooksStore } from "@/store/booksStore";
 import {
   configureNotificationHandler,
   evaluateAndScheduleReminder,
-  hasRecentInsight,
   REMINDER_NOTIFICATION_ID,
   requestNotificationPermission,
   setupAndroidChannel,
@@ -26,14 +25,13 @@ export const useNotificationScheduler = () => {
   }, []);
 
   useEffect(() => {
-    const subscription = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
+    const subscription =
+      Notifications.addNotificationResponseReceivedListener((response) => {
         const id = response.notification.request.identifier;
         if (id === REMINDER_NOTIFICATION_ID) {
           router.push("/insights/new");
         }
-      },
-    );
+      });
     return () => subscription.remove();
   }, []);
 
@@ -47,8 +45,7 @@ export const useNotificationScheduler = () => {
       const granted = await requestNotificationPermission();
       if (!granted) return;
 
-      const recentInsight = hasRecentInsight(insights);
-      await evaluateAndScheduleReminder(recentInsight);
+      await evaluateAndScheduleReminder(insights);
     };
 
     initialize();
@@ -58,8 +55,7 @@ export const useNotificationScheduler = () => {
     const handleAppStateChange = (nextState: AppStateStatus) => {
       if (nextState === "active" && hasInitialized.current) {
         const currentInsights = useInsightsStore.getState().insights;
-        const recentInsight = hasRecentInsight(currentInsights);
-        evaluateAndScheduleReminder(recentInsight);
+        evaluateAndScheduleReminder(currentInsights);
       }
     };
 

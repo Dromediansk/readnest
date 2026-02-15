@@ -4,7 +4,7 @@ import { makeInsight } from "@/test-utils/factories";
 import {
   cancelInsightReminder,
   evaluateAndScheduleReminder,
-  hasRecentInsight,
+  getNextReminderDate,
   pickReminderMessage,
   REMINDER_INACTIVE_DAYS,
   REMINDER_MESSAGES,
@@ -27,7 +27,6 @@ describe("pickReminderMessage", () => {
     const jan2 = pickReminderMessage(new Date("2026-01-02T12:00:00.000Z"));
     const jan3 = pickReminderMessage(new Date("2026-01-03T12:00:00.000Z"));
 
-    // 3 consecutive days should produce 3 different messages (since array length is 3)
     expect(new Set([jan1, jan2, jan3]).size).toBe(3);
   });
 
@@ -42,54 +41,87 @@ describe("pickReminderMessage", () => {
   });
 });
 
-describe("hasRecentInsight", () => {
-  // "now" is Feb 15 at noon
-  const now = new Date("2026-02-15T12:00:00.000Z").getTime();
-
-  it(`returns true when an insight was created within ${REMINDER_INACTIVE_DAYS} days`, () => {
+describe("getNextReminderDate", () => {
+  it(`schedules ${REMINDER_INACTIVE_DAYS} days after the most recent insight`, () => {
+    // Most recent insight: Feb 10 at 3pm
     const insights = [
-      makeInsight({ createdAt: "2026-02-14T10:00:00.000Z" }),
+      makeInsight({ createdAt: "2026-02-10T15:00:00.000Z" }),
     ];
-    expect(hasRecentInsight(insights, now)).toBe(true);
+    // Now: Feb 12 at noon (insight is still within 7 days)
+    const now = new Date("2026-02-12T12:00:00.000Z").getTime();
+
+    const result = getNextReminderDate(insights, now);
+
+    // Should be Feb 17 at 20:00 (7 days after Feb 10)
+    expect(result.getFullYear()).toBe(2026);
+    expect(result.getMonth()).toBe(1); // February (0-indexed)
+    expect(result.getDate()).toBe(17);
+    expect(result.getHours()).toBe(20);
+    expect(result.getMinutes()).toBe(0);
   });
 
-  it(`returns false when all insights are older than ${REMINDER_INACTIVE_DAYS} days`, () => {
+  it("picks the most recent insight when multiple exist", () => {
+    const insights = [
+      makeInsight({ createdAt: "2026-02-01T10:00:00.000Z" }),
+      makeInsight({ createdAt: "2026-02-10T15:00:00.000Z" }),
+      makeInsight({ createdAt: "2026-02-05T08:00:00.000Z" }),
+    ];
+    const now = new Date("2026-02-12T12:00:00.000Z").getTime();
+
+    const result = getNextReminderDate(insights, now);
+
+    // 7 days after Feb 10 = Feb 17 at 20:00
+    expect(result.getDate()).toBe(17);
+    expect(result.getHours()).toBe(20);
+  });
+
+  it("schedules for today at 20:00 when no insights exist", () => {
+    const now = new Date("2026-02-15T10:00:00.000Z").getTime();
+
+    const result = getNextReminderDate([], now);
+
+    expect(result.getDate()).toBe(15);
+    expect(result.getHours()).toBe(20);
+  });
+
+  it("moves to tomorrow when target time is in the past", () => {
+    // Insight from Feb 1 → target would be Feb 8 at 20:00, but now is Feb 15
     const insights = [
       makeInsight({ createdAt: "2026-02-01T10:00:00.000Z" }),
     ];
-    expect(hasRecentInsight(insights, now)).toBe(false);
+    const now = new Date("2026-02-15T21:00:00.000Z").getTime();
+
+    const result = getNextReminderDate(insights, now);
+
+    // Feb 8 at 20:00 is in the past, so should move forward to Feb 16 at 20:00
+    expect(result.getDate()).toBe(16);
+    expect(result.getHours()).toBe(20);
   });
 
-  it("returns false for an empty array", () => {
-    expect(hasRecentInsight([], now)).toBe(false);
-  });
+  it("moves to tomorrow when no insights and current time is past 20:00", () => {
+    const now = new Date("2026-02-15T21:30:00.000Z").getTime();
 
-  it("returns true when at least one insight is recent among old ones", () => {
-    const insights = [
-      makeInsight({ createdAt: "2026-01-01T10:00:00.000Z" }),
-      makeInsight({ createdAt: "2026-02-12T11:00:00.000Z" }),
-    ];
-    expect(hasRecentInsight(insights, now)).toBe(true);
-  });
+    const result = getNextReminderDate([], now);
 
-  it("returns false for insight exactly at the 7-day boundary", () => {
-    const insights = [
-      makeInsight({ createdAt: "2026-02-08T12:00:00.000Z" }),
-    ];
-    expect(hasRecentInsight(insights, now)).toBe(false);
+    expect(result.getDate()).toBe(16);
+    expect(result.getHours()).toBe(20);
   });
 });
 
 describe("requestNotificationPermission", () => {
   it("returns true when permission is granted", async () => {
-    (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+    (
+      Notifications.requestPermissionsAsync as jest.Mock
+    ).mockResolvedValueOnce({
       status: "granted",
     });
     expect(await requestNotificationPermission()).toBe(true);
   });
 
   it("returns false when permission is denied", async () => {
-    (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+    (
+      Notifications.requestPermissionsAsync as jest.Mock
+    ).mockResolvedValueOnce({
       status: "denied",
     });
     expect(await requestNotificationPermission()).toBe(false);
@@ -97,31 +129,14 @@ describe("requestNotificationPermission", () => {
 });
 
 describe("evaluateAndScheduleReminder", () => {
-  it("cancels reminder when user has a recent insight", async () => {
+  it("schedules reminder when permission is granted", async () => {
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({
       status: "granted",
     });
 
-    await evaluateAndScheduleReminder(true);
+    await evaluateAndScheduleReminder([]);
 
-    expect(
-      Notifications.cancelScheduledNotificationAsync,
-    ).toHaveBeenCalledWith("daily-insight-reminder");
-    expect(
-      Notifications.scheduleNotificationAsync,
-    ).not.toHaveBeenCalled();
-  });
-
-  it("schedules reminder when user has no recent insight", async () => {
-    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({
-      status: "granted",
-    });
-
-    await evaluateAndScheduleReminder(false);
-
-    expect(
-      Notifications.scheduleNotificationAsync,
-    ).toHaveBeenCalledTimes(1);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing when permission is not granted", async () => {
@@ -129,20 +144,17 @@ describe("evaluateAndScheduleReminder", () => {
       status: "denied",
     });
 
-    await evaluateAndScheduleReminder(false);
+    await evaluateAndScheduleReminder([]);
 
     expect(
       Notifications.scheduleNotificationAsync,
-    ).not.toHaveBeenCalled();
-    expect(
-      Notifications.cancelScheduledNotificationAsync,
     ).not.toHaveBeenCalled();
   });
 });
 
 describe("scheduleInsightReminder", () => {
   it("cancels existing reminder before scheduling a new one", async () => {
-    await scheduleInsightReminder();
+    await scheduleInsightReminder([]);
 
     expect(
       Notifications.cancelScheduledNotificationAsync,
@@ -154,6 +166,9 @@ describe("scheduleInsightReminder", () => {
         identifier: "daily-insight-reminder",
         content: expect.objectContaining({
           title: "Time for your daily insight 📚",
+        }),
+        trigger: expect.objectContaining({
+          type: "date",
         }),
       }),
     );
