@@ -1,12 +1,7 @@
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Stack } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { cssInterop } from "nativewind";
 
-const TailwindIonicons = cssInterop(Ionicons, { className: "style" });
-
-const PRIVACY_POLICY_BEFORE_WEB = `
+const PRIVACY_POLICY = `
 This app respects your privacy and is designed to work without collecting personal data.
 
 Data Collection
@@ -41,24 +36,7 @@ Changes to This Policy
 
 If privacy-related features are added in the future, this policy will be updated and users will be informed.
 
-Contact
-
-If you have questions about privacy, you can contact:
-
-Bitloom s. r. o.
-Email: info@bitloom.sk`;
-
-const PRIVACY_POLICY_AFTER_WEB = `\nLast updated: 15.02.2026`;
-
-const openBitloomWebsite = async () => {
-  const url = "https://bitloom.sk";
-
-  try {
-    await WebBrowser.openBrowserAsync(url);
-  } catch {
-    Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
-  }
-};
+Last updated: 15.02.2026`;
 
 export const PrivacyPolicyModal = () => {
   return (
@@ -76,25 +54,8 @@ export const PrivacyPolicyModal = () => {
         showsVerticalScrollIndicator
       >
         <View className="rounded-card border border-border bg-surface px-card">
-          <Text className="text-sm font-sans text-text leading-6">
-            {PRIVACY_POLICY_BEFORE_WEB}
-          </Text>
-          <Pressable
-            onPress={openBitloomWebsite}
-            className="flex-row items-center"
-            accessibilityRole="link"
-            accessibilityLabel="Open bitloom.sk website"
-          >
-            <Text className="text-sm font-sans text-text leading-6">
-              Web: bitloom.sk
-            </Text>
-            <TailwindIonicons
-              name="open-outline"
-              className="text-xs text-text ml-1"
-            />
-          </Pressable>
           <Text className="text-sm font-sans text-text leading-6 pb-card">
-            {PRIVACY_POLICY_AFTER_WEB}
+            {PRIVACY_POLICY}
           </Text>
         </View>
       </ScrollView>

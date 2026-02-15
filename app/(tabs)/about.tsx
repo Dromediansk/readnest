@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import * as WebBrowser from "expo-web-browser";
 import { Alert, Image, Pressable, Text, View } from "react-native";
 import * as Linking from "expo-linking";
@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import * as Application from "expo-application";
 
 import { themeColors } from "@/utils/colors";
+import { ContactModal } from "@/components/ContactModal";
 
 const CONTACT_EMAIL = "info@bitloom.sk";
 
@@ -57,6 +58,8 @@ const Row = ({ title, subtitle, onPress, accessibilityLabel }: RowProps) => {
 };
 
 export const AboutTabScreen = () => {
+  const [contactVisible, setContactVisible] = useState(false);
+
   const { appName, versionLabel } = useMemo(() => {
     const name = Application.applicationName ?? "Readnest";
     const version = Application.nativeApplicationVersion;
@@ -139,7 +142,6 @@ export const AboutTabScreen = () => {
       />
 
       <View className="py-2 flex-row items-center justify-center flex-wrap mt-auto mx-auto gap-2">
-        <Text className="text-center text-sm font-sans text-text-muted">·</Text>
         <Pressable
           onPress={openPrivacyPolicy}
           accessibilityRole="link"
@@ -150,7 +152,23 @@ export const AboutTabScreen = () => {
             Privacy Policy
           </Text>
         </Pressable>
+        <Text className="text-center text-sm font-sans text-text-muted">·</Text>
+        <Pressable
+          onPress={() => setContactVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="View contact information"
+          hitSlop={10}
+        >
+          <Text className="text-center text-sm font-sans text-text-muted">
+            Contact
+          </Text>
+        </Pressable>
       </View>
+
+      <ContactModal
+        visible={contactVisible}
+        onClose={() => setContactVisible(false)}
+      />
     </View>
   );
 };
