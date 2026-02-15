@@ -10,7 +10,6 @@ import {
   evaluateAndScheduleReminder,
   REMINDER_NOTIFICATION_ID,
   requestNotificationPermission,
-  setupAndroidChannel,
 } from "@/utils/notifications";
 
 export const useNotificationScheduler = () => {
@@ -25,13 +24,14 @@ export const useNotificationScheduler = () => {
   }, []);
 
   useEffect(() => {
-    const subscription =
-      Notifications.addNotificationResponseReceivedListener((response) => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
         const id = response.notification.request.identifier;
         if (id === REMINDER_NOTIFICATION_ID) {
           router.push("/insights/new");
         }
-      });
+      },
+    );
     return () => subscription.remove();
   }, []);
 
@@ -41,21 +41,24 @@ export const useNotificationScheduler = () => {
     hasInitialized.current = true;
 
     const initialize = async () => {
-      await setupAndroidChannel();
-      const granted = await requestNotificationPermission();
-      if (!granted) return;
+      try {
+        const granted = await requestNotificationPermission();
+        if (!granted) return;
 
-      await evaluateAndScheduleReminder(insights);
+        await evaluateAndScheduleReminder(insights);
+      } catch (error) {
+        console.warn("Notification initialization failed:", error);
+      }
     };
 
-    initialize();
+    void initialize();
   }, [insightsHydrated, booksHydrated, insights]);
 
   useEffect(() => {
     const handleAppStateChange = (nextState: AppStateStatus) => {
       if (nextState === "active" && hasInitialized.current) {
         const currentInsights = useInsightsStore.getState().insights;
-        evaluateAndScheduleReminder(currentInsights);
+        void evaluateAndScheduleReminder(currentInsights);
       }
     };
 

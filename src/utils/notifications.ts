@@ -2,12 +2,15 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import type { Insight } from "@/types/insight";
+import { toTime } from "@/utils/helpers";
 
 export const REMINDER_NOTIFICATION_ID = "daily-insight-reminder";
 
 export const REMINDER_HOUR = 20;
 export const REMINDER_MINUTE = 0;
 export const REMINDER_INACTIVE_DAYS = 7;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export const REMINDER_MESSAGES = [
   "Your future self will thank you.",
@@ -16,10 +19,12 @@ export const REMINDER_MESSAGES = [
 ];
 
 export const pickReminderMessage = (now: Date = new Date()): string => {
-  const start = new Date(now.getFullYear(), 0, 0);
-  const diff = now.getTime() - start.getTime();
-  const oneDay = 1000 * 60 * 60 * 24;
-  const dayOfYear = Math.floor(diff / oneDay);
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+  const dayOfYear = Math.floor(
+    (Date.UTC(y, m, d) - Date.UTC(y, 0, 1)) / MS_PER_DAY,
+  );
   return REMINDER_MESSAGES[dayOfYear % REMINDER_MESSAGES.length];
 };
 
@@ -29,22 +34,21 @@ export const getNextReminderDate = (
 ): Date => {
   const now = new Date(nowMs);
 
-  // Find the most recent insight by createdAt
-  let latestCreatedAt: string | null = null;
+  // Find the most recent insight by parsed epoch time
+  let latestMs = 0;
   for (const insight of insights) {
-    if (!latestCreatedAt || insight.createdAt > latestCreatedAt) {
-      latestCreatedAt = insight.createdAt;
-    }
+    const ms = toTime(insight.createdAt);
+    if (ms > latestMs) latestMs = ms;
   }
 
   let targetDate: Date;
 
-  if (latestCreatedAt) {
+  if (latestMs > 0) {
     // Schedule for REMINDER_INACTIVE_DAYS after the most recent insight
-    targetDate = new Date(latestCreatedAt);
+    targetDate = new Date(latestMs);
     targetDate.setDate(targetDate.getDate() + REMINDER_INACTIVE_DAYS);
   } else {
-    // No insights — schedule for today
+    // No valid insights — schedule for today
     targetDate = new Date(now);
   }
 
@@ -104,6 +108,7 @@ export const cancelInsightReminder = async () => {
 
 export const scheduleInsightReminder = async (insights: Insight[]) => {
   await cancelInsightReminder();
+  await setupAndroidChannel();
 
   const triggerDate = getNextReminderDate(insights);
 
@@ -122,8 +127,12 @@ export const scheduleInsightReminder = async (insights: Insight[]) => {
 };
 
 export const evaluateAndScheduleReminder = async (insights: Insight[]) => {
-  const hasPermission = await getNotificationPermissionStatus();
-  if (!hasPermission) return;
+  try {
+    const hasPermission = await getNotificationPermissionStatus();
+    if (!hasPermission) return;
 
-  await scheduleInsightReminder(insights);
+    await scheduleInsightReminder(insights);
+  } catch (error) {
+    console.warn("Failed to schedule insight reminder:", error);
+  }
 };
