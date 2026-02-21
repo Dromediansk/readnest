@@ -62,11 +62,7 @@ const MenuRow = ({
       ) : null}
     </View>
 
-    <Ionicons
-      name="chevron-forward"
-      size={18}
-      color={themeColors.text.muted}
-    />
+    <Ionicons name="chevron-forward" size={18} color={themeColors.text.muted} />
   </Pressable>
 );
 
@@ -123,10 +119,11 @@ export const MoreTabScreen = () => {
 
       <View className="overflow-hidden rounded-card border border-border bg-surface">
         <MenuRow
-          icon="information-circle-outline"
-          title="About"
-          onPress={() => setAboutVisible(true)}
-          accessibilityLabel="View app information"
+          icon="heart-outline"
+          title="Support the Developer"
+          subtitle="Buy Miroslav a coffee ☕"
+          onPress={openDonation}
+          accessibilityLabel="Support the developer"
         />
         <MenuRow
           icon="mail-outline"
@@ -136,18 +133,16 @@ export const MoreTabScreen = () => {
           accessibilityLabel="View contact information"
         />
         <MenuRow
-          icon="heart-outline"
-          title="Support the Developer"
-          subtitle="Buy Miroslav a coffee ☕"
-          onPress={openDonation}
-          accessibilityLabel="Support the developer"
-          highlighted
-        />
-        <MenuRow
           icon="shield-checkmark-outline"
           title="Privacy Policy"
           onPress={() => router.push("/privacy-policy")}
           accessibilityLabel="View privacy policy"
+        />
+        <MenuRow
+          icon="information-circle-outline"
+          title="About"
+          onPress={() => setAboutVisible(true)}
+          accessibilityLabel="View app information"
           isLast
         />
       </View>
