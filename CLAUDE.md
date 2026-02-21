@@ -109,10 +109,11 @@ assets/               # App icons and splash screen images
 
 ### Workflow
 
-- When files are changed:
-  - make sure that formatting and linting is fixed
-  - run the related tests to verify nothing is broken
-- When a new feature is implemented, consider writing tests for it
+After completing a feature:
+
+- use the **requirements-verifier** subagent to check changes against product requirements
+- make sure that formatting and linting is fixed
+- use the **test-writer** subagent to run related tests and write new tests for the feature
 
 ### Stack
 
@@ -120,23 +121,4 @@ assets/               # App icons and splash screen images
 - **Component testing:** `@testing-library/react-native`
 - **Config:** Jest config in `package.json`, setup file at `jest.setup.ts`
 - NativeWind JSX transform is disabled in test env (see `babel.config.js`)
-
-### Test structure
-
-Tests are co-located with source files in `__tests__/` directories:
-
-```
-src/
-  utils/__tests__/         # Pure function tests (helpers, tags)
-  store/__tests__/         # Zustand store tests (booksStore, insightsStore)
-  components/__tests__/    # Component tests (StatusBadge, BookCard, BookForm, etc.)
-  test-utils/factories.ts  # makeBook(), makeInsight() test factories
-```
-
-### Writing tests
-
-- Store tests use `store.getState()` / `store.setState()` directly — no React rendering needed
-- Reset stores in `beforeEach` with `store.setState({ ..., hasHydrated: true })`
-- Use `jest.useFakeTimers()` + `jest.setSystemTime()` for deterministic dates
-- Mock sub-components (DateField, FormGenresSection) when testing complex forms
-- Use `userEvent.setup()` over `fireEvent` for press events that call `stopPropagation`
+- Test patterns, conventions, and examples are documented in `.claude/agents/test-writer.md`
