@@ -84,13 +84,13 @@ Help users intentionally capture, organize, and reflect on insights from books s
 33. Empty states encourage the user to take the next action (e.g., add a first book, write a first insight).
 34. The tone is motivational, short, and encouraging of reflection.
 
-### About & Privacy
+### More
 
-35. The About tab displays the app name, version, and app icon.
-36. Users can send feedback via email directly from the About screen.
-37. Users can support the developer via a "Buy Me a Coffee" link.
-38. A privacy policy is accessible from the About screen, confirming that no data is collected or transmitted and all data remains on the device.
-39. Contact information for the developer is available from the About screen.
+35. The More tab provides a settings-style menu with grouped items: About, Contact, Support, and Privacy Policy.
+36. The About item opens a modal displaying the app name, version, and app icon.
+37. The Contact item opens a modal with developer and company information, email, and website link.
+38. The Support item opens a "Buy Me a Coffee" page for the developer. It is visually highlighted to draw user attention.
+39. The Privacy Policy item navigates to a dedicated screen confirming that no data is collected or transmitted and all data remains on the device.
 
 ## UX Principles
 
@@ -102,7 +102,7 @@ Help users intentionally capture, organize, and reflect on insights from books s
 ## Monetization
 
 - No ads
-- Optional donation via Buy Me a Coffee, accessible from the About screen
+- Optional donation via Buy Me a Coffee, accessible from the More screen
 - No paywalls
 
 ## Roadmap
@@ -113,7 +113,7 @@ Help users intentionally capture, organize, and reflect on insights from books s
 - Insight CRUD with tags
 - Insights browser with search and filtering
 - Timeline with activity feed and stats
-- About screen with donation link and privacy policy
+- More screen with about, contact, donation link, and privacy policy
 - Local-only data storage
 
 ### Phase 2

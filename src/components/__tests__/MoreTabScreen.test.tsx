@@ -1,0 +1,133 @@
+import { render, screen, fireEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
+
+import { MoreTabScreen } from "../../../app/(tabs)/more";
+
+jest.mock("expo-application", () => ({
+  applicationName: "Readnest",
+  nativeApplicationVersion: "1.2.3",
+  nativeBuildVersion: "42",
+}));
+
+jest.mock("expo-web-browser", () => ({
+  openBrowserAsync: jest.fn(),
+}));
+
+jest.mock("@/components/AboutModal", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View, Text } = require("react-native");
+  return {
+    __esModule: true,
+    AboutModal: ({
+      visible,
+      onClose,
+    }: {
+      visible: boolean;
+      onClose: () => void;
+    }) =>
+      visible ? (
+        <View>
+          <Text onPress={onClose} accessibilityLabel="Close about modal">
+            AboutModal
+          </Text>
+        </View>
+      ) : null,
+  };
+});
+
+jest.mock("@/components/ContactModal", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View, Text } = require("react-native");
+  return {
+    __esModule: true,
+    ContactModal: ({
+      visible,
+      onClose,
+    }: {
+      visible: boolean;
+      onClose: () => void;
+    }) =>
+      visible ? (
+        <View>
+          <Text onPress={onClose} accessibilityLabel="Close contact modal">
+            ContactModal
+          </Text>
+        </View>
+      ) : null,
+  };
+});
+
+describe("MoreTabScreen", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("renders the app name in the compact header", () => {
+    render(<MoreTabScreen />);
+
+    expect(screen.getByText("Readnest")).toBeTruthy();
+  });
+
+  it("renders all 4 menu rows", () => {
+    render(<MoreTabScreen />);
+
+    expect(screen.getByText("About")).toBeTruthy();
+    expect(screen.getByText("Contact")).toBeTruthy();
+    expect(screen.getByText("Support the Developer")).toBeTruthy();
+    expect(screen.getByText("Privacy Policy")).toBeTruthy();
+  });
+
+  it("renders footer text", () => {
+    render(<MoreTabScreen />);
+
+    expect(screen.getByText("Made with care by Bitloom")).toBeTruthy();
+  });
+
+  it("tapping About row opens the AboutModal", () => {
+    render(<MoreTabScreen />);
+
+    expect(screen.queryByText("AboutModal")).toBeNull();
+
+    fireEvent.press(screen.getByLabelText("View app information"));
+
+    expect(screen.getByText("AboutModal")).toBeTruthy();
+  });
+
+  it("tapping Contact row opens the ContactModal", () => {
+    render(<MoreTabScreen />);
+
+    expect(screen.queryByText("ContactModal")).toBeNull();
+
+    fireEvent.press(screen.getByLabelText("View contact information"));
+
+    expect(screen.getByText("ContactModal")).toBeTruthy();
+  });
+
+  it("tapping Privacy Policy row navigates to /privacy-policy", () => {
+    render(<MoreTabScreen />);
+
+    fireEvent.press(screen.getByLabelText("View privacy policy"));
+
+    expect(router.push).toHaveBeenCalledWith("/privacy-policy");
+  });
+
+  it("AboutModal is dismissed when its onClose is called", () => {
+    render(<MoreTabScreen />);
+
+    fireEvent.press(screen.getByLabelText("View app information"));
+    expect(screen.getByText("AboutModal")).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText("Close about modal"));
+    expect(screen.queryByText("AboutModal")).toBeNull();
+  });
+
+  it("ContactModal is dismissed when its onClose is called", () => {
+    render(<MoreTabScreen />);
+
+    fireEvent.press(screen.getByLabelText("View contact information"));
+    expect(screen.getByText("ContactModal")).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText("Close contact modal"));
+    expect(screen.queryByText("ContactModal")).toBeNull();
+  });
+});

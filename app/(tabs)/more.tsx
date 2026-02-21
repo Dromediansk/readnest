@@ -1,0 +1,171 @@
+import { useMemo, useState } from "react";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import * as Application from "expo-application";
+import { Ionicons } from "@expo/vector-icons";
+import { cssInterop } from "nativewind";
+import { router } from "expo-router";
+
+import { themeColors } from "@/utils/colors";
+import { ContactModal } from "@/components/ContactModal";
+import { AboutModal } from "@/components/AboutModal";
+
+const TailwindIonicons = cssInterop(Ionicons, { className: "style" });
+
+type MenuRowProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
+  accessibilityLabel: string;
+  highlighted?: boolean;
+  isLast?: boolean;
+};
+
+const MenuRow = ({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  accessibilityLabel,
+  highlighted,
+  isLast,
+}: MenuRowProps) => (
+  <Pressable
+    onPress={onPress}
+    className={`flex-row items-center px-card py-3 ${!isLast ? "border-b border-border" : ""}`}
+    accessibilityRole="button"
+    accessibilityLabel={accessibilityLabel}
+    hitSlop={4}
+  >
+    <View
+      className={`h-9 w-9 items-center justify-center rounded-control mr-3 ${
+        highlighted ? "bg-brand" : "bg-brand-subtle"
+      }`}
+    >
+      <TailwindIonicons
+        name={icon}
+        size={20}
+        className={highlighted ? "text-text-inverse" : "text-brand"}
+      />
+    </View>
+
+    <View className="flex-1">
+      <Text className="text-base font-sansSemibold text-text">{title}</Text>
+      {subtitle ? (
+        <Text
+          className="mt-0.5 text-sm font-sans text-text-muted"
+          numberOfLines={1}
+        >
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+
+    <Ionicons
+      name="chevron-forward"
+      size={18}
+      color={themeColors.text.muted}
+    />
+  </Pressable>
+);
+
+export const MoreTabScreen = () => {
+  const [aboutVisible, setAboutVisible] = useState(false);
+  const [contactVisible, setContactVisible] = useState(false);
+
+  const { appName, versionLabel } = useMemo(() => {
+    const name = Application.applicationName ?? "Readnest";
+    const version = Application.nativeApplicationVersion;
+    const build = Application.nativeBuildVersion;
+
+    const label = (() => {
+      if (version && build && __DEV__) return `v${version} (${build})`;
+      if (version) return `v${version}`;
+      return "";
+    })();
+
+    return { appName: name, versionLabel: label };
+  }, []);
+
+  const openDonation = async () => {
+    const url = "https://buymeacoffee.com/miro_pll";
+
+    try {
+      await WebBrowser.openBrowserAsync(url);
+    } catch {
+      Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
+    }
+  };
+
+  return (
+    <ScrollView
+      className="flex-1 bg-surface-screen"
+      contentContainerClassName="px-screen pt-screen pb-10"
+    >
+      <View className="mb-6 flex-row items-center rounded-card border border-border bg-surface px-card py-card">
+        <Image
+          source={require("../../assets/icon.png")}
+          style={{ width: 40, height: 40 }}
+          className="rounded-control"
+          resizeMode="contain"
+          accessibilityLabel="Readnest app icon"
+        />
+        <Text className="ml-3 flex-1 text-base font-sansSemibold text-text">
+          {appName}
+        </Text>
+        {versionLabel ? (
+          <Text className="text-sm font-sans text-text-muted">
+            {versionLabel}
+          </Text>
+        ) : null}
+      </View>
+
+      <View className="overflow-hidden rounded-card border border-border bg-surface">
+        <MenuRow
+          icon="information-circle-outline"
+          title="About"
+          onPress={() => setAboutVisible(true)}
+          accessibilityLabel="View app information"
+        />
+        <MenuRow
+          icon="mail-outline"
+          title="Contact"
+          subtitle="Feedback & inquiries"
+          onPress={() => setContactVisible(true)}
+          accessibilityLabel="View contact information"
+        />
+        <MenuRow
+          icon="heart-outline"
+          title="Support the Developer"
+          subtitle="Buy Miroslav a coffee ☕"
+          onPress={openDonation}
+          accessibilityLabel="Support the developer"
+          highlighted
+        />
+        <MenuRow
+          icon="shield-checkmark-outline"
+          title="Privacy Policy"
+          onPress={() => router.push("/privacy-policy")}
+          accessibilityLabel="View privacy policy"
+          isLast
+        />
+      </View>
+
+      <Text className="mt-8 text-center text-xs font-sans text-text-placeholder">
+        Made with care by Bitloom
+      </Text>
+
+      <AboutModal
+        visible={aboutVisible}
+        onClose={() => setAboutVisible(false)}
+      />
+      <ContactModal
+        visible={contactVisible}
+        onClose={() => setContactVisible(false)}
+      />
+    </ScrollView>
+  );
+};
+
+export default MoreTabScreen;

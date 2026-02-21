@@ -91,14 +91,14 @@ export const TabsLayout = () => {
       />
 
       <Tabs.Screen
-        name="about"
+        name="more"
         options={{
-          title: "About",
+          title: "More",
           headerTitleAlign: "left",
-          tabBarLabel: "About",
+          tabBarLabel: "More",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="information-circle-outline"
+              name="ellipsis-horizontal"
               size={size}
               color={color}
             />
