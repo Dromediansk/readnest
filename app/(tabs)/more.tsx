@@ -101,7 +101,7 @@ export const MoreTabScreen = () => {
   return (
     <ScrollView
       className="flex-1 bg-surface-screen"
-      contentContainerClassName="px-screen pt-screen pb-10"
+      contentContainerClassName="px-4 pt-screen pb-8"
     >
       <View className="mb-6 flex-row items-center rounded-card border border-border bg-surface px-card py-card">
         <Image
