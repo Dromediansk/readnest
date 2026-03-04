@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+// Force UTC timezone for deterministic date-based test results
+process.env.TZ = "UTC";
+
 import React from "react";
 
 // Mock expo-crypto

@@ -53,7 +53,9 @@ export const useNotificationScheduler = () => {
       }
     };
 
-    void initialize();
+    void initialize().catch((error) => {
+      console.error("Failed to initialize notification scheduler:", error);
+    });
   }, [insightsHydrated, booksHydrated, insights]);
 
   // Re-schedule when insights change (covers addInsight, deleteInsight, etc.)
@@ -62,7 +64,9 @@ export const useNotificationScheduler = () => {
     if (lastInsightCountRef.current === insights.length) return;
 
     lastInsightCountRef.current = insights.length;
-    void evaluateAndScheduleReminder(insights);
+    void evaluateAndScheduleReminder(insights).catch((error) => {
+      console.error("Failed to schedule reminder notification:", error);
+    });
   }, [insights]);
 
   // Re-evaluate on foreground only if insight count changed while backgrounded
@@ -74,7 +78,9 @@ export const useNotificationScheduler = () => {
       if (lastInsightCountRef.current === currentInsights.length) return;
 
       lastInsightCountRef.current = currentInsights.length;
-      void evaluateAndScheduleReminder(currentInsights);
+      void evaluateAndScheduleReminder(currentInsights).catch((error) => {
+        console.error("Failed to schedule reminder notification:", error);
+      });
     };
 
     const subscription = AppState.addEventListener(

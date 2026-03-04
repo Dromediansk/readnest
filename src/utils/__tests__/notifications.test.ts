@@ -32,12 +32,8 @@ describe("pickReminderMessage", () => {
   });
 
   it("returns the same message for the same day", () => {
-    const morning = pickReminderMessage(
-      new Date("2026-02-14T08:00:00.000Z"),
-    );
-    const evening = pickReminderMessage(
-      new Date("2026-02-14T20:00:00.000Z"),
-    );
+    const morning = pickReminderMessage(new Date("2026-02-14T08:00:00.000Z"));
+    const evening = pickReminderMessage(new Date("2026-02-14T20:00:00.000Z"));
     expect(morning).toBe(evening);
   });
 });
@@ -45,9 +41,7 @@ describe("pickReminderMessage", () => {
 describe("getNextReminderDate", () => {
   it(`schedules ${REMINDER_INACTIVE_DAYS} days after the most recent insight`, () => {
     // Most recent insight: Feb 10 at 3pm
-    const insights = [
-      makeInsight({ createdAt: "2026-02-10T15:00:00.000Z" }),
-    ];
+    const insights = [makeInsight({ createdAt: "2026-02-10T15:00:00.000Z" })];
     // Now: Feb 12 at noon (insight is still within 7 days)
     const now = new Date("2026-02-12T12:00:00.000Z").getTime();
 
@@ -87,9 +81,7 @@ describe("getNextReminderDate", () => {
 
   it("moves to tomorrow when target time is in the past", () => {
     // Insight from Feb 1 → target would be Feb 8 at 20:00, but now is Feb 15
-    const insights = [
-      makeInsight({ createdAt: "2026-02-01T10:00:00.000Z" }),
-    ];
+    const insights = [makeInsight({ createdAt: "2026-02-01T10:00:00.000Z" })];
     const now = new Date("2026-02-15T21:00:00.000Z").getTime();
 
     const result = getNextReminderDate(insights, now);
@@ -152,18 +144,14 @@ describe("configureNotificationHandler", () => {
 
 describe("requestNotificationPermission", () => {
   it("returns true when permission is granted", async () => {
-    (
-      Notifications.requestPermissionsAsync as jest.Mock
-    ).mockResolvedValueOnce({
+    (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValueOnce({
       status: "granted",
     });
     expect(await requestNotificationPermission()).toBe(true);
   });
 
   it("returns false when permission is denied", async () => {
-    (
-      Notifications.requestPermissionsAsync as jest.Mock
-    ).mockResolvedValueOnce({
+    (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValueOnce({
       status: "denied",
     });
     expect(await requestNotificationPermission()).toBe(false);
@@ -188,9 +176,7 @@ describe("evaluateAndScheduleReminder", () => {
 
     await evaluateAndScheduleReminder([]);
 
-    expect(
-      Notifications.scheduleNotificationAsync,
-    ).not.toHaveBeenCalled();
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
   it("cancels existing reminder before scheduling", async () => {
@@ -205,12 +191,12 @@ describe("evaluateAndScheduleReminder", () => {
       callOrder.push("cancel");
       return Promise.resolve();
     });
-    (
-      Notifications.scheduleNotificationAsync as jest.Mock
-    ).mockImplementation(() => {
-      callOrder.push("schedule");
-      return Promise.resolve("mock-id");
-    });
+    (Notifications.scheduleNotificationAsync as jest.Mock).mockImplementation(
+      () => {
+        callOrder.push("schedule");
+        return Promise.resolve("mock-id");
+      },
+    );
 
     await evaluateAndScheduleReminder([]);
 
@@ -222,16 +208,14 @@ describe("scheduleInsightReminder", () => {
   it("cancels existing reminder before scheduling a new one", async () => {
     await scheduleInsightReminder([]);
 
-    expect(
-      Notifications.cancelScheduledNotificationAsync,
-    ).toHaveBeenCalledWith("daily-insight-reminder");
-    expect(
-      Notifications.scheduleNotificationAsync,
-    ).toHaveBeenCalledWith(
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      "insight-reminder",
+    );
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        identifier: "daily-insight-reminder",
+        identifier: "insight-reminder",
         content: expect.objectContaining({
-          title: "Time for your daily insight 📚",
+          title: "Time for a new insight 📚",
         }),
         trigger: expect.objectContaining({
           type: "date",
@@ -245,8 +229,8 @@ describe("cancelInsightReminder", () => {
   it("cancels the scheduled notification by id", async () => {
     await cancelInsightReminder();
 
-    expect(
-      Notifications.cancelScheduledNotificationAsync,
-    ).toHaveBeenCalledWith("daily-insight-reminder");
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      "insight-reminder",
+    );
   });
 });

@@ -1,14 +1,11 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import dayjs from "dayjs";
-import dayOfYear from "dayjs/plugin/dayOfYear";
 
 import type { Insight } from "@/types/insight";
 import { toTime } from "@/utils/helpers";
 
-dayjs.extend(dayOfYear);
-
-export const REMINDER_NOTIFICATION_ID = "daily-insight-reminder";
+export const REMINDER_NOTIFICATION_ID = "insight-reminder";
 
 // When true, the reminder fires ~5 seconds from now (disabled during tests)
 const DEBUG_NOTIFICATIONS = __DEV__ && typeof jest === "undefined" && false;
@@ -29,8 +26,13 @@ export const REMINDER_MESSAGES = [
 ];
 
 export const pickReminderMessage = (now: Date = new Date()): string => {
-  const index = dayjs(now).dayOfYear() % REMINDER_MESSAGES.length;
-  return REMINDER_MESSAGES[index];
+  // Derive a stable calendar-day index using UTC components to avoid DST drift
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  const dayIndex = Math.floor(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) /
+      MS_PER_DAY,
+  );
+  return REMINDER_MESSAGES[dayIndex % REMINDER_MESSAGES.length];
 };
 
 export const getNextReminderDate = (
@@ -53,11 +55,19 @@ export const getNextReminderDate = (
   let target =
     latestMs > 0 ? dayjs(latestMs).add(REMINDER_INACTIVE_DAYS, "day") : now;
 
-  target = target.hour(REMINDER_HOUR).minute(REMINDER_MINUTE).second(0);
+  target = target
+    .hour(REMINDER_HOUR)
+    .minute(REMINDER_MINUTE)
+    .second(0)
+    .millisecond(0);
 
   // If the target is in the past, snap to the next upcoming reminder time
   if (!target.isAfter(now)) {
-    target = now.hour(REMINDER_HOUR).minute(REMINDER_MINUTE).second(0);
+    target = now
+      .hour(REMINDER_HOUR)
+      .minute(REMINDER_MINUTE)
+      .second(0)
+      .millisecond(0);
 
     // If today's reminder time has also passed, move to tomorrow
     if (!target.isAfter(now)) {
@@ -83,6 +93,8 @@ export const configureNotificationHandler = () => {
     void Notifications.setNotificationChannelAsync("reminders", {
       name: "Reading Reminders",
       importance: Notifications.AndroidImportance.DEFAULT,
+    }).catch((error) => {
+      console.warn("Failed to set notifications channel 'reminders':", error);
     });
   }
 };
@@ -111,13 +123,13 @@ export const scheduleInsightReminder = async (insights: Insight[]) => {
   await Notifications.scheduleNotificationAsync({
     identifier: REMINDER_NOTIFICATION_ID,
     content: {
-      title: "Time for your daily insight 📚",
+      title: "Time for a new insight 📚",
       body: pickReminderMessage(triggerDate),
+      ...(Platform.OS === "android" && { channelId: "reminders" }),
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: triggerDate,
-      ...(Platform.OS === "android" && { channelId: "reminders" }),
     },
   });
 };
