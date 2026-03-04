@@ -18,23 +18,24 @@ export const useNotificationScheduler = () => {
   const insights = useInsightsStore((s) => s.insights);
 
   const hasInitialized = useRef(false);
+  const lastInsightCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     configureNotificationHandler();
   }, []);
 
   useEffect(() => {
-    const subscription = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
+    const subscription =
+      Notifications.addNotificationResponseReceivedListener((response) => {
         const id = response.notification.request.identifier;
         if (id === REMINDER_NOTIFICATION_ID) {
           router.push("/insights/new");
         }
-      },
-    );
+      });
     return () => subscription.remove();
   }, []);
 
+  // Initial permission request + first schedule
   useEffect(() => {
     if (!insightsHydrated || !booksHydrated) return;
     if (hasInitialized.current) return;
@@ -45,6 +46,7 @@ export const useNotificationScheduler = () => {
         const granted = await requestNotificationPermission();
         if (!granted) return;
 
+        lastInsightCountRef.current = insights.length;
         await evaluateAndScheduleReminder(insights);
       } catch (error) {
         console.warn("Notification initialization failed:", error);
@@ -54,12 +56,25 @@ export const useNotificationScheduler = () => {
     void initialize();
   }, [insightsHydrated, booksHydrated, insights]);
 
+  // Re-schedule when insights change (covers addInsight, deleteInsight, etc.)
+  useEffect(() => {
+    if (!hasInitialized.current) return;
+    if (lastInsightCountRef.current === insights.length) return;
+
+    lastInsightCountRef.current = insights.length;
+    void evaluateAndScheduleReminder(insights);
+  }, [insights]);
+
+  // Re-evaluate on foreground only if insight count changed while backgrounded
   useEffect(() => {
     const handleAppStateChange = (nextState: AppStateStatus) => {
-      if (nextState === "active" && hasInitialized.current) {
-        const currentInsights = useInsightsStore.getState().insights;
-        void evaluateAndScheduleReminder(currentInsights);
-      }
+      if (nextState !== "active" || !hasInitialized.current) return;
+
+      const currentInsights = useInsightsStore.getState().insights;
+      if (lastInsightCountRef.current === currentInsights.length) return;
+
+      lastInsightCountRef.current = currentInsights.length;
+      void evaluateAndScheduleReminder(currentInsights);
     };
 
     const subscription = AppState.addEventListener(

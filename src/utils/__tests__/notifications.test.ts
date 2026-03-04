@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import { makeInsight } from "@/test-utils/factories";
 import {
   cancelInsightReminder,
+  configureNotificationHandler,
   evaluateAndScheduleReminder,
   getNextReminderDate,
   pickReminderMessage,
@@ -106,6 +107,48 @@ describe("getNextReminderDate", () => {
     expect(result.getDate()).toBe(16);
     expect(result.getHours()).toBe(20);
   });
+
+  it("ignores insights with invalid createdAt", () => {
+    const insights = [
+      makeInsight({ createdAt: "invalid-date" }),
+      makeInsight({ createdAt: "2026-02-10T15:00:00.000Z" }),
+    ];
+    const now = new Date("2026-02-12T12:00:00.000Z").getTime();
+
+    const result = getNextReminderDate(insights, now);
+
+    // Should use the valid insight (Feb 10) → Feb 17 at 20:00
+    expect(result.getDate()).toBe(17);
+    expect(result.getHours()).toBe(20);
+  });
+});
+
+describe("configureNotificationHandler", () => {
+  it("sets the notification handler", () => {
+    configureNotificationHandler();
+
+    expect(Notifications.setNotificationHandler).toHaveBeenCalledWith(
+      expect.objectContaining({
+        handleNotification: expect.any(Function),
+      }),
+    );
+  });
+
+  it("handler returns correct configuration", async () => {
+    configureNotificationHandler();
+
+    const handler = (Notifications.setNotificationHandler as jest.Mock).mock
+      .calls[0][0];
+    const config = await handler.handleNotification();
+
+    expect(config).toEqual({
+      shouldShowAlert: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    });
+  });
 });
 
 describe("requestNotificationPermission", () => {
@@ -149,6 +192,30 @@ describe("evaluateAndScheduleReminder", () => {
     expect(
       Notifications.scheduleNotificationAsync,
     ).not.toHaveBeenCalled();
+  });
+
+  it("cancels existing reminder before scheduling", async () => {
+    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+      status: "granted",
+    });
+
+    const callOrder: string[] = [];
+    (
+      Notifications.cancelScheduledNotificationAsync as jest.Mock
+    ).mockImplementation(() => {
+      callOrder.push("cancel");
+      return Promise.resolve();
+    });
+    (
+      Notifications.scheduleNotificationAsync as jest.Mock
+    ).mockImplementation(() => {
+      callOrder.push("schedule");
+      return Promise.resolve("mock-id");
+    });
+
+    await evaluateAndScheduleReminder([]);
+
+    expect(callOrder).toEqual(["cancel", "schedule"]);
   });
 });
 

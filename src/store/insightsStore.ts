@@ -6,7 +6,6 @@ import { useBooksStore } from "@/store/booksStore";
 import type { Insight } from "@/types/insight";
 import { randomUUID } from "expo-crypto";
 import { normalizeTags } from "@/utils/tags";
-import { evaluateAndScheduleReminder } from "@/utils/notifications";
 
 type InsightInput = {
   content: string;
@@ -85,8 +84,6 @@ export const useInsightsStore = create<InsightsState>()(
             };
           }),
         }));
-
-        evaluateAndScheduleReminder(get().insights);
       },
 
       updateInsight: (bookId, insightId, updates) => {
