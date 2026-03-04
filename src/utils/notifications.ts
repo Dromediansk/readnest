@@ -10,6 +10,10 @@ dayjs.extend(dayOfYear);
 
 export const REMINDER_NOTIFICATION_ID = "daily-insight-reminder";
 
+// When true, the reminder fires ~5 seconds from now (disabled during tests)
+const DEBUG_NOTIFICATIONS = __DEV__ && typeof jest === "undefined" && false;
+const DEBUG_DELAY_SECONDS = 5;
+
 export const REMINDER_HOUR = 20;
 export const REMINDER_MINUTE = 0;
 export const REMINDER_INACTIVE_DAYS = 7;
@@ -33,6 +37,10 @@ export const getNextReminderDate = (
   insights: Insight[],
   nowMs: number = Date.now(),
 ): Date => {
+  if (DEBUG_NOTIFICATIONS) {
+    return dayjs(nowMs).add(DEBUG_DELAY_SECONDS, "second").toDate();
+  }
+
   const now = dayjs(nowMs);
 
   // Find the most recent insight by parsed epoch time
@@ -43,9 +51,7 @@ export const getNextReminderDate = (
   }
 
   let target =
-    latestMs > 0
-      ? dayjs(latestMs).add(REMINDER_INACTIVE_DAYS, "day")
-      : now;
+    latestMs > 0 ? dayjs(latestMs).add(REMINDER_INACTIVE_DAYS, "day") : now;
 
   target = target.hour(REMINDER_HOUR).minute(REMINDER_MINUTE).second(0);
 
@@ -65,7 +71,6 @@ export const getNextReminderDate = (
 export const configureNotificationHandler = () => {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
-      shouldShowAlert: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
       shouldShowBanner: true,

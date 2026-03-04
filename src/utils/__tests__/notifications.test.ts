@@ -142,7 +142,6 @@ describe("configureNotificationHandler", () => {
     const config = await handler.handleNotification();
 
     expect(config).toEqual({
-      shouldShowAlert: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
       shouldShowBanner: true,
