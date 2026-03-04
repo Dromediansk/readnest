@@ -23,7 +23,7 @@ describe("pickReminderMessage", () => {
     expect(REMINDER_MESSAGES).toContain(message);
   });
 
-  it("rotates messages based on day of year", () => {
+  it("rotates messages by calendar day", () => {
     const jan1 = pickReminderMessage(new Date("2026-01-01T12:00:00.000Z"));
     const jan2 = pickReminderMessage(new Date("2026-01-02T12:00:00.000Z"));
     const jan3 = pickReminderMessage(new Date("2026-01-03T12:00:00.000Z"));
@@ -50,6 +50,27 @@ describe("getNextReminderDate", () => {
     // Should be Feb 17 at 20:00 (7 days after Feb 10)
     expect(result.getFullYear()).toBe(2026);
     expect(result.getMonth()).toBe(1); // February (0-indexed)
+    expect(result.getDate()).toBe(17);
+    expect(result.getHours()).toBe(20);
+    expect(result.getMinutes()).toBe(0);
+  });
+
+  it("schedules same day when insight created after reminder time", () => {
+    // Insight at 23:00 local — after the 20:00 reminder time
+    // Uses local date construction to avoid timezone-dependent day shifts
+    const date = new Date(2026, 1, 10, 23, 0, 0); // Feb 10, 23:00 local time
+    const insights = [
+      makeInsight({
+        createdAt: date.toISOString(),
+      }),
+    ];
+    const now = new Date(2026, 1, 12, 12, 0, 0).getTime(); // Feb 12, 12:00 local time
+
+    const result = getNextReminderDate(insights, now);
+
+    // 7 days after Feb 10 = Feb 17, snapped to 20:00
+    expect(result.getFullYear()).toBe(2026);
+    expect(result.getMonth()).toBe(1);
     expect(result.getDate()).toBe(17);
     expect(result.getHours()).toBe(20);
     expect(result.getMinutes()).toBe(0);

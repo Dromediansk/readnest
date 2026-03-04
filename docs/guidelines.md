@@ -56,6 +56,10 @@ An activity feed showing recent reading milestones — insights written and book
 
 Every screen provides encouraging empty states that guide the user toward their next action.
 
+### Notification Reminders
+
+An opt-in inactivity nudge that encourages users to capture insights regularly. When a user hasn't added an insight for 7 days, a one-time notification is scheduled at 8:00 PM. Adding a new insight resets the timer. The notification taps through to the new-insight screen. Permissions are requested on first launch.
+
 ### More
 
 A settings-style screen with app information, developer contact, a donation link, and a privacy policy.
@@ -93,7 +97,6 @@ A settings-style screen with app information, developer contact, a donation link
 ### Phase 3
 
 - AI-assisted features (insight summarization, tag suggestions, reflection prompts)
-- Notification reminders (opt-in)
 
 ## Guiding Principle
 
