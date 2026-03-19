@@ -30,6 +30,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.INTERNET"],
+      "allowBackup": false,
       "package": "com.dromediansk.readnest"
     },
     "extra": {
