@@ -1,3 +1,5 @@
+appId: com.dromediansk.readnest
+---
 - tapOn: "Add first insight"
 - tapOn:
     id: "insight-content-input"

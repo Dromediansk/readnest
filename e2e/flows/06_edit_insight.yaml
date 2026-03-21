@@ -1,3 +1,4 @@
+appId: com.dromediansk.readnest
 ---
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
@@ -6,7 +7,7 @@
 - tapOn: "Edit insight"
 - tapOn:
     id: "insight-content-input"
-- clearText
+- eraseText
 - inputText: "This is an updated insight."
 - tapOn: "Save insight"
 - assertVisible: "This is an updated insight."

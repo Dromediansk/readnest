@@ -1,3 +1,4 @@
+appId: com.dromediansk.readnest
 ---
 # Create first book with insight
 - runFlow: ../helpers/add_book.yaml

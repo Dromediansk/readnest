@@ -1,3 +1,4 @@
+appId: com.dromediansk.readnest
 ---
 - launchApp:
     clearState: true
