@@ -71,7 +71,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            npx expo run:android --no-packager --non-interactive
+            CI=1 npx expo prebuild --platform android --clean
+            cd android && ./gradlew assembleDebug && cd ..
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
             npx expo start &
             sleep 5
             maestro test e2e/flows/
