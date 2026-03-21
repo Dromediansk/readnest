@@ -1,4 +1,3 @@
-appId: com.dromediansk.readnest
 ---
 - runFlow: ../helpers/add_book.yaml
 - tapOn:
