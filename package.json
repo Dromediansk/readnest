@@ -13,7 +13,7 @@
     "check-deps": "expo install --fix",
     "prebuild": "expo prebuild --clean",
     "update:preview": "eas update --branch preview",
-    "e2e": "maestro test .maestro/flows/",
+    "e2e": "maestro test e2e/flows/",
     "e2e:one": "maestro test"
   },
   "jest": {

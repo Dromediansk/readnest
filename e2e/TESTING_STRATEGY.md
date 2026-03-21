@@ -51,13 +51,13 @@ Maestro can locate elements via text content, accessibility labels, or `testID`.
 
 ```bash
 # Run a single flow
-maestro test .maestro/flows/<flow-file>.yaml
+maestro test e2e/flows/<flow-file>.yaml
 
 # Run all flows
-maestro test .maestro/flows/
+maestro test e2e/flows/
 
 # Run with a specific device
-maestro test --device emulator-5554 .maestro/flows/
+maestro test --device emulator-5554 e2e/flows/
 ```
 
 ---
@@ -65,7 +65,7 @@ maestro test --device emulator-5554 .maestro/flows/
 ## Test Organization
 
 ```
-.maestro/
+e2e/
   TESTING_STRATEGY.md        # This document
   config.yaml                # Maestro project config
   flows/
@@ -96,7 +96,7 @@ maestro test --device emulator-5554 .maestro/flows/
 
 ## Maestro Configuration
 
-### `.maestro/config.yaml`
+### `e2e/config.yaml`
 
 ```yaml
 appId: com.dromediansk.readnest
@@ -382,7 +382,7 @@ jobs:
         run: npx expo start &
 
       - name: Run E2E tests
-        run: maestro test .maestro/flows/
+        run: maestro test e2e/flows/
 ```
 
 > **Note:** CI setup for iOS requires macOS runners. For Android, consider using [Maestro Cloud](https://cloud.maestro.mobile.dev/) for managed device infrastructure.
