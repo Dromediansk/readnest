@@ -6,23 +6,17 @@ appId: com.dromediansk.readnest
 - runFlow: ../helpers/add_insight.yaml
 - back
 # Create second book with a different insight
-- tapOn: "Add a new book"
-- tapOn:
-    id: "book-title-input"
-- inputText: "Second Book"
-- tapOn:
-    id: "book-author-input"
-- inputText: "Another Author"
-- tapOn: "Save book"
+- runFlow:
+    file: ../helpers/add_extra_book.yaml
+    env:
+      BOOK_TITLE: "Second Book"
+      BOOK_AUTHOR: "Another Author"
 - tapOn: "View details for Second Book"
-- tapOn: "Add first insight"
-- tapOn:
-    id: "insight-content-input"
-- inputText: "A completely different thought about reading."
-- tapOn:
-    id: "insight-tags-input"
-- inputText: "unique-tag"
-- tapOn: "Save insight"
+- runFlow:
+    file: ../helpers/add_insight.yaml
+    env:
+      INSIGHT_CONTENT: "A completely different thought about reading."
+      INSIGHT_TAGS: "unique-tag"
 - back
 # Navigate to Insights tab and search
 - tapOn: "Insights"

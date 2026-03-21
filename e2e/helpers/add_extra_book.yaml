@@ -1,0 +1,13 @@
+appId: com.dromediansk.readnest
+env:
+  BOOK_TITLE: ${BOOK_TITLE || "Second Book"}
+  BOOK_AUTHOR: ${BOOK_AUTHOR || "Another Author"}
+---
+- tapOn: "Add a new book"
+- tapOn:
+    id: "book-title-input"
+- inputText: ${BOOK_TITLE}
+- tapOn:
+    id: "book-author-input"
+- inputText: ${BOOK_AUTHOR}
+- tapOn: "Save book"

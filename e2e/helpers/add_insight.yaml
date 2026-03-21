@@ -1,10 +1,13 @@
 appId: com.dromediansk.readnest
+env:
+  INSIGHT_CONTENT: ${INSIGHT_CONTENT || "This is a test insight about the book."}
+  INSIGHT_TAGS: ${INSIGHT_TAGS || "test, e2e"}
 ---
 - tapOn: "Add first insight"
 - tapOn:
     id: "insight-content-input"
-- inputText: "This is a test insight about the book."
+- inputText: ${INSIGHT_CONTENT}
 - tapOn:
     id: "insight-tags-input"
-- inputText: "test, e2e"
+- inputText: ${INSIGHT_TAGS}
 - tapOn: "Save insight"

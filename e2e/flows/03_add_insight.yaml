@@ -2,12 +2,5 @@ appId: com.dromediansk.readnest
 ---
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
-- tapOn: "Add first insight"
-- tapOn:
-    id: "insight-content-input"
-- inputText: "This is a test insight about the book."
-- tapOn:
-    id: "insight-tags-input"
-- inputText: "test, e2e"
-- tapOn: "Save insight"
+- runFlow: ../helpers/add_insight.yaml
 - assertVisible: "This is a test insight about the book."
