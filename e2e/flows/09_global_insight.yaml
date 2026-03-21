@@ -1,6 +1,6 @@
 appId: com.dromediansk.readnest
 ---
-- runFlow: helpers/add_book.yaml
+- runFlow: ../helpers/add_book.yaml
 - tapOn:
     id: "library-fab"
 - assertVisible:

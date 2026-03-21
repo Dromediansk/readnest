@@ -1,9 +1,9 @@
 appId: com.dromediansk.readnest
 ---
 # Create first book with insight
-- runFlow: helpers/add_book.yaml
+- runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
-- runFlow: helpers/add_insight.yaml
+- runFlow: ../helpers/add_insight.yaml
 - back
 # Create second book with a different insight
 - tapOn: "Add a new book"
