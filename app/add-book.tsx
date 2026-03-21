@@ -43,6 +43,7 @@ export const AddBookScreen = () => {
         options={{
           headerRight: ({ tintColor }) => (
             <IconButton
+              testID="book-save-button"
               onPress={() => formRef.current?.submit()}
               disabled={!canSubmit}
               accessibilityRole="button"

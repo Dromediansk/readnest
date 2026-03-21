@@ -85,6 +85,7 @@ export const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
 
           <View className="mt-4">
             <TextInput
+              testID="insight-content-input"
               value={draftContent}
               onChangeText={setDraftContent}
               placeholder="What stood out to you in the book? What ideas do you want to remember or act on?"
@@ -104,6 +105,7 @@ export const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
           <View className="mt-4">
             <Text className="mb-2 text-sm font-sansMedium text-text">Tags</Text>
             <TextInput
+              testID="insight-tags-input"
               value={draftTags}
               onChangeText={setDraftTags}
               placeholder="e.g. inspiring, focus, habits"

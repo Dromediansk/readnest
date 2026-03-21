@@ -35,6 +35,7 @@ const BookPicker = ({
     <View>
       <Text className="text-sm font-sansSemibold text-brand">Book</Text>
       <View
+        testID="book-picker"
         className="mt-4 mb-4 overflow-hidden rounded-control border border-border bg-surface"
         style={
           Platform.OS === "ios" ? { height: IOS_PICKER_HEIGHT } : undefined

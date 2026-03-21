@@ -1,0 +1,9 @@
+appId: com.dromediansk.readnest
+---
+- launchApp:
+    clearState: true
+- tapOn: "More"
+- assertVisible: "Readnest"
+- tapOn: "Privacy Policy"
+- assertVisible: "Privacy Policy"
+- back

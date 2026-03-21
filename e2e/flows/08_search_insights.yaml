@@ -1,0 +1,37 @@
+appId: com.dromediansk.readnest
+---
+# Create first book with insight
+- runFlow: helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- runFlow: helpers/add_insight.yaml
+- back
+# Create second book with a different insight
+- tapOn: "Add a new book"
+- tapOn:
+    id: "book-title-input"
+- inputText: "Second Book"
+- tapOn:
+    id: "book-author-input"
+- inputText: "Another Author"
+- tapOn: "Save book"
+- tapOn: "View details for Second Book"
+- tapOn: "Add first insight"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "A completely different thought about reading."
+- tapOn:
+    id: "insight-tags-input"
+- inputText: "unique-tag"
+- tapOn: "Save insight"
+- back
+# Navigate to Insights tab and search
+- tapOn: "Insights"
+- tapOn:
+    id: "insights-search-input"
+- inputText: "unique-tag"
+- assertVisible: "A completely different thought about reading."
+- assertNotVisible: "This is a test insight about the book."
+# Clear search and verify all insights reappear
+- tapOn: "Clear search"
+- assertVisible: "This is a test insight about the book."
+- assertVisible: "A completely different thought about reading."

@@ -1,0 +1,11 @@
+appId: com.dromediansk.readnest
+---
+- runFlow: helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- runFlow: helpers/add_insight.yaml
+- tapOn: "Open book menu"
+- tapOn: "Delete"
+- tapOn: "Delete"
+- assertVisible: "Your reading journey starts here"
+- tapOn: "Insights"
+- assertVisible: "No insights yet"

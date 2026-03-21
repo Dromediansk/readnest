@@ -1,0 +1,8 @@
+- tapOn: "Add first insight"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "This is a test insight about the book."
+- tapOn:
+    id: "insight-tags-input"
+- inputText: "test, e2e"
+- tapOn: "Save insight"

@@ -1,0 +1,15 @@
+appId: com.dromediansk.readnest
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your reading journey starts here"
+- tapOn: "Add your first book"
+- tapOn:
+    id: "book-title-input"
+- inputText: "Test Book"
+- tapOn:
+    id: "book-author-input"
+- inputText: "Test Author"
+- tapOn: "Save book"
+- assertVisible: "Test Book"
+- assertVisible: "To Read"
