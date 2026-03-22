@@ -79,6 +79,7 @@ export const LibraryScreen = () => {
       {hasHydrated && books.length > 0 ? (
         <View className="absolute bottom-6 left-0 right-0 px-4">
           <Pressable
+            testID="library-fab"
             onPress={() => router.push("/insights/new")}
             className="rounded-control bg-brand px-card py-button"
             accessibilityRole="button"

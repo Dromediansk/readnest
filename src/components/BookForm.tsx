@@ -153,6 +153,7 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
                   Book name *
                 </Text>
                 <TextInput
+                  testID="book-title-input"
                   value={title}
                   onChangeText={setTitle}
                   placeholder="Harry Potter and the Sorcerer's Stone"
@@ -174,6 +175,7 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
                   Author
                 </Text>
                 <TextInput
+                  testID="book-author-input"
                   value={author}
                   onChangeText={setAuthor}
                   placeholder="J.K. Rowling"
@@ -226,6 +228,7 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
                   Description
                 </Text>
                 <TextInput
+                  testID="book-description-input"
                   value={description}
                   onChangeText={setDescription}
                   placeholder="The story of a young wizard, Harry Potter, who discovers he's a wizard and attends Hogwarts School of Witchcraft and Wizardry..."

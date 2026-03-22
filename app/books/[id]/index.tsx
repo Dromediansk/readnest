@@ -83,6 +83,7 @@ export const BookDetailScreen = () => {
           ),
           headerRight: ({ tintColor }) => (
             <IconButton
+              testID="book-menu-button"
               icon="ellipsis-vertical"
               accessibilityLabel="Open book menu"
               tintColor={tintColor}
@@ -179,6 +180,7 @@ export const BookDetailScreen = () => {
         <View className="absolute bottom-4 left-0 right-4">
           {book.insightIds.length > 0 && (
             <IconButton
+              testID="add-insight-fab"
               onPress={() =>
                 router.push({
                   pathname: "/books/[id]/insights/new",

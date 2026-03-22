@@ -5,6 +5,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "android:release": "expo run:android --variant release",
     "ios": "expo run:ios",
     "lint": "expo lint",
     "test": "jest",
@@ -12,7 +13,9 @@
     "test:coverage": "jest --coverage",
     "check-deps": "expo install --fix",
     "prebuild": "expo prebuild --clean",
-    "update:preview": "eas update --branch preview"
+    "update:preview": "eas update --branch preview",
+    "e2e": "maestro test e2e/flows/",
+    "e2e:one": "maestro test"
   },
   "jest": {
     "preset": "jest-expo",

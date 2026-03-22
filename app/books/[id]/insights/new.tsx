@@ -122,6 +122,7 @@ export const NewInsightModal = () => {
           title: book.title,
           headerRight: ({ tintColor }) => (
             <IconButton
+              testID="insight-save-button"
               onPress={() => formRef.current?.submit()}
               disabled={!canSubmit}
               accessibilityLabel="Save insight"

@@ -1,0 +1,9 @@
+appId: com.dromediansk.readnest
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your reading journey starts here"
+- tapOn: "Insights"
+- assertVisible: "No insights yet"
+- tapOn: "Timeline"
+- assertVisible: "No activity yet"

@@ -18,6 +18,7 @@ export const BookCard = ({ book }: BookCardProps) => {
 
   return (
     <Pressable
+      testID={`book-card-${book.id}`}
       onPress={() =>
         router.push({ pathname: "/books/[id]", params: { id: book.id } })
       }

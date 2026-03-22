@@ -1,0 +1,16 @@
+appId: com.dromediansk.readnest
+---
+- runFlow: ../helpers/add_book.yaml
+- tapOn:
+    id: "library-fab"
+- assertVisible:
+    id: "book-picker"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "A global insight added from the library."
+- tapOn:
+    id: "insight-tags-input"
+- inputText: "global"
+- tapOn: "Save insight"
+- tapOn: "Insights"
+- assertVisible: "A global insight added from the library."

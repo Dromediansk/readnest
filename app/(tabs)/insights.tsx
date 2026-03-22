@@ -53,6 +53,7 @@ const InsightsHeader = ({
             style={{ marginRight: 8 }}
           />
           <TextInput
+            testID="insights-search-input"
             ref={inputRef}
             value={query}
             onChangeText={setQuery}

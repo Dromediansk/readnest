@@ -39,6 +39,7 @@ export const StatusBadge = ({ status, onPress }: StatusBadgeProps) => {
 
   return (
     <Wrapper
+      testID="status-badge"
       onPress={onPress}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={onPress ? `Status: ${meta.label}. Tap to change.` : undefined}

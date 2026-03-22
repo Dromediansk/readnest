@@ -1,0 +1,17 @@
+appId: com.dromediansk.readnest
+env:
+  BOOK_TITLE: ${BOOK_TITLE || "Test Book"}
+  BOOK_AUTHOR: ${BOOK_AUTHOR || "Test Author"}
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your reading journey starts here"
+- tapOn: "Add your first book"
+- tapOn:
+    id: "book-title-input"
+- inputText: ${BOOK_TITLE}
+- tapOn:
+    id: "book-author-input"
+- inputText: ${BOOK_AUTHOR}
+- tapOn: "Save book"
+- assertVisible: ${BOOK_TITLE}

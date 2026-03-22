@@ -1,0 +1,13 @@
+appId: com.dromediansk.readnest
+---
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- assertVisible: "To Read"
+- tapOn:
+    id: "status-badge"
+- assertVisible: "Reading"
+- tapOn:
+    id: "status-badge"
+- assertVisible: "Finished"
+- back
+- assertVisible: "Finished"
