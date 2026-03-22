@@ -84,7 +84,7 @@ Fill out the Data Safety form in Play Console:
 |----------|--------|
 | Does the app collect data? | No |
 | Does the app share data with third parties? | No |
-| Is data encrypted in transit? | N/A (no data transmitted) |
+| Is data encrypted in transit? | Yes (all network traffic uses HTTPS; no user data is transmitted) |
 | Can users request data deletion? | Data is deleted when app is uninstalled |
 
 Note: The app contains a link to Buy Me a Coffee (external website). This does not constitute data collection by the app itself.
