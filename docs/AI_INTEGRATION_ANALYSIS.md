@@ -24,6 +24,34 @@ This analysis identifies post-MVP AI features that leverage Readnest's privacy-f
 
 ---
 
+## Critical Gap: Data Backup & Device Portability
+
+Readnest stores all data exclusively on-device via AsyncStorage. There is **no backup, export, import, sync, or migration mechanism**. The privacy policy explicitly states: *"There is currently no account system or cloud synchronization."*
+
+This creates two critical risks:
+
+1. **Data loss** — If the user uninstalls the app, resets their device, or experiences a hardware failure, all books and insights are permanently lost.
+2. **Device switching** — Users who upgrade or switch phones have no way to carry their library and insights to the new device. They start from scratch.
+
+For a book tracking app where users accumulate data over months and years, this is a significant retention risk. Users who fear losing their data may avoid investing deeply in the app.
+
+### Recommended Solutions (by complexity)
+
+| Approach | Complexity | Privacy Impact |
+|----------|-----------|----------------|
+| **JSON export/import** — User-triggered backup to a `.json` file via `expo-file-system` + `expo-sharing`. Import reads the file and merges/replaces store data. | Low | None — file stays on device or user's chosen destination |
+| **Automatic local backup** — Periodic backup to device file system (e.g., Documents folder) that survives app uninstall on Android. | Low | None |
+| **Cloud storage sync** (iCloud / Google Drive) — Transparent background sync using platform-native cloud storage. | High | Moderate — data leaves device but stays in user's own cloud account |
+
+**Recommendation:** Implement JSON export/import as a **pre-AI priority**. It's low-effort, preserves the local-first philosophy, and solves the most painful user scenario. This should be accessible from the "More" tab.
+
+**Key files to modify:**
+- `app/(tabs)/more.tsx` — add Export/Import buttons
+- New: `src/services/dataPortability.ts` — export/import logic reading from both Zustand stores
+- `src/store/booksStore.ts` and `src/store/insightsStore.ts` — add bulk import actions
+
+---
+
 ## Proposed AI Features (Post-MVP Roadmap)
 
 ### Tier 1: High Impact, Moderate Complexity
@@ -265,6 +293,7 @@ While competitors focus on *what* you read (StoryGraph) or *who* reads it (Goodr
 
 | Priority | Feature | Effort | Impact | Dependencies |
 |----------|---------|--------|--------|-------------|
+| 0 | **Data Export/Import** | Low | Critical | None — prerequisite for user trust and retention |
 | 1 | Book Metadata Enrichment (#5) | Medium | High | Enables covers, page counts for other features |
 | 2 | Reading Pattern Analytics (#3) | Medium | High | Pure computation, no AI needed |
 | 3 | Smart Tag Suggestions (#2) | Low-Med | Medium | Can start without AI, enhance later |
