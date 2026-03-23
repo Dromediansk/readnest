@@ -43,12 +43,21 @@ For a book tracking app where users accumulate data over months and years, this 
 | **Automatic local backup** — Periodic backup to device file system (e.g., Documents folder) that survives app uninstall on Android. | Low | None |
 | **Cloud storage sync** (iCloud / Google Drive) — Transparent background sync using platform-native cloud storage. | High | Moderate — data leaves device but stays in user's own cloud account |
 
-**Recommendation:** Implement JSON export/import as a **pre-AI priority**. It's low-effort, preserves the local-first philosophy, and solves the most painful user scenario. This should be accessible from the "More" tab.
+**Important caveat:** Manual JSON export alone is insufficient. Users who forget to export (which is most users, most of the time) would still lose all data accumulated since their last export. A manual-only solution shifts the burden to the user and provides a false sense of security.
+
+**Recommendation — two-step approach:**
+
+1. **Step 1 (MVP):** Implement **both** manual JSON export/import **and** automatic local backup together. The automatic backup writes a timestamped snapshot to the device's Documents directory on every meaningful data change (debounced). On Android, this directory survives app uninstalls. On iOS, it gets included in iCloud device backups by default. This gives users protection without requiring any action on their part.
+
+2. **Step 2 (Post-MVP):** Add opt-in **cloud storage sync** (iCloud Drive / Google Drive) for cross-device portability — the one scenario automatic local backup cannot solve.
+
+Both steps preserve the local-first philosophy. The key insight is that **passive protection** (automatic backup) covers the common case, while **active tools** (export/import) cover intentional migration and sharing.
 
 **Key files to modify:**
-- `app/(tabs)/more.tsx` — add Export/Import buttons
+- `app/(tabs)/more.tsx` — add Export/Import UI and backup status indicator
 - New: `src/services/dataPortability.ts` — export/import logic reading from both Zustand stores
-- `src/store/booksStore.ts` and `src/store/insightsStore.ts` — add bulk import actions
+- New: `src/services/autoBackup.ts` — debounced automatic backup triggered by store subscriptions
+- `src/store/booksStore.ts` and `src/store/insightsStore.ts` — add bulk import actions and subscribe to changes for auto-backup
 
 ---
 
@@ -293,7 +302,7 @@ While competitors focus on *what* you read (StoryGraph) or *who* reads it (Goodr
 
 | Priority | Feature | Effort | Impact | Dependencies |
 |----------|---------|--------|--------|-------------|
-| 0 | **Data Export/Import** | Low | Critical | None — prerequisite for user trust and retention |
+| 0 | **Data Backup & Export/Import** (manual export + automatic local backup) | Low | Critical | None — prerequisite for user trust and retention |
 | 1 | Book Metadata Enrichment (#5) | Medium | High | Enables covers, page counts for other features |
 | 2 | Reading Pattern Analytics (#3) | Medium | High | Pure computation, no AI needed |
 | 3 | Smart Tag Suggestions (#2) | Low-Med | Medium | Can start without AI, enhance later |
