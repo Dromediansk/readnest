@@ -3,6 +3,6 @@ appId: com.dromediansk.readnest
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
 - assertVisible: "Test Book"
-- assertVisible: "Test Author"
+- assertVisible: "Book by Test Author"
 - assertVisible:
     id: "status-badge"

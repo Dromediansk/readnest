@@ -3,7 +3,6 @@ appId: com.dromediansk.readnest
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
 - runFlow: ../helpers/add_insight.yaml
-- tapOn: "Insights"
 - tapOn: "Edit insight"
 - tapOn:
     id: "insight-content-input"
