@@ -86,7 +86,7 @@ export const TimelineScreen = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-screen">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-surface-screen">
       <TimelineHeader />
 
       <View className="px-4">

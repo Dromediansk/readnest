@@ -178,7 +178,7 @@ export const InsightsTabScreen = () => {
   const hasActiveFilters = query.trim().length > 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-screen py-screen">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-surface-screen py-screen">
       <View className="px-4 pb-4">
         <InsightsHeader
           query={query}
