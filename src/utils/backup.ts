@@ -160,7 +160,7 @@ export const exportData = async (): Promise<boolean> => {
   const filename = `readnest-backup-${date}.json`;
 
   const file = new File(Paths.cache, filename);
-  file.create();
+  file.create({ overwrite: true });
   file.write(json);
 
   await Sharing.shareAsync(file.uri, {
@@ -264,8 +264,7 @@ export type ImportResult =
       booksAdded: number;
       insightsAdded: number;
     }
-  | { success: false; error: string }
-  | { success: false; cancelled: true };
+  | { success: false; cancelled?: boolean; error: string };
 
 export const importData = async (): Promise<ImportResult> => {
   const result = await DocumentPicker.getDocumentAsync({
@@ -279,7 +278,7 @@ export const importData = async (): Promise<ImportResult> => {
 
   const fileUri = result.assets[0].uri;
   const file = new File(fileUri);
-  const content = file.text();
+  const content = await file.text();
 
   let parsed: unknown;
   try {

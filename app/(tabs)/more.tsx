@@ -80,8 +80,12 @@ export const MoreTabScreen = () => {
     try {
       await exportData();
       show({ message: "Backup exported successfully!" });
-    } catch {
-      Alert.alert("Export Failed", "Something went wrong while exporting.");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while exporting.";
+      Alert.alert("Export Failed", message);
     } finally {
       setIsExporting(false);
     }
@@ -92,7 +96,7 @@ export const MoreTabScreen = () => {
     try {
       const result = await importData();
       if (!result.success) {
-        if ("cancelled" in result && result.cancelled) return;
+        if (result.cancelled) return;
         Alert.alert("Import Failed", result.error);
         return;
       }
@@ -105,8 +109,12 @@ export const MoreTabScreen = () => {
           message: `Merged ${result.booksAdded} new books and ${result.insightsAdded} new insights.`,
         });
       }
-    } catch {
-      Alert.alert("Import Failed", "Something went wrong while importing.");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while importing.";
+      Alert.alert("Import Failed", message);
     } finally {
       setIsImporting(false);
     }
