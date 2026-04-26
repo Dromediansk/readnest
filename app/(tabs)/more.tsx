@@ -11,6 +11,7 @@ import { ContactModal } from "@/components/ContactModal";
 import { AboutModal } from "@/components/AboutModal";
 import { useToast } from "@/components/shared/Toast";
 import { exportData, importData } from "@/utils/backup";
+import { getErrorMessage } from "@/utils/helpers";
 
 const TailwindIonicons = cssInterop(Ionicons, { className: "style" });
 
@@ -76,22 +77,23 @@ export const MoreTabScreen = () => {
   const { show } = useToast();
 
   const handleExport = useCallback(async () => {
+    if (isExporting) return;
     setIsExporting(true);
     try {
       await exportData();
       show({ message: "Backup exported successfully!" });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while exporting.";
-      Alert.alert("Export Failed", message);
+      Alert.alert(
+        "Export Failed",
+        getErrorMessage(error, "Something went wrong while exporting.")
+      );
     } finally {
       setIsExporting(false);
     }
-  }, [show]);
+  }, [isExporting, show]);
 
   const handleImport = useCallback(async () => {
+    if (isImporting) return;
     setIsImporting(true);
     try {
       const result = await importData();
@@ -110,15 +112,14 @@ export const MoreTabScreen = () => {
         });
       }
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while importing.";
-      Alert.alert("Import Failed", message);
+      Alert.alert(
+        "Import Failed",
+        getErrorMessage(error, "Something went wrong while importing.")
+      );
     } finally {
       setIsImporting(false);
     }
-  }, [show]);
+  }, [isImporting, show]);
 
   const { appName, versionLabel } = useMemo(() => {
     const name = Application.applicationName ?? "Readnest";

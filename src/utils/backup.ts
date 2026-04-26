@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import dayjs from "dayjs";
 import * as Application from "expo-application";
 import * as Sharing from "expo-sharing";
 import * as DocumentPicker from "expo-document-picker";
@@ -87,13 +88,19 @@ export const validateBackup = (
         };
       }
     }
-    if (!BOOK_STATUSES.includes(book.status as string)) {
+    if (
+      typeof book.status !== "string" ||
+      !BOOK_STATUSES.includes(book.status)
+    ) {
       return {
         valid: false,
         error: `Book "${book.title}" has invalid status "${book.status}".`,
       };
     }
-    if (!BOOK_GENRES.includes(book.genre as string)) {
+    if (
+      typeof book.genre !== "string" ||
+      !BOOK_GENRES.includes(book.genre)
+    ) {
       return {
         valid: false,
         error: `Book "${book.title}" has invalid genre "${book.genre}".`,
@@ -152,61 +159,62 @@ export const buildBackupData = (): BackupData => {
   return { meta, books, insights };
 };
 
-export const exportData = async (): Promise<boolean> => {
+export const exportData = async (): Promise<void> => {
   const data = buildBackupData();
-  const json = JSON.stringify(data, null, 2);
+  const json = JSON.stringify(data);
 
-  const date = new Date().toISOString().slice(0, 10);
-  const filename = `readnest-backup-${date}.json`;
+  const filename = `readnest-backup-${dayjs().format("YYYY-MM-DD")}.json`;
 
   const file = new File(Paths.cache, filename);
   file.create({ overwrite: true });
   file.write(json);
 
-  await Sharing.shareAsync(file.uri, {
-    mimeType: "application/json",
-    dialogTitle: "Export Readnest backup",
-  });
-
-  return true;
+  try {
+    await Sharing.shareAsync(file.uri, {
+      mimeType: "application/json",
+      dialogTitle: "Export Readnest backup",
+    });
+  } finally {
+    try {
+      file.delete();
+    } catch {
+      // best-effort cleanup; ignore if the OS already removed the cache file
+    }
+  }
 };
 
 const mergeData = (backup: BackupData) => {
   const currentBooks = useBooksStore.getState().books;
   const currentInsights = useInsightsStore.getState().insights;
 
-  const existingBookMap = new Map(currentBooks.map((b) => [b.id, b]));
-  const existingInsightMap = new Map(currentInsights.map((i) => [i.id, i]));
-
-  const mergedBooks = [...currentBooks];
+  const bookMap = new Map(currentBooks.map((b) => [b.id, b]));
+  let booksAdded = 0;
   for (const book of backup.books) {
-    const existing = existingBookMap.get(book.id);
+    const existing = bookMap.get(book.id);
     if (!existing) {
-      mergedBooks.push(book);
+      bookMap.set(book.id, book);
+      booksAdded++;
     } else if (book.updatedAt > existing.updatedAt) {
-      const idx = mergedBooks.findIndex((b) => b.id === book.id);
-      mergedBooks[idx] = book;
+      bookMap.set(book.id, book);
     }
   }
 
-  const mergedInsights = [...currentInsights];
+  const insightMap = new Map(currentInsights.map((i) => [i.id, i]));
+  let insightsAdded = 0;
   for (const insight of backup.insights) {
-    const existing = existingInsightMap.get(insight.id);
+    const existing = insightMap.get(insight.id);
     if (!existing) {
-      mergedInsights.push(insight);
+      insightMap.set(insight.id, insight);
+      insightsAdded++;
     } else if (insight.createdAt > existing.createdAt) {
-      const idx = mergedInsights.findIndex((i) => i.id === insight.id);
-      mergedInsights[idx] = insight;
+      insightMap.set(insight.id, insight);
     }
   }
 
-  useBooksStore.getState().setBooks(mergedBooks);
-  useInsightsStore.getState().setInsights(mergedInsights);
+  useBooksStore.getState().setBooks(Array.from(bookMap.values()));
+  useInsightsStore.getState().setInsights(Array.from(insightMap.values()));
 
-  return {
-    booksAdded: mergedBooks.length - currentBooks.length,
-    insightsAdded: mergedInsights.length - currentInsights.length,
-  };
+  return { booksAdded, insightsAdded };
 };
 
 const replaceData = (backup: BackupData) => {

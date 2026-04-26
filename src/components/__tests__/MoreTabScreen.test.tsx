@@ -1,4 +1,4 @@
-import React from "react";
+import type { ReactElement } from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 
@@ -16,13 +16,13 @@ jest.mock("expo-web-browser", () => ({
 }));
 
 jest.mock("@/utils/backup", () => ({
-  exportData: jest.fn().mockResolvedValue(true),
+  exportData: jest.fn().mockResolvedValue(undefined),
   importData: jest
     .fn()
     .mockResolvedValue({ success: false, cancelled: true, error: "cancelled" }),
 }));
 
-const renderWithProviders = (ui: React.ReactElement) =>
+const renderWithProviders = (ui: ReactElement) =>
   render(<ToastProvider>{ui}</ToastProvider>);
 
 jest.mock("@/components/AboutModal", () => {

@@ -119,7 +119,7 @@ describe("validateBackup", () => {
 
   it("rejects books with missing required fields", () => {
     const book = makeBook({ id: "b1" });
-delete (book as any).title;
+    delete (book as Record<string, unknown>).title;
     const backup = buildValidBackup({
       books: [book],
       insights: [],
@@ -166,7 +166,7 @@ delete (book as any).title;
   it("rejects insights with missing required fields", () => {
     const book = makeBook({ id: "b1", insightIds: ["i1"] });
     const insight = makeInsight({ id: "i1", bookId: "b1" });
-delete (insight as any).content;
+    delete (insight as Record<string, unknown>).content;
     const backup = buildValidBackup({ books: [book], insights: [insight] });
     const result = validateBackup(backup);
     expect(result.valid).toBe(false);
@@ -207,7 +207,7 @@ delete (insight as any).content;
   it("rejects insights with non-array tags", () => {
     const book = makeBook({ id: "b1", insightIds: ["i1"] });
     const insight = makeInsight({ id: "i1", bookId: "b1" });
-(insight as any).tags = "not-an-array";
+    (insight as Record<string, unknown>).tags = "not-an-array";
     const backup = buildValidBackup({ books: [book], insights: [insight] });
     const result = validateBackup(backup);
     expect(result.valid).toBe(false);
