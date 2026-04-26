@@ -6,37 +6,49 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 
 ## Tech Stack
 
-- **Framework:** Expo ~54, React 19, React Native 0.81
+- **Framework:** Expo ~55, React 19.2, React Native 0.83
 - **Routing:** Expo Router (file-based routing in `app/`)
 - **Styling:** NativeWind + Tailwind CSS
 - **State:** Zustand with AsyncStorage persistence
 - **Icons:** Ionicons via `@expo/vector-icons`
 - **Fonts:** Montserrat (Regular, Medium, SemiBold, Bold)
 - **Dates:** dayjs
+- **E2E:** Maestro (YAML flows in `e2e/`)
 
 ## Commands
 
 - `npm start` — start Expo dev server
 - `npm run android` — run on Android
+- `npm run android:release` — run Android release variant
 - `npm run ios` — run on iOS
 - `npm run lint` — run ESLint + Prettier
 - `npm test` — run all tests
 - `npm run test:watch` — run tests in watch mode
 - `npm run test:coverage` — run tests with coverage report
+- `npm run check-deps` — `expo install --fix` to align native deps with Expo SDK
 - `npm run prebuild` — clean Expo prebuild
+- `npm run update:preview` — publish OTA update via EAS to the `preview` branch
+- `npm run e2e` — run all Maestro E2E flows in `e2e/flows/`
+- `npm run e2e:one` — run a single Maestro flow (pass file path as arg)
 
 ## Project Structure
 
 ```
 app/                  # Expo Router screens and layouts
+  (tabs)/             # 4 tabs: Library (index), Insights, Timeline, More
+  books/[id]/         # Book details, edit, and nested insight routes
+  insights/           # Global insight creation (modal)
 src/
   components/         # Feature components (BookCard, InsightForm, etc.)
     shared/           # Generic reusable components (Toast, IconButton, DateField, etc.)
   store/              # Zustand stores (booksStore.ts, insightsStore.ts)
   types/              # TypeScript type definitions (book.ts, insight.ts)
   utils/              # Helpers, colors, constants, tags, navigation config
+  test-utils/         # Shared testing helpers
 mocks/                # Mock data for development
 assets/               # App icons and splash screen images
+e2e/                  # Maestro E2E tests (flows/, helpers/, config.yaml, TESTING_STRATEGY.md)
+docs/                 # Product guidelines and roadmap
 ```
 
 ## Code Conventions
@@ -104,6 +116,7 @@ assets/               # App icons and splash screen images
 - `Record` types for status/genre style mappings
 - Tag normalization utilities in `src/utils/tags.ts`
 - Data constraints (max chars) defined in `src/utils/contants.ts`
+- Root layout (`app/_layout.tsx`) wraps the app in `KeyboardProvider`, `SafeAreaProvider`, `ActionSheetProvider`, and a custom `ToastProvider` (`@/components/shared/Toast`) — use these instead of installing alternatives
 
 ## Testing
 
@@ -111,7 +124,7 @@ assets/               # App icons and splash screen images
 
 After completing a feature:
 
-- use the **requirements-verifier** subagent to check changes against product requirements
+- use the **guidelines-verifier** subagent to check changes against product guidelines (`docs/guidelines.md`)
 - make sure that formatting and linting is fixed
 - use the **test-writer** subagent to run related tests and write new tests for the feature
 
@@ -122,3 +135,9 @@ After completing a feature:
 - **Config:** Jest config in `package.json`, setup file at `jest.setup.ts`
 - NativeWind JSX transform is disabled in test env (see `babel.config.js`)
 - Test patterns, conventions, and examples are documented in `.claude/agents/test-writer.md`
+
+### E2E (Maestro)
+
+- Flows live in `e2e/flows/*.yaml`; helpers in `e2e/helpers/`; project config in `e2e/config.yaml`
+- Requires a native dev build (Expo Go is not supported) — see `e2e/TESTING_STRATEGY.md`
+- Selectors prefer text and `accessibilityLabel`; add `testID` only when those are insufficient

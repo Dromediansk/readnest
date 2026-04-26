@@ -88,7 +88,10 @@ export const MoreTabScreen = () => {
     const url = "https://buymeacoffee.com/miro_pll";
 
     try {
-      await WebBrowser.openBrowserAsync(url);
+      await WebBrowser.openBrowserAsync(url, {
+        createTask: true,
+        useProxyActivity: true,
+      });
     } catch {
       Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
     }

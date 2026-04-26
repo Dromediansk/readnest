@@ -26,7 +26,10 @@ const openEmail = async () => {
 
 const openWebsite = async () => {
   try {
-    await WebBrowser.openBrowserAsync(CONTACT_WEB);
+    await WebBrowser.openBrowserAsync(CONTACT_WEB, {
+      createTask: true,
+      useProxyActivity: true,
+    });
   } catch {
     Alert.alert(
       "Unable to open link",

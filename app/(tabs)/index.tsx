@@ -62,11 +62,17 @@ export const LibraryScreen = () => {
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Add your first book"
-                className="mt-6 self-center rounded-control bg-brand px-3 py-2"
+                className="mt-6 self-center rounded-control bg-brand px-card py-2"
               >
                 <View className="flex-row items-center gap-2">
                   <Ionicons name="book" size={18} color={colors.text.inverse} />
-                  <Text className="text-center text-sm font-sansSemibold text-text-inverse">
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      fontFamily: "Montserrat_600SemiBold",
+                      color: colors.text.inverse,
+                    }}
+                  >
                     Add your first book
                   </Text>
                 </View>
