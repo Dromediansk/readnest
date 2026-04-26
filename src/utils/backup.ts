@@ -1,0 +1,319 @@
+import { Alert } from "react-native";
+import * as Application from "expo-application";
+import * as Sharing from "expo-sharing";
+import * as DocumentPicker from "expo-document-picker";
+import { File, Paths } from "expo-file-system";
+
+import type { Book } from "@/types/book";
+import type { Insight } from "@/types/insight";
+import type { BackupData, BackupMeta } from "@/types/backup";
+import { useBooksStore } from "@/store/booksStore";
+import { useInsightsStore } from "@/store/insightsStore";
+import { BOOK_GENRES, BOOK_STATUSES } from "@/utils/contants";
+
+const CURRENT_FORMAT_VERSION = 1;
+
+const REQUIRED_BOOK_KEYS: (keyof Book)[] = [
+  "id",
+  "title",
+  "author",
+  "genre",
+  "status",
+  "createdAt",
+  "updatedAt",
+  "insightIds",
+];
+
+const REQUIRED_INSIGHT_KEYS: (keyof Insight)[] = [
+  "id",
+  "bookId",
+  "content",
+  "tags",
+  "createdAt",
+];
+
+export const validateBackup = (
+  data: unknown,
+): { valid: true; backup: BackupData } | { valid: false; error: string } => {
+  if (typeof data !== "object" || data === null) {
+    return { valid: false, error: "Invalid backup file format." };
+  }
+
+  const obj = data as Record<string, unknown>;
+
+  if (!obj.meta || !obj.books || !obj.insights) {
+    return {
+      valid: false,
+      error: "Missing required fields: meta, books, or insights.",
+    };
+  }
+
+  const meta = obj.meta as Record<string, unknown>;
+
+  if (meta.app !== "readnest") {
+    return { valid: false, error: "This file is not a Readnest backup." };
+  }
+
+  if (
+    typeof meta.formatVersion !== "number" ||
+    meta.formatVersion > CURRENT_FORMAT_VERSION
+  ) {
+    return {
+      valid: false,
+      error:
+        "Unsupported backup format version. Please update the app and try again.",
+    };
+  }
+
+  if (!Array.isArray(obj.books) || !Array.isArray(obj.insights)) {
+    return { valid: false, error: "Books and insights must be arrays." };
+  }
+
+  if (meta.bookCount !== obj.books.length) {
+    return { valid: false, error: "Book count does not match metadata." };
+  }
+
+  if (meta.insightCount !== obj.insights.length) {
+    return { valid: false, error: "Insight count does not match metadata." };
+  }
+
+  const books = obj.books as Record<string, unknown>[];
+  for (const book of books) {
+    for (const key of REQUIRED_BOOK_KEYS) {
+      if (!(key in book)) {
+        return {
+          valid: false,
+          error: `Book "${book.title ?? book.id ?? "unknown"}" is missing required field "${key}".`,
+        };
+      }
+    }
+    if (!BOOK_STATUSES.includes(book.status as string)) {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid status "${book.status}".`,
+      };
+    }
+    if (!BOOK_GENRES.includes(book.genre as string)) {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid genre "${book.genre}".`,
+      };
+    }
+    if (!Array.isArray(book.insightIds)) {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid insightIds.`,
+      };
+    }
+  }
+
+  const insights = obj.insights as Record<string, unknown>[];
+  const bookIdSet = new Set(books.map((b) => b.id as string));
+
+  for (const insight of insights) {
+    for (const key of REQUIRED_INSIGHT_KEYS) {
+      if (!(key in insight)) {
+        return {
+          valid: false,
+          error: `Insight "${insight.id ?? "unknown"}" is missing required field "${key}".`,
+        };
+      }
+    }
+    if (!Array.isArray(insight.tags)) {
+      return {
+        valid: false,
+        error: `Insight "${insight.id}" has invalid tags.`,
+      };
+    }
+    if (!bookIdSet.has(insight.bookId as string)) {
+      return {
+        valid: false,
+        error: `Insight "${insight.id}" references non-existent book "${insight.bookId}".`,
+      };
+    }
+  }
+
+  return { valid: true, backup: data as BackupData };
+};
+
+export const buildBackupData = (): BackupData => {
+  const books = useBooksStore.getState().books;
+  const insights = useInsightsStore.getState().insights;
+
+  const meta: BackupMeta = {
+    app: "readnest",
+    formatVersion: CURRENT_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    appVersion: Application.nativeApplicationVersion,
+    bookCount: books.length,
+    insightCount: insights.length,
+  };
+
+  return { meta, books, insights };
+};
+
+export const exportData = async (): Promise<boolean> => {
+  const data = buildBackupData();
+  const json = JSON.stringify(data, null, 2);
+
+  const date = new Date().toISOString().slice(0, 10);
+  const filename = `readnest-backup-${date}.json`;
+
+  const file = new File(Paths.cache, filename);
+  file.create();
+  file.write(json);
+
+  await Sharing.shareAsync(file.uri, {
+    mimeType: "application/json",
+    dialogTitle: "Export Readnest backup",
+  });
+
+  return true;
+};
+
+const mergeData = (backup: BackupData) => {
+  const currentBooks = useBooksStore.getState().books;
+  const currentInsights = useInsightsStore.getState().insights;
+
+  const existingBookMap = new Map(currentBooks.map((b) => [b.id, b]));
+  const existingInsightMap = new Map(currentInsights.map((i) => [i.id, i]));
+
+  const mergedBooks = [...currentBooks];
+  for (const book of backup.books) {
+    const existing = existingBookMap.get(book.id);
+    if (!existing) {
+      mergedBooks.push(book);
+    } else if (book.updatedAt > existing.updatedAt) {
+      const idx = mergedBooks.findIndex((b) => b.id === book.id);
+      mergedBooks[idx] = book;
+    }
+  }
+
+  const mergedInsights = [...currentInsights];
+  for (const insight of backup.insights) {
+    const existing = existingInsightMap.get(insight.id);
+    if (!existing) {
+      mergedInsights.push(insight);
+    } else if (insight.createdAt > existing.createdAt) {
+      const idx = mergedInsights.findIndex((i) => i.id === insight.id);
+      mergedInsights[idx] = insight;
+    }
+  }
+
+  useBooksStore.getState().setBooks(mergedBooks);
+  useInsightsStore.getState().setInsights(mergedInsights);
+
+  return {
+    booksAdded: mergedBooks.length - currentBooks.length,
+    insightsAdded: mergedInsights.length - currentInsights.length,
+  };
+};
+
+const replaceData = (backup: BackupData) => {
+  useBooksStore.getState().setBooks(backup.books);
+  useInsightsStore.getState().setInsights(backup.insights);
+};
+
+type ImportMode = "replace" | "merge";
+
+const promptImportMode = (): Promise<ImportMode | null> =>
+  new Promise((resolve) => {
+    Alert.alert(
+      "Import Mode",
+      "How would you like to import this backup?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: () => resolve(null),
+        },
+        {
+          text: "Merge",
+          onPress: () => resolve("merge"),
+        },
+        {
+          text: "Replace",
+          style: "destructive",
+          onPress: () => resolve("replace"),
+        },
+      ],
+    );
+  });
+
+const confirmReplace = (): Promise<boolean> =>
+  new Promise((resolve) => {
+    Alert.alert(
+      "Replace All Data?",
+      "This will replace your current library with the backup data. This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+        {
+          text: "Replace",
+          style: "destructive",
+          onPress: () => resolve(true),
+        },
+      ],
+    );
+  });
+
+export type ImportResult =
+  | { success: true; mode: "replace"; bookCount: number; insightCount: number }
+  | {
+      success: true;
+      mode: "merge";
+      booksAdded: number;
+      insightsAdded: number;
+    }
+  | { success: false; error: string }
+  | { success: false; cancelled: true };
+
+export const importData = async (): Promise<ImportResult> => {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: "application/json",
+    copyToCacheDirectory: true,
+  });
+
+  if (result.canceled || !result.assets?.length) {
+    return { success: false, cancelled: true, error: "Import cancelled." };
+  }
+
+  const fileUri = result.assets[0].uri;
+  const file = new File(fileUri);
+  const content = file.text();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return { success: false, error: "Could not read the file. Invalid JSON." };
+  }
+
+  const validation = validateBackup(parsed);
+  if (!validation.valid) {
+    return { success: false, error: validation.error };
+  }
+
+  const backup = validation.backup;
+
+  const mode = await promptImportMode();
+  if (!mode) {
+    return { success: false, cancelled: true, error: "Import cancelled." };
+  }
+
+  if (mode === "replace") {
+    const confirmed = await confirmReplace();
+    if (!confirmed) {
+      return { success: false, cancelled: true, error: "Import cancelled." };
+    }
+    replaceData(backup);
+    return {
+      success: true,
+      mode: "replace",
+      bookCount: backup.books.length,
+      insightCount: backup.insights.length,
+    };
+  }
+
+  const { booksAdded, insightsAdded } = mergeData(backup);
+  return { success: true, mode: "merge", booksAdded, insightsAdded };
+};

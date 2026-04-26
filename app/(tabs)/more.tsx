@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Application from "expo-application";
@@ -9,6 +9,8 @@ import { router } from "expo-router";
 import { themeColors } from "@/utils/colors";
 import { ContactModal } from "@/components/ContactModal";
 import { AboutModal } from "@/components/AboutModal";
+import { useToast } from "@/components/shared/Toast";
+import { exportData, importData } from "@/utils/backup";
 
 const TailwindIonicons = cssInterop(Ionicons, { className: "style" });
 
@@ -69,6 +71,46 @@ const MenuRow = ({
 export const MoreTabScreen = () => {
   const [aboutVisible, setAboutVisible] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const { show } = useToast();
+
+  const handleExport = useCallback(async () => {
+    setIsExporting(true);
+    try {
+      await exportData();
+      show({ message: "Backup exported successfully!" });
+    } catch {
+      Alert.alert("Export Failed", "Something went wrong while exporting.");
+    } finally {
+      setIsExporting(false);
+    }
+  }, [show]);
+
+  const handleImport = useCallback(async () => {
+    setIsImporting(true);
+    try {
+      const result = await importData();
+      if (!result.success) {
+        if ("cancelled" in result && result.cancelled) return;
+        Alert.alert("Import Failed", result.error);
+        return;
+      }
+      if (result.mode === "replace") {
+        show({
+          message: `Imported ${result.bookCount} books and ${result.insightCount} insights.`,
+        });
+      } else {
+        show({
+          message: `Merged ${result.booksAdded} new books and ${result.insightsAdded} new insights.`,
+        });
+      }
+    } catch {
+      Alert.alert("Import Failed", "Something went wrong while importing.");
+    } finally {
+      setIsImporting(false);
+    }
+  }, [show]);
 
   const { appName, versionLabel } = useMemo(() => {
     const name = Application.applicationName ?? "Readnest";
@@ -118,6 +160,27 @@ export const MoreTabScreen = () => {
             {versionLabel}
           </Text>
         ) : null}
+      </View>
+
+      <Text className="mb-2 ml-1 text-xs font-sansSemibold uppercase text-text-muted">
+        Data
+      </Text>
+      <View className="mb-6 overflow-hidden rounded-card border border-border bg-surface">
+        <MenuRow
+          icon="cloud-upload-outline"
+          title={isExporting ? "Exporting..." : "Export"}
+          subtitle="Save a backup of your library"
+          onPress={handleExport}
+          accessibilityLabel="Export library backup"
+        />
+        <MenuRow
+          icon="cloud-download-outline"
+          title={isImporting ? "Importing..." : "Import"}
+          subtitle="Restore from a backup file"
+          onPress={handleImport}
+          accessibilityLabel="Import library backup"
+          isLast
+        />
       </View>
 
       <View className="overflow-hidden rounded-card border border-border bg-surface">

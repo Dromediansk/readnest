@@ -1,7 +1,9 @@
+import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { MoreTabScreen } from "../../../app/(tabs)/more";
+import { ToastProvider } from "@/components/shared/Toast";
 
 jest.mock("expo-application", () => ({
   applicationName: "Readnest",
@@ -12,6 +14,16 @@ jest.mock("expo-application", () => ({
 jest.mock("expo-web-browser", () => ({
   openBrowserAsync: jest.fn(),
 }));
+
+jest.mock("@/utils/backup", () => ({
+  exportData: jest.fn().mockResolvedValue(true),
+  importData: jest
+    .fn()
+    .mockResolvedValue({ success: false, cancelled: true, error: "cancelled" }),
+}));
+
+const renderWithProviders = (ui: React.ReactElement) =>
+  render(<ToastProvider>{ui}</ToastProvider>);
 
 jest.mock("@/components/AboutModal", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -63,13 +75,13 @@ describe("MoreTabScreen", () => {
   });
 
   it("renders the app name in the compact header", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
   it("renders all 4 menu rows", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("About")).toBeTruthy();
     expect(screen.getByText("Contact")).toBeTruthy();
@@ -78,13 +90,13 @@ describe("MoreTabScreen", () => {
   });
 
   it("renders footer text", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("Made with care by Bitloom")).toBeTruthy();
   });
 
   it("tapping About row opens the AboutModal", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     expect(screen.queryByText("AboutModal")).toBeNull();
 
@@ -94,7 +106,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Contact row opens the ContactModal", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     expect(screen.queryByText("ContactModal")).toBeNull();
 
@@ -104,7 +116,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Privacy Policy row navigates to /privacy-policy", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View privacy policy"));
 
@@ -112,7 +124,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("AboutModal is dismissed when its onClose is called", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View app information"));
     expect(screen.getByText("AboutModal")).toBeTruthy();
@@ -122,7 +134,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("ContactModal is dismissed when its onClose is called", () => {
-    render(<MoreTabScreen />);
+    renderWithProviders(<MoreTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View contact information"));
     expect(screen.getByText("ContactModal")).toBeTruthy();
