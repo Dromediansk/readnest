@@ -22,8 +22,12 @@ const REQUIRED_BOOK_KEYS: (keyof Book)[] = [
   "status",
   "createdAt",
   "updatedAt",
+  "finishedAt",
   "insightIds",
 ];
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const REQUIRED_INSIGHT_KEYS: (keyof Insight)[] = [
   "id",
@@ -81,8 +85,16 @@ export const validateBackup = (
     return { valid: false, error: "Insight count does not match metadata." };
   }
 
-  const books = obj.books as Record<string, unknown>[];
-  for (const book of books) {
+  const rawBooks = obj.books as unknown[];
+  const books: Record<string, unknown>[] = [];
+  for (const book of rawBooks) {
+    if (!isPlainObject(book)) {
+      return {
+        valid: false,
+        error: "Books must contain only valid objects.",
+      };
+    }
+
     for (const key of REQUIRED_BOOK_KEYS) {
       if (!(key in book)) {
         return {
@@ -90,6 +102,12 @@ export const validateBackup = (
           error: `Book "${book.title ?? book.id ?? "unknown"}" is missing required field "${key}".`,
         };
       }
+    }
+    if (typeof book.id !== "string") {
+      return {
+        valid: false,
+        error: `Book "${book.title ?? "unknown"}" has invalid id.`,
+      };
     }
     if (
       typeof book.status !== "string" ||
@@ -107,6 +125,21 @@ export const validateBackup = (
       };
     }
     if (
+      typeof book.createdAt !== "string" ||
+      typeof book.updatedAt !== "string"
+    ) {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid createdAt or updatedAt.`,
+      };
+    }
+    if (book.finishedAt !== null && typeof book.finishedAt !== "string") {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid finishedAt.`,
+      };
+    }
+    if (
       !Array.isArray(book.insightIds) ||
       book.insightIds.some((id) => typeof id !== "string")
     ) {
@@ -115,13 +148,22 @@ export const validateBackup = (
         error: `Book "${book.title}" has invalid insightIds.`,
       };
     }
+    books.push(book);
   }
 
-  const insights = obj.insights as Record<string, unknown>[];
+  const rawInsights = obj.insights as unknown[];
+  const insights: Record<string, unknown>[] = [];
   const bookIdSet = new Set(books.map((b) => b.id as string));
   const insightsByBookId = new Map<string, Set<string>>();
 
-  for (const insight of insights) {
+  for (const insight of rawInsights) {
+    if (!isPlainObject(insight)) {
+      return {
+        valid: false,
+        error: "Insights must contain only valid objects.",
+      };
+    }
+
     for (const key of REQUIRED_INSIGHT_KEYS) {
       if (!(key in insight)) {
         return {
@@ -129,6 +171,18 @@ export const validateBackup = (
           error: `Insight "${insight.id ?? "unknown"}" is missing required field "${key}".`,
         };
       }
+    }
+    if (typeof insight.id !== "string" || typeof insight.bookId !== "string") {
+      return {
+        valid: false,
+        error: `Insight "${insight.id ?? "unknown"}" has invalid id or bookId.`,
+      };
+    }
+    if (typeof insight.createdAt !== "string") {
+      return {
+        valid: false,
+        error: `Insight "${insight.id}" has invalid createdAt.`,
+      };
     }
     if (
       !Array.isArray(insight.tags) ||
@@ -139,7 +193,7 @@ export const validateBackup = (
         error: `Insight "${insight.id}" has invalid tags.`,
       };
     }
-    const bookId = insight.bookId as string;
+    const bookId = insight.bookId;
     if (!bookIdSet.has(bookId)) {
       return {
         valid: false,
@@ -147,24 +201,28 @@ export const validateBackup = (
       };
     }
     const set = insightsByBookId.get(bookId) ?? new Set<string>();
-    set.add(insight.id as string);
+    set.add(insight.id);
     insightsByBookId.set(bookId, set);
+    insights.push(insight);
   }
 
-  for (const book of books) {
-    const bookInsightIds = book.insightIds as string[];
-    const actualInsights = insightsByBookId.get(book.id as string);
-    for (const insightId of bookInsightIds) {
-      if (!actualInsights?.has(insightId)) {
-        return {
-          valid: false,
-          error: `Book "${book.title}" references missing or mismatched insight "${insightId}".`,
-        };
-      }
-    }
-  }
+  // Rebuild book.insightIds from the actual insights so book↔insight links
+  // are always bidirectionally consistent after import.
+  const normalizedBooks = books.map((book) => ({
+    ...(book as unknown as Book),
+    insightIds: Array.from(
+      insightsByBookId.get(book.id as string) ?? new Set<string>(),
+    ),
+  }));
 
-  return { valid: true, backup: data as BackupData };
+  return {
+    valid: true,
+    backup: {
+      meta: obj.meta as BackupMeta,
+      books: normalizedBooks,
+      insights: insights as unknown as Insight[],
+    },
+  };
 };
 
 export const buildBackupData = (): BackupData => {
@@ -188,12 +246,12 @@ export const exportData = async (): Promise<void> => {
   const json = JSON.stringify(data);
 
   const filename = `readnest-backup-${dayjs().format("YYYY-MM-DD")}.json`;
-
   const file = new File(Paths.cache, filename);
-  file.create({ overwrite: true });
-  file.write(json);
 
   try {
+    file.create({ overwrite: true });
+    file.write(json);
+
     await Sharing.shareAsync(file.uri, {
       mimeType: "application/json",
       dialogTitle: "Export Readnest backup",
@@ -202,12 +260,13 @@ export const exportData = async (): Promise<void> => {
     try {
       file.delete();
     } catch {
-      // best-effort cleanup; ignore if the OS already removed the cache file
+      // best-effort cleanup; ignore if creation failed or the OS already
+      // removed the cache file
     }
   }
 };
 
-const mergeData = (backup: BackupData) => {
+export const mergeData = (backup: BackupData) => {
   const currentBooks = useBooksStore.getState().books;
   const currentInsights = useInsightsStore.getState().insights;
 
@@ -240,7 +299,7 @@ const mergeData = (backup: BackupData) => {
   return { booksAdded, insightsAdded };
 };
 
-const replaceData = (backup: BackupData) => {
+export const replaceData = (backup: BackupData) => {
   useBooksStore.getState().setBooks(backup.books);
   useInsightsStore.getState().setInsights(backup.insights);
 };

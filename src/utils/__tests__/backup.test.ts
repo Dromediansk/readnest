@@ -5,7 +5,12 @@ import {
 } from "@/test-utils/factories";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import { validateBackup, buildBackupData } from "../backup";
+import {
+  validateBackup,
+  buildBackupData,
+  mergeData,
+  replaceData,
+} from "../backup";
 import type { BackupData } from "@/types/backup";
 
 jest.mock("expo-application", () => ({
@@ -275,5 +280,162 @@ describe("buildBackupData", () => {
     const backup = buildBackupData();
     const result = validateBackup(backup);
     expect(result.valid).toBe(true);
+  });
+});
+
+describe("replaceData", () => {
+  it("replaces all current books and insights with backup contents", () => {
+    useBooksStore.setState({
+      books: [makeBook({ id: "current-1" })],
+    });
+    useInsightsStore.setState({
+      insights: [makeInsight({ id: "current-i", bookId: "current-1" })],
+    });
+
+    const backup: BackupData = {
+      meta: {
+        app: "readnest",
+        formatVersion: 1,
+        exportedAt: "2026-04-01T00:00:00.000Z",
+        appVersion: "1.0.0",
+        bookCount: 1,
+        insightCount: 1,
+      },
+      books: [makeBook({ id: "imported-1", insightIds: ["imported-i"] })],
+      insights: [makeInsight({ id: "imported-i", bookId: "imported-1" })],
+    };
+
+    replaceData(backup);
+
+    expect(useBooksStore.getState().books).toEqual([
+      expect.objectContaining({ id: "imported-1" }),
+    ]);
+    expect(useInsightsStore.getState().insights).toEqual([
+      expect.objectContaining({ id: "imported-i" }),
+    ]);
+  });
+
+  it("clears the library when replacing with an empty backup", () => {
+    useBooksStore.setState({ books: [makeBook({ id: "b1" })] });
+    useInsightsStore.setState({
+      insights: [makeInsight({ id: "i1", bookId: "b1" })],
+    });
+
+    replaceData({
+      meta: {
+        app: "readnest",
+        formatVersion: 1,
+        exportedAt: "2026-04-01T00:00:00.000Z",
+        appVersion: "1.0.0",
+        bookCount: 0,
+        insightCount: 0,
+      },
+      books: [],
+      insights: [],
+    });
+
+    expect(useBooksStore.getState().books).toEqual([]);
+    expect(useInsightsStore.getState().insights).toEqual([]);
+  });
+});
+
+describe("mergeData", () => {
+  const buildBackup = (
+    books: BackupData["books"],
+    insights: BackupData["insights"],
+  ): BackupData => ({
+    meta: {
+      app: "readnest",
+      formatVersion: 1,
+      exportedAt: "2026-04-01T00:00:00.000Z",
+      appVersion: "1.0.0",
+      bookCount: books.length,
+      insightCount: insights.length,
+    },
+    books,
+    insights,
+  });
+
+  it("adds new books and insights without touching existing ones", () => {
+    const existingBook = makeBook({ id: "existing-b" });
+    const existingInsight = makeInsight({
+      id: "existing-i",
+      bookId: "existing-b",
+    });
+    useBooksStore.setState({ books: [existingBook] });
+    useInsightsStore.setState({ insights: [existingInsight] });
+
+    const newBook = makeBook({ id: "new-b" });
+    const newInsight = makeInsight({ id: "new-i", bookId: "new-b" });
+
+    const result = mergeData(buildBackup([newBook], [newInsight]));
+
+    expect(result).toEqual({ booksAdded: 1, insightsAdded: 1 });
+    const ids = useBooksStore.getState().books.map((b) => b.id);
+    expect(ids).toEqual(expect.arrayContaining(["existing-b", "new-b"]));
+    expect(ids).toHaveLength(2);
+  });
+
+  it("on book id collision, keeps the version with the newer updatedAt", () => {
+    const current = makeBook({
+      id: "b1",
+      title: "current",
+      updatedAt: "2025-12-01T00:00:00.000Z",
+    });
+    useBooksStore.setState({ books: [current] });
+    useInsightsStore.setState({ insights: [] });
+
+    const newer = makeBook({
+      id: "b1",
+      title: "newer",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+
+    const result = mergeData(buildBackup([newer], []));
+
+    expect(result.booksAdded).toBe(0);
+    expect(useBooksStore.getState().books[0].title).toBe("newer");
+  });
+
+  it("on book id collision, keeps current when imported updatedAt is older", () => {
+    const current = makeBook({
+      id: "b1",
+      title: "current",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+    useBooksStore.setState({ books: [current] });
+    useInsightsStore.setState({ insights: [] });
+
+    const older = makeBook({
+      id: "b1",
+      title: "older",
+      updatedAt: "2025-12-01T00:00:00.000Z",
+    });
+
+    mergeData(buildBackup([older], []));
+
+    expect(useBooksStore.getState().books[0].title).toBe("current");
+  });
+
+  it("on insight id collision, always keeps the current insight", () => {
+    const book = makeBook({ id: "b1" });
+    const current = makeInsight({
+      id: "i1",
+      bookId: "b1",
+      content: "local edit",
+    });
+    useBooksStore.setState({ books: [book] });
+    useInsightsStore.setState({ insights: [current] });
+
+    const imported = makeInsight({
+      id: "i1",
+      bookId: "b1",
+      content: "imported version",
+    });
+
+    const result = mergeData(buildBackup([book], [imported]));
+
+    expect(result.insightsAdded).toBe(0);
+    expect(useInsightsStore.getState().insights[0].content).toBe("local edit");
   });
 });
