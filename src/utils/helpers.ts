@@ -141,6 +141,9 @@ export const sortBooksForList = (books: readonly Book[]): Book[] => {
   });
 };
 
+export const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback;
+
 export const getBookDateLabelByPriority = (book: Book) => {
   if (book.finishedAt) {
     return {

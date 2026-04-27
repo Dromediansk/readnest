@@ -11,7 +11,9 @@
       "expo-router",
       "expo-font",
       "@react-native-community/datetimepicker",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-sharing",
+      "expo-document-picker"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -36,7 +38,10 @@
         "projectId": "0e53a9ad-3af5-4afe-b1d9-362e2a5a4ad3"
       }
     },
-    "platforms": ["android", "ios"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "runtimeVersion": {
       "policy": "appVersion"
     },
