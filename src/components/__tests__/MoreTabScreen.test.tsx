@@ -1,9 +1,15 @@
 import type { ReactElement } from "react";
-import { render, screen, fireEvent } from "@testing-library/react-native";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { MoreTabScreen } from "../../../app/(tabs)/more";
 import { ToastProvider } from "@/components/shared/Toast";
+import { exportData, importData } from "@/utils/backup";
 
 jest.mock("expo-application", () => ({
   applicationName: "Readnest",
@@ -80,13 +86,35 @@ describe("MoreTabScreen", () => {
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
-  it("renders all 4 menu rows", () => {
+  it("renders all menu rows including Data actions", () => {
     renderWithProviders(<MoreTabScreen />);
 
+    expect(screen.getByText("Export")).toBeTruthy();
+    expect(screen.getByText("Import")).toBeTruthy();
     expect(screen.getByText("About")).toBeTruthy();
     expect(screen.getByText("Contact")).toBeTruthy();
     expect(screen.getByText("Support the Developer")).toBeTruthy();
     expect(screen.getByText("Privacy Policy")).toBeTruthy();
+  });
+
+  it("tapping Export row calls exportData", async () => {
+    renderWithProviders(<MoreTabScreen />);
+
+    fireEvent.press(screen.getByLabelText("Export library backup"));
+
+    await waitFor(() => {
+      expect(exportData).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("tapping Import row calls importData", async () => {
+    renderWithProviders(<MoreTabScreen />);
+
+    fireEvent.press(screen.getByLabelText("Import library backup"));
+
+    await waitFor(() => {
+      expect(importData).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("renders footer text", () => {

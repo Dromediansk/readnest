@@ -23,6 +23,7 @@ type MenuRowProps = {
   accessibilityLabel: string;
   highlighted?: boolean;
   isLast?: boolean;
+  disabled?: boolean;
 };
 
 const MenuRow = ({
@@ -33,12 +34,15 @@ const MenuRow = ({
   accessibilityLabel,
   highlighted,
   isLast,
+  disabled,
 }: MenuRowProps) => (
   <Pressable
     onPress={onPress}
-    className={`flex-row items-center px-card py-3 ${!isLast ? "border-b border-border" : ""}`}
+    disabled={disabled}
+    className={`flex-row items-center px-card py-3 ${!isLast ? "border-b border-border" : ""} ${disabled ? "opacity-60" : ""}`}
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel}
+    accessibilityState={{ disabled: !!disabled }}
     hitSlop={4}
   >
     <View
@@ -85,7 +89,7 @@ export const MoreTabScreen = () => {
     } catch (error) {
       Alert.alert(
         "Export Failed",
-        getErrorMessage(error, "Something went wrong while exporting.")
+        getErrorMessage(error, "Something went wrong while exporting."),
       );
     } finally {
       setIsExporting(false);
@@ -114,7 +118,7 @@ export const MoreTabScreen = () => {
     } catch (error) {
       Alert.alert(
         "Import Failed",
-        getErrorMessage(error, "Something went wrong while importing.")
+        getErrorMessage(error, "Something went wrong while importing."),
       );
     } finally {
       setIsImporting(false);
@@ -181,6 +185,7 @@ export const MoreTabScreen = () => {
           subtitle="Save a backup of your library"
           onPress={handleExport}
           accessibilityLabel="Export library backup"
+          disabled={isExporting}
         />
         <MenuRow
           icon="cloud-download-outline"
@@ -188,6 +193,7 @@ export const MoreTabScreen = () => {
           subtitle="Restore from a backup file"
           onPress={handleImport}
           accessibilityLabel="Import library backup"
+          disabled={isImporting}
           isLast
         />
       </View>

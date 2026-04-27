@@ -1,4 +1,8 @@
-import { makeBook, makeInsight, resetFactoryCounter } from "@/test-utils/factories";
+import {
+  makeBook,
+  makeInsight,
+  resetFactoryCounter,
+} from "@/test-utils/factories";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { validateBackup, buildBackupData } from "../backup";
@@ -21,12 +25,11 @@ jest.mock("expo-file-system", () => ({
   Paths: { cache: "/mock-cache" },
 }));
 
-const buildValidBackup = (
-  overrides: Partial<BackupData> = {},
-): BackupData => {
+const buildValidBackup = (overrides: Partial<BackupData> = {}): BackupData => {
   const books = overrides.books ?? [makeBook({ id: "b1", insightIds: ["i1"] })];
-  const insights =
-    overrides.insights ?? [makeInsight({ id: "i1", bookId: "b1" })];
+  const insights = overrides.insights ?? [
+    makeInsight({ id: "i1", bookId: "b1" }),
+  ];
 
   return {
     meta: {

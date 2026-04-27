@@ -56,8 +56,8 @@ export const validateBackup = (
   }
 
   if (
-    typeof meta.formatVersion !== "number" ||
-    meta.formatVersion > CURRENT_FORMAT_VERSION
+    !Number.isFinite(meta.formatVersion) ||
+    (meta.formatVersion as number) > CURRENT_FORMAT_VERSION
   ) {
     return {
       valid: false,
@@ -70,11 +70,14 @@ export const validateBackup = (
     return { valid: false, error: "Books and insights must be arrays." };
   }
 
-  if (meta.bookCount !== obj.books.length) {
+  if (!Number.isFinite(meta.bookCount) || meta.bookCount !== obj.books.length) {
     return { valid: false, error: "Book count does not match metadata." };
   }
 
-  if (meta.insightCount !== obj.insights.length) {
+  if (
+    !Number.isFinite(meta.insightCount) ||
+    meta.insightCount !== obj.insights.length
+  ) {
     return { valid: false, error: "Insight count does not match metadata." };
   }
 
@@ -97,16 +100,16 @@ export const validateBackup = (
         error: `Book "${book.title}" has invalid status "${book.status}".`,
       };
     }
-    if (
-      typeof book.genre !== "string" ||
-      !BOOK_GENRES.includes(book.genre)
-    ) {
+    if (typeof book.genre !== "string" || !BOOK_GENRES.includes(book.genre)) {
       return {
         valid: false,
         error: `Book "${book.title}" has invalid genre "${book.genre}".`,
       };
     }
-    if (!Array.isArray(book.insightIds)) {
+    if (
+      !Array.isArray(book.insightIds) ||
+      book.insightIds.some((id) => typeof id !== "string")
+    ) {
       return {
         valid: false,
         error: `Book "${book.title}" has invalid insightIds.`,
@@ -116,6 +119,7 @@ export const validateBackup = (
 
   const insights = obj.insights as Record<string, unknown>[];
   const bookIdSet = new Set(books.map((b) => b.id as string));
+  const insightsByBookId = new Map<string, Set<string>>();
 
   for (const insight of insights) {
     for (const key of REQUIRED_INSIGHT_KEYS) {
@@ -126,17 +130,37 @@ export const validateBackup = (
         };
       }
     }
-    if (!Array.isArray(insight.tags)) {
+    if (
+      !Array.isArray(insight.tags) ||
+      insight.tags.some((tag) => typeof tag !== "string")
+    ) {
       return {
         valid: false,
         error: `Insight "${insight.id}" has invalid tags.`,
       };
     }
-    if (!bookIdSet.has(insight.bookId as string)) {
+    const bookId = insight.bookId as string;
+    if (!bookIdSet.has(bookId)) {
       return {
         valid: false,
-        error: `Insight "${insight.id}" references non-existent book "${insight.bookId}".`,
+        error: `Insight "${insight.id}" references non-existent book "${bookId}".`,
       };
+    }
+    const set = insightsByBookId.get(bookId) ?? new Set<string>();
+    set.add(insight.id as string);
+    insightsByBookId.set(bookId, set);
+  }
+
+  for (const book of books) {
+    const bookInsightIds = book.insightIds as string[];
+    const actualInsights = insightsByBookId.get(book.id as string);
+    for (const insightId of bookInsightIds) {
+      if (!actualInsights?.has(insightId)) {
+        return {
+          valid: false,
+          error: `Book "${book.title}" references missing or mismatched insight "${insightId}".`,
+        };
+      }
     }
   }
 
@@ -199,15 +223,14 @@ const mergeData = (backup: BackupData) => {
     }
   }
 
+  // Insights have no `updatedAt`, so on id collision keep the current
+  // version — merge never overwrites local insight edits.
   const insightMap = new Map(currentInsights.map((i) => [i.id, i]));
   let insightsAdded = 0;
   for (const insight of backup.insights) {
-    const existing = insightMap.get(insight.id);
-    if (!existing) {
+    if (!insightMap.has(insight.id)) {
       insightMap.set(insight.id, insight);
       insightsAdded++;
-    } else if (insight.createdAt > existing.createdAt) {
-      insightMap.set(insight.id, insight);
     }
   }
 
@@ -226,26 +249,22 @@ type ImportMode = "replace" | "merge";
 
 const promptImportMode = (): Promise<ImportMode | null> =>
   new Promise((resolve) => {
-    Alert.alert(
-      "Import Mode",
-      "How would you like to import this backup?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-          onPress: () => resolve(null),
-        },
-        {
-          text: "Merge",
-          onPress: () => resolve("merge"),
-        },
-        {
-          text: "Replace",
-          style: "destructive",
-          onPress: () => resolve("replace"),
-        },
-      ],
-    );
+    Alert.alert("Import Mode", "How would you like to import this backup?", [
+      {
+        text: "Cancel",
+        style: "cancel",
+        onPress: () => resolve(null),
+      },
+      {
+        text: "Merge",
+        onPress: () => resolve("merge"),
+      },
+      {
+        text: "Replace",
+        style: "destructive",
+        onPress: () => resolve("replace"),
+      },
+    ]);
   });
 
 const confirmReplace = (): Promise<boolean> =>
@@ -286,7 +305,17 @@ export const importData = async (): Promise<ImportResult> => {
 
   const fileUri = result.assets[0].uri;
   const file = new File(fileUri);
-  const content = await file.text();
+
+  let content: string;
+  try {
+    content = await file.text();
+  } catch {
+    return {
+      success: false,
+      error:
+        "Could not read the selected file. Please try again or choose a different backup file.",
+    };
+  }
 
   let parsed: unknown;
   try {
