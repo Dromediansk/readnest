@@ -14,6 +14,7 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 - **Fonts:** Montserrat (Regular, Medium, SemiBold, Bold)
 - **Dates:** dayjs
 - **E2E:** Maestro (YAML flows in `e2e/`)
+- **File I/O:** `expo-document-picker`, `expo-file-system`, `expo-sharing` (used by backup/restore)
 
 ## Commands
 
@@ -35,15 +36,18 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 
 ```
 app/                  # Expo Router screens and layouts
+  index.tsx           # Root redirect → (tabs)
   (tabs)/             # 4 tabs: Library (index), Insights, Timeline, More
   books/[id]/         # Book details, edit, and nested insight routes
   insights/           # Global insight creation (modal)
+  add-book.tsx        # Add book screen
+  privacy-policy.tsx  # Privacy policy (modal)
 src/
   components/         # Feature components (BookCard, InsightForm, etc.)
     shared/           # Generic reusable components (Toast, IconButton, DateField, etc.)
   store/              # Zustand stores (booksStore.ts, insightsStore.ts)
-  types/              # TypeScript type definitions (book.ts, insight.ts)
-  utils/              # Helpers, colors, constants, tags, navigation config
+  types/              # TypeScript type definitions (book.ts, insight.ts, backup.ts)
+  utils/              # helpers, colors, constants (contants.ts), tags, navigation, backup
   test-utils/         # Shared testing helpers
 mocks/                # Mock data for development
 assets/               # App icons and splash screen images
@@ -116,6 +120,7 @@ docs/                 # Product guidelines and roadmap
 - `Record` types for status/genre style mappings
 - Tag normalization utilities in `src/utils/tags.ts`
 - Data constraints (max chars) defined in `src/utils/contants.ts`
+- Export/Import (backup) lives in `src/utils/backup.ts` using a versioned JSON schema (`BackupData` in `src/types/backup.ts`). Bump `CURRENT_FORMAT_VERSION` and update `validateBackup` when changing the shape.
 - Root layout (`app/_layout.tsx`) wraps the app in `KeyboardProvider`, `SafeAreaProvider`, `ActionSheetProvider`, and a custom `ToastProvider` (`@/components/shared/Toast`) — use these instead of installing alternatives
 
 ## Testing

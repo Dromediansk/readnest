@@ -30,7 +30,13 @@
         "backgroundColor": "#ecfdf5"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dromediansk.readnest"
+      "package": "com.dromediansk.readnest",
+      "permissions": ["INTERNET"],
+      "blockedPermissions": [
+        "SYSTEM_ALERT_WINDOW",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "extra": {
       "router": {},

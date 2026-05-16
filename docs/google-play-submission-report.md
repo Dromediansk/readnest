@@ -1,0 +1,192 @@
+# Readnest — Google Play Submission Readiness Report
+
+Date analyzed: 2026-05-16 · Branch: `master` (clean) · App version: `1.0.0`
+
+> **Project workflow note.** `/android` and `/ios` are gitignored — Readnest uses **Expo Continuous Native Generation (CNG)**. `expo prebuild` regenerates the native projects on every build, and `eas build` runs it automatically. All fixes happen in `app.json`, Expo config plugins, or EAS configuration — not by editing files under `android/`.
+
+## 1. Executive Summary
+
+The app is functionally complete for an MVP submission (Library, Insights, Timeline, More tabs, privacy policy screen, export/import). What's missing is everything around the build configuration, the Play Console paperwork, and the store listing assets — none of which currently lives in the repo.
+
+**Verdict: not ready to submit.** Realistic effort: ~1–3 days of work before the first Internal Testing upload.
+
+---
+
+## 2. CRITICAL blockers
+
+### 2.1 `SYSTEM_ALERT_WINDOW` permission inherited from prebuild defaults — RESOLVED
+
+The Expo prebuild template adds `SYSTEM_ALERT_WINDOW` (and a few storage permissions) to the generated `AndroidManifest.xml` by default. Readnest has no overlay/floating-window functionality, so this permission is unjustified — and it is heavily scrutinized by Google Play review.
+
+**Resolution:** `app.json` now declares `android.permissions: ["INTERNET"]` and `android.blockedPermissions: ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]`. Verify with `npx expo prebuild --clean` followed by `grep uses-permission android/app/src/main/AndroidManifest.xml` — only `INTERNET` should remain.
+
+### 2.2 No publicly hosted Privacy Policy URL — RESOLVED
+
+Google Play requires a privacy policy URL accessible from a normal browser. The in-app screen at `app/privacy-policy.tsx` does not satisfy this — both the store listing and the Data Safety form require a URL.
+
+**Resolution:** Static HTML mirror added at `docs/privacy.html` (with `docs/.nojekyll`) for GitHub Pages. After enabling Pages (Settings → Pages → branch `master`, folder `/docs`), the policy is reachable at `https://dromediansk.github.io/readnest/privacy.html`. Wire that URL into Play Console → Main store listing → Privacy policy AND App content → Data Safety.
+
+### 2.3 EAS Android credentials not set up
+
+EAS needs an upload keystore before it can produce a Play-uploadable AAB.
+
+**Action:** Run `eas credentials` once (Android). EAS generates and stores the upload keystore server-side. `eas build -p android --profile production` then produces a properly signed AAB automatically. On first upload, enable **Play App Signing** in the Play Console.
+
+---
+
+## 3. HIGH-priority items
+
+### 3.1 Store listing assets — none exist in the repo
+
+Required minimum:
+
+- **App icon for store**: 512×512 PNG (downsize from your existing 1024×1024 `assets/icon.png`)
+- **Feature graphic**: 1024×500 PNG/JPG (not present)
+- **Phone screenshots**: 2 minimum, 4–8 recommended, min edge 320px
+- **Short description**: ≤80 chars
+- **Full description**: ≤4000 chars
+- **Promo video** (optional): YouTube URL
+
+Generate from a release build on a Pixel 7 AVD: `adb exec-out screencap -p > shot.png`.
+
+### 3.2 Play Console paperwork
+
+All required before publishing:
+
+- **Data Safety form** — Readnest's local-only design makes this trivial:
+  - Data collected / shared: **None**
+  - Data encrypted in transit: N/A (no network data sent)
+  - User can request data deletion: **Yes** (uninstall removes all data)
+  - Note: `expo-updates` calls `u.expo.dev` to fetch the update manifest — no user data is sent; not typically classified as data collection.
+- **Content Rating** — should land at **Everyone** (no UGC, no purchases, no violence)
+- **Target Audience** — 13+ recommended
+- **App category** — set `android.category` in `app.json` (e.g. `"BOOKS_AND_REFERENCE"` or `"PRODUCTIVITY"`) and match it in the Play Console listing
+
+### 3.3 ProGuard / R8 minification disabled
+
+Generated `gradle.properties` doesn't enable R8 by default. Smaller AAB and obfuscated class names are good hygiene for a public release. Install the official plugin:
+
+```bash
+npx expo install expo-build-properties
+```
+
+```json
+// app.json plugins array
+[
+  "expo-build-properties",
+  {
+    "android": {
+      "enableProguardInReleaseBuilds": true,
+      "enableShrinkResourcesInReleaseBuilds": true
+    }
+  }
+]
+```
+
+Reanimated / Hermes / Expo modules already ship ProGuard rules — smoke-test a release build before publishing.
+
+### 3.4 No crash reporting
+
+With OTA updates enabled, a single bad release can silently strand users. Recommended: `@sentry/react-native` (already referenced in the Jest `transformIgnorePatterns`, so it was considered).
+
+---
+
+## 4. MEDIUM-priority gaps
+
+### 4.1 No `update:production` script
+
+`package.json` has `update:preview` but not `update:production`. Add for symmetry:
+
+```json
+"update:production": "eas update --branch production"
+```
+
+### 4.2 Splash screen image is the app icon
+
+`assets/splash-icon.png` is byte-identical to `assets/icon.png` (both 421060 bytes). The splash will display as an oversized icon. Consider a dedicated splash design.
+
+### 4.3 Target SDK level — runway is short
+
+Expo SDK 55 defaults to `targetSdk 35` (Android 15), which meets Google Play's current requirement. **Google Play requires targetSdk 36 by August 31, 2026.** Plan to bump to Expo SDK 56 / targetSdk 36 before that deadline.
+
+### 4.4 No in-app review prompt
+
+Optional but worth adding once you have engaged users: `expo-store-review`.
+
+### 4.5 Country availability
+
+Play Console defaults to all countries. Confirm intentional or restrict.
+
+---
+
+## 5. LOW-priority polish
+
+- **`extra.router: {}`** in `app.json` is empty — typically you'd set `origin: false` for expo-router.
+- **`favicon.png`** (96×96) is web-only; irrelevant for Play.
+- **`predictiveBackGestureEnabled: false`** — fine, keeps RN navigation stable.
+- **No `package.json` description / homepage / repository fields** — cosmetic.
+- **No CHANGELOG.md** — useful for "What's new" copy per Play release.
+
+---
+
+## 6. What is already good
+
+- CNG workflow correctly set up — `/android` and `/ios` gitignored, `expo prebuild --clean` script wired
+- AAB output (EAS production profile defaults to `app-bundle`)
+- EAS `appVersionSource: remote` + `autoIncrement: true` for production — versionCode managed server-side
+- New Architecture enabled (`newArchEnabled=true`), Hermes enabled, edge-to-edge enabled
+- Bundle identifier set: `com.dromediansk.readnest` (unique, reverse-DNS)
+- Privacy policy text is honest and minimal — matches the no-data-collection reality
+- Accessibility roles and labels are present throughout
+- Adaptive icon + 1024×1024 source icon exist
+- Version + build version surfaced in More tab via `expo-application`
+- Local-only storage means the Data Safety form is trivially clean — a competitive advantage
+
+---
+
+## 7. Recommended path to first upload (sequence)
+
+1. **`app.json`** — add `android.permissions: ["INTERNET"]`, `android.blockedPermissions`, and `android.category`.
+2. **`npx expo install expo-build-properties`** and configure ProGuard + resource shrinking.
+3. **Add Sentry** — `npx expo install @sentry/react-native` and follow the Expo + Sentry guide.
+4. **`eas credentials`** for Android → generate the upload keystore.
+5. **Host the privacy policy** publicly (mirror the text from `app/privacy-policy.tsx`).
+6. **Create Play Console listing**: app name, short/full descriptions, category, contact (`info@bitloom.sk`).
+7. **Generate screenshots** + 512×512 store icon + 1024×500 feature graphic.
+8. **Complete Content Rating + Data Safety + Target Audience** questionnaires.
+9. **`eas build -p android --profile production`** → upload AAB to **Internal Testing** track.
+10. After ~24h of internal testing, promote Closed → Open → Production.
+
+---
+
+## 8. Quick checklist
+
+### Repo / config changes
+
+- [ ] Add `android.permissions: ["INTERNET"]` (and `blockedPermissions`) to `app.json`
+- [ ] Add `android.category` to `app.json`
+- [ ] Install + configure `expo-build-properties` (R8 + resource shrinking)
+- [ ] Add `update:production` script to `package.json`
+- [ ] Add Sentry (or equivalent crash reporting)
+- [ ] Replace `assets/splash-icon.png` with a dedicated splash design
+
+### Outside-repo prep
+
+- [ ] Run `eas credentials` → generate upload keystore
+- [ ] Host privacy policy at a public URL
+- [ ] Generate 512×512 store icon + 1024×500 feature graphic
+- [ ] Capture 4–8 phone screenshots from a release build
+- [ ] Write short (≤80 char) + full (≤4000 char) descriptions
+
+### Play Console
+
+- [ ] Create app listing, set category, fill contact details
+- [ ] Complete Data Safety form (everything: None)
+- [ ] Complete Content Rating questionnaire
+- [ ] Complete Target Audience (13+) questionnaire
+- [ ] Enable Play App Signing on first AAB upload
+- [ ] Upload to Internal Testing → Closed → Open → Production
+
+### Roadmap
+
+- [ ] Bump to Expo SDK 56 / targetSdk 36 before August 31, 2026
