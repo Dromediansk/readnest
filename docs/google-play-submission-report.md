@@ -24,7 +24,11 @@ The Expo prebuild template adds `SYSTEM_ALERT_WINDOW` (and a few storage permiss
 
 Google Play requires a privacy policy URL accessible from a normal browser. The in-app screen at `app/privacy-policy.tsx` does not satisfy this — both the store listing and the Data Safety form require a URL.
 
-**Resolution:** Static HTML mirror added at `docs/privacy.html` (with `docs/.nojekyll`) for GitHub Pages. After enabling Pages (Settings → Pages → branch `master`, folder `/docs`), the policy is reachable at `https://dromediansk.github.io/readnest/privacy.html`. Wire that URL into Play Console → Main store listing → Privacy policy AND App content → Data Safety.
+**Resolution:** The policy is published as a localized page on the company portfolio site (`bitloom_portfolio` Next.js repo) and served at **`https://bitloom.sk/en/readnest/privacy`** (English) and `https://bitloom.sk/readnest/privacy` (Slovak, default locale). (GitHub Pages was the original plan, but the `readnest` repo is private and free-tier Pages does not serve private repos.)
+
+**Source of truth:** the page component lives at `bitloom_portfolio/src/app/[locale]/readnest/privacy/page.tsx`, with translations under `readnestPrivacy` in `messages/{en,sk}.json`. `docs/privacy.html` in this repo remains as a content reference — if you edit it, mirror the changes into the `readnestPrivacy` message keys in `bitloom_portfolio` and redeploy that site.
+
+Wire `https://bitloom.sk/en/readnest/privacy` into Play Console → Main store listing → Privacy policy AND App content → Data Safety.
 
 ### 2.3 EAS Android credentials not set up
 
