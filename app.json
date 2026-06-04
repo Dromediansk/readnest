@@ -13,7 +13,16 @@
       "@react-native-community/datetimepicker",
       "expo-web-browser",
       "expo-sharing",
-      "expo-document-picker"
+      "expo-document-picker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -31,7 +40,9 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.dromediansk.readnest",
-      "permissions": ["INTERNET"],
+      "permissions": [
+        "INTERNET"
+      ],
       "blockedPermissions": [
         "SYSTEM_ALERT_WINDOW",
         "READ_EXTERNAL_STORAGE",

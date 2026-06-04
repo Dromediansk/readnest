@@ -30,11 +30,13 @@ Google Play requires a privacy policy URL accessible from a normal browser. The 
 
 Wire `https://bitloom.sk/en/readnest/privacy` into Play Console → Main store listing → Privacy policy AND App content → Data Safety.
 
-### 2.3 EAS Android credentials not set up
+### 2.3 EAS Android credentials not set up — RESOLVED
 
 EAS needs an upload keystore before it can produce a Play-uploadable AAB.
 
-**Action:** Run `eas credentials` once (Android). EAS generates and stores the upload keystore server-side. `eas build -p android --profile production` then produces a properly signed AAB automatically. On first upload, enable **Play App Signing** in the Play Console.
+**Resolution:** Upload keystore generated via `eas credentials` and bound to the `production` profile (verified). `eas build -p android --profile production` will now produce a properly signed AAB automatically.
+
+**Still to do at upload time:** Enable **Play App Signing** in the Play Console on the first AAB upload — otherwise the upload key becomes the app signing key and you lose Google's key-rotation safety net.
 
 ---
 
@@ -66,28 +68,27 @@ All required before publishing:
 - **Target Audience** — 13+ recommended
 - **App category** — set `android.category` in `app.json` (e.g. `"BOOKS_AND_REFERENCE"` or `"PRODUCTIVITY"`) and match it in the Play Console listing
 
-### 3.3 ProGuard / R8 minification disabled
+### 3.3 ProGuard / R8 minification disabled — RESOLVED
 
-Generated `gradle.properties` doesn't enable R8 by default. Smaller AAB and obfuscated class names are good hygiene for a public release. Install the official plugin:
+Generated `gradle.properties` didn't enable R8 by default. Smaller AAB and obfuscated class names are good hygiene for a public release.
 
-```bash
-npx expo install expo-build-properties
-```
+**Resolution:** `expo-build-properties` is installed (`package.json`) and configured in `app.json` under the `plugins` array:
 
 ```json
-// app.json plugins array
 [
   "expo-build-properties",
   {
     "android": {
-      "enableProguardInReleaseBuilds": true,
+      "enableMinifyInReleaseBuilds": true,
       "enableShrinkResourcesInReleaseBuilds": true
     }
   }
 ]
 ```
 
-Reanimated / Hermes / Expo modules already ship ProGuard rules — smoke-test a release build before publishing.
+Note: in Expo SDK 55 the option is `enableMinifyInReleaseBuilds` (renamed from the older `enableProguardInReleaseBuilds` — same setting; R8, not ProGuard, does the minification).
+
+Reanimated / Hermes / Expo modules already ship ProGuard rules — **smoke-test a release build before the first Play upload** (`npm run android:release`, then walk through Library / Insights / Timeline / More and add a book + insight).
 
 ### 3.4 No crash reporting
 
@@ -167,17 +168,17 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 
 ### Repo / config changes
 
-- [ ] Add `android.permissions: ["INTERNET"]` (and `blockedPermissions`) to `app.json`
+- [x] Add `android.permissions: ["INTERNET"]` (and `blockedPermissions`) to `app.json`
 - [ ] Add `android.category` to `app.json`
-- [ ] Install + configure `expo-build-properties` (R8 + resource shrinking)
+- [x] Install + configure `expo-build-properties` (R8 + resource shrinking)
 - [ ] Add `update:production` script to `package.json`
 - [ ] Add Sentry (or equivalent crash reporting)
 - [ ] Replace `assets/splash-icon.png` with a dedicated splash design
 
 ### Outside-repo prep
 
-- [ ] Run `eas credentials` → generate upload keystore
-- [ ] Host privacy policy at a public URL
+- [x] Run `eas credentials` → generate upload keystore
+- [x] Host privacy policy at a public URL
 - [ ] Generate 512×512 store icon + 1024×500 feature graphic
 - [ ] Capture 4–8 phone screenshots from a release build
 - [ ] Write short (≤80 char) + full (≤4000 char) descriptions
