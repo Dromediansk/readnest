@@ -6,7 +6,7 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 
 ## Tech Stack
 
-- **Framework:** Expo ~55, React 19.2, React Native 0.83
+- **Framework:** Expo ~56, React 19.2, React Native 0.85
 - **Routing:** Expo Router (file-based routing in `app/`)
 - **Styling:** NativeWind + Tailwind CSS
 - **State:** Zustand with AsyncStorage persistence
