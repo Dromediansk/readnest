@@ -4,7 +4,7 @@ import { Insight as InsightType } from "@/types/insight";
 import { formatRelativeTime } from "@/utils/helpers";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { FC } from "react";
+import { FC, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 
 type InsightProps = {
@@ -17,7 +17,7 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
   const { hasHydrated } = useBooksStore();
   const { deleteInsight } = useInsightsStore();
 
-  const nowMs = Date.now();
+  const [nowMs] = useState(() => Date.now());
   const dateLabel = formatRelativeTime(insight.createdAt, nowMs);
 
   const content = (

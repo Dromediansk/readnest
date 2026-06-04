@@ -106,10 +106,14 @@ export const InsightsTabScreen = () => {
     return Array.isArray(tag) ? (tag[0] ?? "") : tag;
   }, [tag]);
 
+  // Seed the search box from a navigation param (e.g. tapping a tag on another
+  // screen), then clear the param so re-navigating with the same tag re-applies
+  // it. This is a one-shot sync from the router, an external system.
   useEffect(() => {
     const next = tagParam.trim();
     if (!next) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuery(next);
     router.setParams({ tag: undefined });
   }, [tagParam]);

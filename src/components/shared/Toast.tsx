@@ -62,8 +62,8 @@ export const useToast = (): ToastContextValue => {
 const Toast = ({ toast, onDismiss }: ToastProps) => {
   const insets = useSafeAreaInsets();
 
-  const translateY = useRef(new Animated.Value(-16)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [translateY] = useState(() => new Animated.Value(-16));
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.parallel([

@@ -2,17 +2,17 @@ import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { LAST_N_DAYS } from "@/utils/contants";
 import { isWithinLastNDays, sortByDateDesc } from "@/utils/helpers";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 
 export const TimelineHeader = () => {
   const { books } = useBooksStore();
   const { insights } = useInsightsStore();
 
+  const [nowMs] = useState(() => Date.now());
+
   const { recentInsights, recentFinishedBooks, mostRecentInsight } =
     useMemo(() => {
-      const nowMs = Date.now();
-
       const recentInsights = insights.filter((insight) =>
         isWithinLastNDays(insight.createdAt, LAST_N_DAYS, nowMs),
       );
@@ -34,7 +34,7 @@ export const TimelineHeader = () => {
         recentFinishedBooks,
         mostRecentInsight,
       };
-    }, [books, insights]);
+    }, [books, insights, nowMs]);
 
   const hasRecentData =
     recentInsights.length > 0 || recentFinishedBooks.length > 0;

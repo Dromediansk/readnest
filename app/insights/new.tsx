@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { router, Stack } from "expo-router";
 import { Picker } from "@react-native-picker/picker";
@@ -86,11 +86,6 @@ export const NewInsightModal = () => {
   const [selectedBookId, setSelectedBookId] = useState<string | undefined>(
     undefined,
   );
-
-  useEffect(() => {
-    if (!hasHydrated || selectedBookId || !defaultBookId) return;
-    setSelectedBookId(defaultBookId);
-  }, [hasHydrated, selectedBookId, defaultBookId]);
 
   const [draftContent, setDraftContent] = useState("");
   const [draftTags, setDraftTags] = useState("");

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 
@@ -62,7 +62,7 @@ export const TimelineScreen = () => {
   const { insights, hasHydrated: insightsHydrated } = useInsightsStore();
 
   const hasHydrated = booksHydrated && insightsHydrated;
-  const nowMs = Date.now();
+  const [nowMs] = useState(() => Date.now());
 
   const { events, hasAnyData } = useMemo(() => {
     const hasAnyData = books.length > 0 || insights.length > 0;
