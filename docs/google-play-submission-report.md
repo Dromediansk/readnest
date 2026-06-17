@@ -1,6 +1,6 @@
 # Readnest — Google Play Submission Readiness Report
 
-Date analyzed: 2026-05-16 · Branch: `master` (clean) · App version: `1.0.0`
+Date analyzed: 2026-05-16 · Re-verified: 2026-06-17 (Expo SDK 56) · Branch: `master` (clean) · App version: `1.0.0`
 
 > **Project workflow note.** `/android` and `/ios` are gitignored — Readnest uses **Expo Continuous Native Generation (CNG)**. `expo prebuild` regenerates the native projects on every build, and `eas build` runs it automatically. All fixes happen in `app.json`, Expo config plugins, or EAS configuration — not by editing files under `android/`.
 
@@ -66,7 +66,7 @@ All required before publishing:
   - Note: `expo-updates` calls `u.expo.dev` to fetch the update manifest — no user data is sent; not typically classified as data collection.
 - **Content Rating** — should land at **Everyone** (no UGC, no purchases, no violence)
 - **Target Audience** — 13+ recommended
-- **App category** — set `android.category` in `app.json` (e.g. `"BOOKS_AND_REFERENCE"` or `"PRODUCTIVITY"`) and match it in the Play Console listing
+- **App category** — `android.category` is set to `"BOOKS_AND_REFERENCE"` in `app.json`; match it in the Play Console listing
 
 ### 3.3 ProGuard / R8 minification disabled — RESOLVED
 
@@ -86,7 +86,7 @@ Generated `gradle.properties` didn't enable R8 by default. Smaller AAB and obfus
 ]
 ```
 
-Note: in Expo SDK 55 the option is `enableMinifyInReleaseBuilds` (renamed from the older `enableProguardInReleaseBuilds` — same setting; R8, not ProGuard, does the minification).
+Note: as of Expo SDK 55+ (the project is now on SDK 56) the option is `enableMinifyInReleaseBuilds` (renamed from the older `enableProguardInReleaseBuilds` — same setting; R8, not ProGuard, does the minification).
 
 Reanimated / Hermes / Expo modules already ship ProGuard rules — **smoke-test a release build before the first Play upload** (`npm run android:release`, then walk through Library / Insights / Timeline / More and add a book + insight).
 
@@ -98,21 +98,17 @@ With OTA updates enabled, a single bad release can silently strand users. Recomm
 
 ## 4. MEDIUM-priority gaps
 
-### 4.1 No `update:production` script
+### 4.1 No `update:production` script — RESOLVED
 
-`package.json` has `update:preview` but not `update:production`. Add for symmetry:
-
-```json
-"update:production": "eas update --branch production"
-```
+`package.json` now has `update:production: "eas update --branch production"` alongside `update:preview`.
 
 ### 4.2 Splash screen image is the app icon
 
 `assets/splash-icon.png` is byte-identical to `assets/icon.png` (both 421060 bytes). The splash will display as an oversized icon. Consider a dedicated splash design.
 
-### 4.3 Target SDK level — runway is short
+### 4.3 Target SDK level — RESOLVED
 
-Expo SDK 55 defaults to `targetSdk 35` (Android 15), which meets Google Play's current requirement. **Google Play requires targetSdk 36 by August 31, 2026.** Plan to bump to Expo SDK 56 / targetSdk 36 before that deadline.
+The project is now on **Expo SDK 56**, which defaults to `targetSdk 36` (Android 16). This already satisfies Google Play's **targetSdk 36 by August 31, 2026** requirement — no further action needed for this deadline. (Previously the project was on SDK 55 / targetSdk 35, where this was a pending runway item.)
 
 ### 4.4 No in-app review prompt
 
@@ -169,9 +165,9 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 ### Repo / config changes
 
 - [x] Add `android.permissions: ["INTERNET"]` (and `blockedPermissions`) to `app.json`
-- [ ] Add `android.category` to `app.json`
+- [x] Add `android.category` to `app.json` (`BOOKS_AND_REFERENCE`)
 - [x] Install + configure `expo-build-properties` (R8 + resource shrinking)
-- [ ] Add `update:production` script to `package.json`
+- [x] Add `update:production` script to `package.json`
 - [ ] Add Sentry (or equivalent crash reporting)
 - [ ] Replace `assets/splash-icon.png` with a dedicated splash design
 
@@ -194,4 +190,4 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 
 ### Roadmap
 
-- [ ] Bump to Expo SDK 56 / targetSdk 36 before August 31, 2026
+- [x] Bump to Expo SDK 56 / targetSdk 36 before August 31, 2026 — done (now on SDK 56, targetSdk 36)
