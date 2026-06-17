@@ -102,9 +102,25 @@ With OTA updates enabled, a single bad release can silently strand users. Recomm
 
 `package.json` now has `update:production: "eas update --branch production"` alongside `update:preview`.
 
-### 4.2 Splash screen image is the app icon
+### 4.2 Splash screen image is the app icon — RESOLVED
 
-`assets/splash-icon.png` is byte-identical to `assets/icon.png` (both 421060 bytes). The splash will display as an oversized icon. Consider a dedicated splash design.
+Previously `assets/splash-icon.png` was byte-identical to `assets/icon.png`, so the splash rendered as an oversized icon.
+
+**Resolution:** A dedicated 1024×1024 RGBA splash mark (with transparent padding) now lives at `assets/splash-icon.png`. Splash config was also consolidated from the legacy top-level `splash` key onto the `expo-splash-screen` plugin (SDK 56 Android 12+ splash API):
+
+```json
+[
+  "expo-splash-screen",
+  {
+    "image": "./assets/splash-icon.png",
+    "imageWidth": 200,
+    "resizeMode": "contain",
+    "backgroundColor": "#ecfdf5"
+  }
+]
+```
+
+Verified via `npx expo prebuild --clean` — `splashscreen_logo.png` is generated at all densities and `windowSplashScreenBackground` is `#ecfdf5`.
 
 ### 4.3 Target SDK level — RESOLVED
 
@@ -169,7 +185,7 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 - [x] Install + configure `expo-build-properties` (R8 + resource shrinking)
 - [x] Add `update:production` script to `package.json`
 - [ ] Add Sentry (or equivalent crash reporting)
-- [ ] Replace `assets/splash-icon.png` with a dedicated splash design
+- [x] Replace `assets/splash-icon.png` with a dedicated splash design
 
 ### Outside-repo prep
 

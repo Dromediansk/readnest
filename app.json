@@ -23,14 +23,17 @@
           }
         }
       ],
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ecfdf5"
+        }
+      ],
       "expo-status-bar"
     ],
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ecfdf5"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.dromediansk.readnest"
