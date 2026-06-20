@@ -19,6 +19,17 @@ Third-Party Services
 
 The app does not use third-party analytics, advertising, or tracking services.
 
+App Updates
+
+The app uses Expo's over-the-air update service to deliver improvements.
+On launch, it checks Expo's servers for a new version, which involves a basic technical request (such as app and device runtime information).
+No personal data, books, insights, or activity data is sent during this check.
+
+Contact
+
+The app includes options to contact the developer by email (info@bitloom.sk) or by opening the developer's website (bitloom.sk) in your browser.
+These open your external email or browser app and are handled according to those services' own privacy policies.
+
 Donations
 
 The app includes an optional "Support the Developer" button that opens an external donation platform in your browser.
@@ -36,7 +47,7 @@ Changes to This Policy
 
 If privacy-related features are added in the future, this policy will be updated and users will be informed.
 
-Last updated: 15.02.2026`;
+Last updated: 20.06.2026`;
 
 export const PrivacyPolicyModal = () => {
   return (

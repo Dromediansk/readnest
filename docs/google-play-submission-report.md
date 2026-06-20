@@ -90,9 +90,16 @@ Note: as of Expo SDK 55+ (the project is now on SDK 56) the option is `enableMin
 
 Reanimated / Hermes / Expo modules already ship ProGuard rules — **smoke-test a release build before the first Play upload** (`npm run android:release`, then walk through Library / Insights / Timeline / More and add a book + insight).
 
-### 3.4 No crash reporting
+### 3.4 No third-party crash reporting — DEFERRED (use Android Vitals for v1.0)
 
-With OTA updates enabled, a single bad release can silently strand users. Recommended: `@sentry/react-native` (already referenced in the Jest `transformIgnorePatterns`, so it was considered).
+With OTA updates enabled, a single bad release can silently strand users, so crash visibility matters. We evaluated `@sentry/react-native` (Sentry's free Developer plan — $0/mo, 5,000 errors/month, 1 user — would comfortably cover launch).
+
+**Decision:** Skip third-party crash reporting for v1.0 and rely on **Google Play's built-in Android Vitals** (crashes + ANRs). Rationale:
+
+- Vitals is free, requires no SDK, sends no extra data to a third party, and is already disclosed by Google Play — so the **Data Safety form stays trivially clean** ("no data collected/shared"), which is a core part of Readnest's privacy positioning (*"your library never leaves your phone"*).
+- Adding Sentry would send device model / OS / app version / stack traces / IP to a US third party, forcing a Data Safety disclosure (Crash logs / Diagnostics) and a privacy-policy mention — losing the spotless form the report calls a competitive advantage.
+
+**Revisit after launch:** if Android Vitals proves insufficient (e.g. need JS stack traces mapped through OTA bundles, or faster/richer triage), add Sentry with a privacy-hardened config (`sendDefaultPii: false`, no session replay, IP scrubbing) and update the Data Safety form accordingly.
 
 ---
 
@@ -165,7 +172,7 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 
 1. **`app.json`** — add `android.permissions: ["INTERNET"]`, `android.blockedPermissions`, and `android.category`.
 2. **`npx expo install expo-build-properties`** and configure ProGuard + resource shrinking.
-3. **Add Sentry** — `npx expo install @sentry/react-native` and follow the Expo + Sentry guide.
+3. **Crash reporting** — rely on Google Play's built-in Android Vitals for v1.0 (no SDK needed); defer Sentry (see §3.4).
 4. **`eas credentials`** for Android → generate the upload keystore.
 5. **Host the privacy policy** publicly (mirror the text from `app/privacy-policy.tsx`).
 6. **Create Play Console listing**: app name, short/full descriptions, category, contact (`info@bitloom.sk`).
@@ -184,7 +191,7 @@ Play Console defaults to all countries. Confirm intentional or restrict.
 - [x] Add `android.category` to `app.json` (`BOOKS_AND_REFERENCE`)
 - [x] Install + configure `expo-build-properties` (R8 + resource shrinking)
 - [x] Add `update:production` script to `package.json`
-- [ ] Add Sentry (or equivalent crash reporting)
+- [x] Crash reporting decision — use Google Play Android Vitals for v1.0; Sentry deferred (see §3.4)
 - [x] Replace `assets/splash-icon.png` with a dedicated splash design
 
 ### Outside-repo prep
