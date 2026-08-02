@@ -1,11 +1,12 @@
 import { themeColors } from "@/utils/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { cssInterop } from "nativewind";
+import type { ColorValue } from "react-native";
 import { Pressable, PressableProps, View } from "react-native";
 
 type IconButtonProps = PressableProps & {
   icon?: keyof typeof Ionicons.glyphMap;
-  tintColor?: string;
+  tintColor?: ColorValue;
   iconSize?: number;
   hitSlop?: number;
 };

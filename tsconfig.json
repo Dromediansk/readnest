@@ -3,10 +3,10 @@
   "compilerOptions": {
     "strict": true,
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
-    }
+      "@/*": ["./src/*"]
+    },
+    "types": ["jest", "node"]
   },
   "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts", "eslint.config.js"]
 }

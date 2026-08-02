@@ -45,7 +45,6 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.dromediansk.readnest",
-      "category": "BOOKS_AND_REFERENCE",
       "permissions": [
         "INTERNET"
       ],
