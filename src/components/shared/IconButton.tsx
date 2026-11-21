@@ -25,7 +25,9 @@ export const IconButton = ({
       <TailwindIonicons
         name={icon}
         size={iconSize}
-        color={tintColor ?? themeColors.text.DEFAULT}
+        // RN 0.88 strict types widen ColorValue (null/number); Ionicons only
+        // accepts string | OpaqueColorValue. Header tint colors are strings.
+        color={(tintColor ?? themeColors.text.DEFAULT) as string}
       />
     </View>
   ) : null;

@@ -80,14 +80,14 @@ describe("MoreTabScreen", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the app name in the compact header", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("renders the app name in the compact header", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
-  it("renders all menu rows including Data actions", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("renders all menu rows including Data actions", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("Export")).toBeTruthy();
     expect(screen.getByText("Import")).toBeTruthy();
@@ -98,9 +98,9 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Export row calls exportData", async () => {
-    renderWithProviders(<MoreTabScreen />);
+    await renderWithProviders(<MoreTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("Export library backup"));
+    await fireEvent.press(screen.getByLabelText("Export library backup"));
 
     await waitFor(() => {
       expect(exportData).toHaveBeenCalledTimes(1);
@@ -108,66 +108,66 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Import row calls importData", async () => {
-    renderWithProviders(<MoreTabScreen />);
+    await renderWithProviders(<MoreTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("Import library backup"));
+    await fireEvent.press(screen.getByLabelText("Import library backup"));
 
     await waitFor(() => {
       expect(importData).toHaveBeenCalledTimes(1);
     });
   });
 
-  it("renders footer text", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("renders footer text", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
     expect(screen.getByText("Made with care by Bitloom")).toBeTruthy();
   });
 
-  it("tapping About row opens the AboutModal", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("tapping About row opens the AboutModal", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
     expect(screen.queryByText("AboutModal")).toBeNull();
 
-    fireEvent.press(screen.getByLabelText("View app information"));
+    await fireEvent.press(screen.getByLabelText("View app information"));
 
     expect(screen.getByText("AboutModal")).toBeTruthy();
   });
 
-  it("tapping Contact row opens the ContactModal", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("tapping Contact row opens the ContactModal", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
     expect(screen.queryByText("ContactModal")).toBeNull();
 
-    fireEvent.press(screen.getByLabelText("View contact information"));
+    await fireEvent.press(screen.getByLabelText("View contact information"));
 
     expect(screen.getByText("ContactModal")).toBeTruthy();
   });
 
-  it("tapping Privacy Policy row navigates to /privacy-policy", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("tapping Privacy Policy row navigates to /privacy-policy", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View privacy policy"));
+    await fireEvent.press(screen.getByLabelText("View privacy policy"));
 
     expect(router.push).toHaveBeenCalledWith("/privacy-policy");
   });
 
-  it("AboutModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("AboutModal is dismissed when its onClose is called", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View app information"));
+    await fireEvent.press(screen.getByLabelText("View app information"));
     expect(screen.getByText("AboutModal")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("Close about modal"));
+    await fireEvent.press(screen.getByLabelText("Close about modal"));
     expect(screen.queryByText("AboutModal")).toBeNull();
   });
 
-  it("ContactModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<MoreTabScreen />);
+  it("ContactModal is dismissed when its onClose is called", async () => {
+    await renderWithProviders(<MoreTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View contact information"));
+    await fireEvent.press(screen.getByLabelText("View contact information"));
     expect(screen.getByText("ContactModal")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("Close contact modal"));
+    await fireEvent.press(screen.getByLabelText("Close contact modal"));
     expect(screen.queryByText("ContactModal")).toBeNull();
   });
 });

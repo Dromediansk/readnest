@@ -1,5 +1,12 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, SectionList, Text, TextInput, View } from "react-native";
+import {
+  Pressable,
+  SectionList,
+  Text,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -35,7 +42,7 @@ const InsightsHeader = ({
   totalInsights,
   filteredInsights,
 }: InsightsHeaderProps) => {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleClear = () => {
     clearFilters();

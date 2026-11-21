@@ -32,8 +32,8 @@ jest.mock("../FormGenresSection", () => {
 });
 
 describe("BookForm", () => {
-  it("renders all major form fields", () => {
-    render(<BookForm onSubmit={jest.fn()} />);
+  it("renders all major form fields", async () => {
+    await render(<BookForm onSubmit={jest.fn()} />);
 
     expect(screen.getByText("Book Details")).toBeTruthy();
     expect(screen.getByText("Book name *")).toBeTruthy();
@@ -44,8 +44,8 @@ describe("BookForm", () => {
     expect(screen.getByText("Status")).toBeTruthy();
   });
 
-  it("populates fields from initialValues", () => {
-    render(
+  it("populates fields from initialValues", async () => {
+    await render(
       <BookForm
         initialValues={{ title: "Dune", author: "Frank Herbert" }}
         onSubmit={jest.fn()}
@@ -56,9 +56,9 @@ describe("BookForm", () => {
     expect(screen.getByDisplayValue("Frank Herbert")).toBeTruthy();
   });
 
-  it("reports canSubmit=false when title is empty via onCanSubmitChange", () => {
+  it("reports canSubmit=false when title is empty via onCanSubmitChange", async () => {
     const onCanSubmitChange = jest.fn();
-    render(
+    await render(
       <BookForm onSubmit={jest.fn()} onCanSubmitChange={onCanSubmitChange} />,
     );
 
@@ -66,9 +66,9 @@ describe("BookForm", () => {
     expect(onCanSubmitChange).toHaveBeenCalledWith(false);
   });
 
-  it("reports canSubmit=true when title has content", () => {
+  it("reports canSubmit=true when title has content", async () => {
     const onCanSubmitChange = jest.fn();
-    render(
+    await render(
       <BookForm
         initialValues={{ title: "Dune" }}
         onSubmit={jest.fn()}
@@ -79,11 +79,11 @@ describe("BookForm", () => {
     expect(onCanSubmitChange).toHaveBeenCalledWith(true);
   });
 
-  it("ref.submit() calls onSubmit with form values when canSave is true", () => {
+  it("ref.submit() calls onSubmit with form values when canSave is true", async () => {
     const onSubmit = jest.fn();
     const ref = createRef<BookFormHandle>();
 
-    render(
+    await render(
       <BookForm
         ref={ref}
         initialValues={{ title: "Dune", author: "Frank Herbert" }}
@@ -91,7 +91,7 @@ describe("BookForm", () => {
       />,
     );
 
-    act(() => {
+    await act(() => {
       ref.current?.submit();
     });
 
@@ -104,38 +104,38 @@ describe("BookForm", () => {
     );
   });
 
-  it("ref.submit() does nothing when title is empty", () => {
+  it("ref.submit() does nothing when title is empty", async () => {
     const onSubmit = jest.fn();
     const ref = createRef<BookFormHandle>();
 
-    render(<BookForm ref={ref} onSubmit={onSubmit} />);
+    await render(<BookForm ref={ref} onSubmit={onSubmit} />);
 
-    act(() => {
+    await act(() => {
       ref.current?.submit();
     });
 
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows the Finished date field only when status is 'finished'", () => {
-    render(<BookForm onSubmit={jest.fn()} />);
+  it("shows the Finished date field only when status is 'finished'", async () => {
+    await render(<BookForm onSubmit={jest.fn()} />);
 
     // Default status is "to-read", so finished date should not appear
     expect(screen.queryByText("When did you finish the book?")).toBeNull();
 
     // Tap the "Finished" status button
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByRole("button", { name: /set status to finished/i }),
     );
 
     expect(screen.getByText("When did you finish the book?")).toBeTruthy();
   });
 
-  it("trims title and author on submit", () => {
+  it("trims title and author on submit", async () => {
     const onSubmit = jest.fn();
     const ref = createRef<BookFormHandle>();
 
-    render(
+    await render(
       <BookForm
         ref={ref}
         initialValues={{ title: "  Dune  ", author: "  Frank Herbert  " }}
@@ -143,7 +143,7 @@ describe("BookForm", () => {
       />,
     );
 
-    act(() => {
+    await act(() => {
       ref.current?.submit();
     });
 
