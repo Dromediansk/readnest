@@ -6,7 +6,7 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 
 ## Tech Stack
 
-- **Framework:** Expo ~56, React 19.2, React Native 0.85
+- **Framework:** Expo ~58, React 19.3, React Native 0.88
 - **Routing:** Expo Router (file-based routing in `app/`)
 - **Styling:** NativeWind + Tailwind CSS
 - **State:** Zustand with AsyncStorage persistence
@@ -136,7 +136,7 @@ After completing a feature:
 ### Stack
 
 - **Runner:** Jest via `jest-expo` preset
-- **Component testing:** `@testing-library/react-native`
+- **Component testing:** `@testing-library/react-native` v14 (`render`, `fireEvent`, `act`, `renderHook` are async — always `await` them)
 - **Config:** Jest config in `package.json`, setup file at `jest.setup.ts`
 - NativeWind JSX transform is disabled in test env (see `babel.config.js`)
 - Test patterns, conventions, and examples are documented in `.claude/agents/test-writer.md`

@@ -18,51 +18,51 @@ describe("AboutModal", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the About title when visible", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("renders the About title when visible", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
     expect(screen.getByText("About")).toBeTruthy();
   });
 
-  it("renders the app name when visible", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("renders the app name when visible", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
-  it("renders version text", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("renders version text", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
     // In the test environment __DEV__ is true, so the build number is included
     expect(screen.getByText("Version 1.2.3 (42)")).toBeTruthy();
   });
 
-  it("renders the tagline text", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("renders the tagline text", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
     expect(
       screen.getByText("Track your books, capture your insights."),
     ).toBeTruthy();
   });
 
-  it("does not render when visible is false", () => {
-    render(<AboutModal {...defaultProps} visible={false} />);
+  it("does not render when visible is false", async () => {
+    await render(<AboutModal {...defaultProps} visible={false} />);
 
     expect(screen.queryByText("About")).toBeNull();
   });
 
-  it("calls onClose when the close button is pressed", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("calls onClose when the close button is pressed", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
-    fireEvent.press(screen.getByLabelText("Close"));
+    await fireEvent.press(screen.getByLabelText("Close"));
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onClose when the backdrop is pressed", () => {
-    render(<AboutModal {...defaultProps} />);
+  it("calls onClose when the backdrop is pressed", async () => {
+    await render(<AboutModal {...defaultProps} />);
 
-    fireEvent.press(screen.getByLabelText("Close about modal"));
+    await fireEvent.press(screen.getByLabelText("Close about modal"));
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });

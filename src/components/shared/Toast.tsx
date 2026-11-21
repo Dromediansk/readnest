@@ -116,7 +116,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
     hideAnimated(onDismiss);
   };
 
-  const containerStyle: StyleProp<ViewStyle> = {
+  const containerStyle: Animated.WithAnimatedValue<StyleProp<ViewStyle>> = {
     position: "absolute",
     left: 16,
     right: 16,

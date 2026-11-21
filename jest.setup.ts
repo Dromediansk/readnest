@@ -73,9 +73,11 @@ jest.mock("react-native-css-interop", () => ({
 jest.mock("@expo/vector-icons", () => {
   const mockReact = require("react");
   const { Text } = require("react-native");
+  const MockIcon = (props: { name: string; size?: number }) =>
+    mockReact.createElement(Text, null, props.name);
   return {
-    Ionicons: (props: { name: string; size?: number }) =>
-      mockReact.createElement(Text, null, props.name),
+    Ionicons: MockIcon,
+    MaterialCommunityIcons: MockIcon,
   };
 });
 
