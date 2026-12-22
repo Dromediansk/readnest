@@ -155,13 +155,19 @@ export const validateBackup = (
 
   const rawBooks = obj.books as unknown[];
   const books: Record<string, unknown>[] = [];
-  for (const book of rawBooks) {
-    if (!isPlainObject(book)) {
+  for (const rawBook of rawBooks) {
+    if (!isPlainObject(rawBook)) {
       return {
         valid: false,
         error: "Books must contain only valid objects.",
       };
     }
+
+    // Editing an unfinished book in 1.0.0 dropped finishedAt from exports.
+    const book: Record<string, unknown> = {
+      ...rawBook,
+      finishedAt: rawBook.finishedAt ?? null,
+    };
 
     for (const key of REQUIRED_BOOK_KEYS) {
       if (!(key in book)) {

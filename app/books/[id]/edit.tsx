@@ -89,7 +89,7 @@ export const EditBookScreen = () => {
             status: values.status,
             description: values.description.trim() || undefined,
             createdAt: values.createdAt,
-            finishedAt: values.finishedAt,
+            finishedAt: values.finishedAt ?? null,
           });
           router.back();
         }}

@@ -594,3 +594,17 @@ describe("review state in backups", () => {
     },
   );
 });
+
+describe("books edited in 1.0.0", () => {
+  it("import even when finishedAt was dropped by an edit", () => {
+    const { finishedAt, ...book } = makeBook({ id: "b1" });
+    expect(finishedAt).toBeNull();
+
+    const result = validateBackup(
+      buildValidBackup({ books: [book as never], insights: [] }),
+    );
+
+    if (!result.valid) throw new Error(result.error);
+    expect(result.backup.books[0].finishedAt).toBeNull();
+  });
+});
