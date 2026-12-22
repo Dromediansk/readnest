@@ -49,10 +49,10 @@ export const BookCover = ({ book, size }: BookCoverProps) => {
           onError={() => setFailedCover(cover)}
         />
       ) : (
-        <View className={`flex-1 justify-center p-1 ${tile.bg}`}>
+        <View className={`flex-1 justify-center px-0.5 py-1 ${tile.bg}`}>
           <Text
             className={`text-center font-sansSemibold ${tile.text}`}
-            style={{ fontSize: size === "small" ? 8 : 12 }}
+            style={{ fontSize: size === "small" ? 7.5 : 12 }}
             numberOfLines={5}
           >
             {title}

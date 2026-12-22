@@ -88,7 +88,7 @@ export const TabsLayout = () => {
         options={{
           title: "Add an idea",
           tabBarAccessibilityLabel: "Add an idea",
-          tabBarShowLabel: false,
+          tabBarLabel: () => null,
           tabBarIconStyle: { width: 48, height: 48 },
           tabBarIcon: () => (
             <View className="h-12 w-12 items-center justify-center rounded-full bg-brand">

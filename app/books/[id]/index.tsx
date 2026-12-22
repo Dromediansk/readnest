@@ -163,13 +163,15 @@ export const BookDetailScreen = () => {
           </View>
 
           <View className="mt-2 flex-row items-center justify-between gap-3">
-            <View className="rounded-full border border-brand bg-surface px-card">
-              <Text className="text-sm font-sansSemibold text-text py-2">
-                {genre === "Unknown" ? "Genre: Not set" : `Genre: ${genre}`}
-              </Text>
-            </View>
+            {genre === "Unknown" ? null : (
+              <View className="rounded-full border border-brand bg-surface px-card">
+                <Text className="text-sm font-sansSemibold text-text py-2">
+                  Genre: {genre}
+                </Text>
+              </View>
+            )}
 
-            <View className="items-end">
+            <View className="flex-1 items-end">
               <Text className="text-sm font-sans text-text-muted">
                 {dateLabel.label} {dateLabel.value}
               </Text>

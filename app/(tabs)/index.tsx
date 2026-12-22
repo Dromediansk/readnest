@@ -193,29 +193,37 @@ export const TodayScreen = () => {
         )}
       </View>
 
-      {undo ? (
-        <View
-          accessibilityLiveRegion="polite"
-          className="flex-row items-center justify-between gap-3 border-t border-border bg-surface px-screen py-2"
-        >
-          <Text className="flex-1 text-sm font-sans text-text-muted">
-            {undo.message}
-          </Text>
-          <Pressable
-            onPress={() => {
-              restoreInsight(undo.snapshot);
-              setWritingOn(null);
-              setUndo(null);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Undo"
-            hitSlop={12}
-            className="px-2 py-1"
-          >
-            <Text className="text-sm font-sansSemibold text-brand">Undo</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      {/* Keeps its height, so the buttons above don't move between cards. */}
+      <View
+        accessibilityLiveRegion="polite"
+        className={`min-h-12 flex-row items-center justify-between gap-3 px-screen ${
+          undo ? "border-t border-border bg-surface" : ""
+        }`}
+      >
+        {undo ? (
+          <>
+            <Text
+              className="flex-1 text-sm font-sans text-text-muted"
+              numberOfLines={2}
+            >
+              {undo.message}
+            </Text>
+            <Pressable
+              onPress={() => {
+                restoreInsight(undo.snapshot);
+                setWritingOn(null);
+                setUndo(null);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Undo"
+              hitSlop={12}
+              className="px-2 py-1"
+            >
+              <Text className="text-sm font-sansSemibold text-brand">Undo</Text>
+            </Pressable>
+          </>
+        ) : null}
+      </View>
     </View>
   );
 };
