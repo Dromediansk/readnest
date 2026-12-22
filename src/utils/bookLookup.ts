@@ -75,13 +75,19 @@ const fetchJson = async (url: string, signal?: AbortSignal) => {
   }
 };
 
+/** Backups accept only whole page counts above 0. */
+const toPageCount = (pages: unknown): { pageCount?: number } => {
+  const pageCount = typeof pages === "number" ? Math.round(pages) : 0;
+  return pageCount > 0 ? { pageCount } : {};
+};
+
 const toResult = (doc: SearchDoc): BookResult => ({
   title: doc.title,
   ...(doc.author_name?.[0] && { author: doc.author_name[0] }),
   ...(doc.cover_i && {
     cover: `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`,
   }),
-  ...(doc.number_of_pages_median && { pageCount: doc.number_of_pages_median }),
+  ...toPageCount(doc.number_of_pages_median),
 });
 
 const isCompanion = ({ title }: BookResult) =>
@@ -144,7 +150,7 @@ export const lookupIsbn = async (
     title: record.title,
     ...(author && { author }),
     ...(cover && { cover }),
-    ...(record.number_of_pages && { pageCount: record.number_of_pages }),
+    ...toPageCount(record.number_of_pages),
     isbn,
   };
   if (author && cover) return result;

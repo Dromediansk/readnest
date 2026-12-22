@@ -95,6 +95,19 @@ describe("searchBooks", () => {
     ]);
   });
 
+  // A backup holding any other page count can't be imported.
+  it.each([
+    [320.5, 321],
+    [0, undefined],
+    ["320", undefined],
+  ])("saves a page count of %p as %p", async (found, saved) => {
+    fetchMock.mockReturnValue(
+      respond({ docs: [{ title: "Range", number_of_pages_median: found }] }),
+    );
+    const [result] = await searchBooks("range");
+    expect(result.pageCount).toBe(saved);
+  });
+
   it("moves summaries and workbooks below real books", async () => {
     const titles = [
       "Summary of Deep Work",
