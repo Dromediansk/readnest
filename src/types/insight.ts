@@ -28,9 +28,9 @@ export type Insight = {
   content: string;
   createdAt: string;
   updatedAt?: string;
-  /** Missing = saved before 1.1.0. */
+  /** Missing = saved before 1.2.0. */
   kind?: InsightKind;
-  /** Missing = saved before 1.1.0. */
+  /** Missing = saved before 1.2.0. */
   source?: InsightSource;
   page?: number;
   /** The reader's own words, shown under the original. */

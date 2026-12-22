@@ -115,6 +115,7 @@ jest.mock("expo-camera", () => {
 jest.mock("expo-notifications", () => ({
   AndroidImportance: { DEFAULT: 5 },
   SchedulableTriggerInputTypes: { DATE: "date" },
+  setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
   getPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
   requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),

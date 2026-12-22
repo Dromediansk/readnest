@@ -1,11 +1,26 @@
 import { router, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type ColorValue } from "react-native";
 
 import { themeColors as colors } from "@/utils/colors";
 import { DEFAULT_HEADER_OPTIONS } from "@/utils/navigation";
 import { useBooksStore } from "@/store/booksStore";
 import { useReminders } from "@/utils/useReminders";
+
+type IoniconName = keyof typeof Ionicons.glyphMap;
+
+// RN 0.88 strict types widen ColorValue to include null/number, but Ionicons
+// only accepts string | OpaqueColorValue. The tab bar always passes the
+// string tint colors configured below.
+type TabIconProps = {
+  name: IoniconName;
+  color: ColorValue;
+  size: number;
+};
+
+const TabIcon = ({ name, color, size }: TabIconProps) => (
+  <Ionicons name={name} size={size} color={color as string} />
+);
 
 export const TabsLayout = () => {
   const { books, hasHydrated } = useBooksStore();
@@ -34,7 +49,7 @@ export const TabsLayout = () => {
           title: "Today",
           headerTitleAlign: "left",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sunny-outline" size={size} color={color} />
+            <TabIcon name="sunny-outline" color={color} size={size} />
           ),
         }}
       />
@@ -72,7 +87,7 @@ export const TabsLayout = () => {
                   </Pressable>
                 ),
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="library-outline" size={size} color={color} />
+            <TabIcon name="library-outline" color={color} size={size} />
           ),
         }}
       />
@@ -104,7 +119,7 @@ export const TabsLayout = () => {
           headerShown: false,
           title: "Ideas",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bulb-outline" size={size} color={color} />
+            <TabIcon name="bulb-outline" color={color} size={size} />
           ),
         }}
       />
@@ -115,7 +130,7 @@ export const TabsLayout = () => {
           title: "You",
           headerTitleAlign: "left",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
+            <TabIcon name="person-outline" color={color} size={size} />
           ),
         }}
       />

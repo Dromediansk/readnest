@@ -12,15 +12,15 @@ const screens: [string, ReactElement, RegExp][] = [
 
 // Saving before the library has loaded would overwrite it.
 describe.each(screens)("add a book by %s", (_name, ui, field) => {
-  it("waits until the library has loaded", () => {
+  it("waits until the library has loaded", async () => {
     useBooksStore.setState({ books: [], hasHydrated: false });
-    render(ui);
+    await render(ui);
     expect(screen.queryByPlaceholderText(field)).toBeNull();
   });
 
-  it("opens once it has", () => {
+  it("opens once it has", async () => {
     useBooksStore.setState({ books: [], hasHydrated: true });
-    render(ui);
+    await render(ui);
     expect(screen.getByPlaceholderText(field)).toBeTruthy();
   });
 });

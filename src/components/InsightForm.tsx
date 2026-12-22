@@ -18,7 +18,7 @@ export type InsightFormHandle = {
 
 export type InsightDraft = {
   content: string;
-  /** Undefined for ideas saved before 1.1.0. */
+  /** Undefined for ideas saved before 1.2.0. */
   kind?: InsightKind;
   page: string;
   note: string;

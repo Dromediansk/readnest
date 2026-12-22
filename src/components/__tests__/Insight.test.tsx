@@ -13,16 +13,16 @@ beforeEach(() => {
 });
 
 describe("Insight", () => {
-  it("renders insight content", () => {
+  it("renders insight content", async () => {
     const insight = makeInsight({ content: "Great character development" });
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
 
     expect(screen.getByText("Great character development")).toBeTruthy();
   });
 
-  it("renders tags", () => {
+  it("renders tags", async () => {
     const insight = makeInsight({ tags: ["sci-fi", "space"] });
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
 
     expect(screen.getByText("sci-fi")).toBeTruthy();
     expect(screen.getByText("space")).toBeTruthy();
@@ -31,7 +31,9 @@ describe("Insight", () => {
   it("calls onTagPress with the tag value when a tag is pressed", async () => {
     const onTagPress = jest.fn();
     const insight = makeInsight({ tags: ["sci-fi"] });
-    render(<Insight bookId="bk-1" insight={insight} onTagPress={onTagPress} />);
+    await render(
+      <Insight bookId="bk-1" insight={insight} onTagPress={onTagPress} />,
+    );
 
     const user = userEvent.setup();
     await user.press(screen.getByLabelText("Filter ideas by tag sci-fi"));
@@ -40,7 +42,7 @@ describe("Insight", () => {
 
   it("navigates to edit screen on press", async () => {
     const insight = makeInsight({ id: "ins-1" });
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
 
     const user = userEvent.setup();
     await user.press(screen.getByLabelText("Edit idea"));
@@ -50,30 +52,30 @@ describe("Insight", () => {
     });
   });
 
-  it("has a delete button with correct accessibility", () => {
+  it("has a delete button with correct accessibility", async () => {
     const insight = makeInsight();
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
 
     expect(screen.getByLabelText("Delete idea")).toBeTruthy();
   });
 
-  it("shows a quote in quotation marks, with its page and note", () => {
+  it("shows a quote in quotation marks, with its page and note", async () => {
     const insight = makeInsight({
       content: "Systems, not goals",
       kind: "quote",
       page: 27,
       note: "Build the routine",
     });
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
 
     expect(screen.getByText("“Systems, not goals”")).toBeTruthy();
     expect(screen.getByText("p. 27")).toBeTruthy();
     expect(screen.getByText("Build the routine")).toBeTruthy();
   });
 
-  it("doesn't double quotation marks the reader typed", () => {
+  it("doesn't double quotation marks the reader typed", async () => {
     const insight = makeInsight({ content: '"Already"', kind: "quote" });
-    render(<Insight bookId="bk-1" insight={insight} />);
+    await render(<Insight bookId="bk-1" insight={insight} />);
     expect(screen.getByText("“Already”")).toBeTruthy();
   });
 });

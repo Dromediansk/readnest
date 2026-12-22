@@ -59,6 +59,9 @@ export const useReminders = () => {
     };
   }, []);
 
+  // Without this, reminders also pop up over the open app.
+  useEffect(() => Notifications.setNotificationHandler(null), []);
+
   useEffect(() => {
     const subscription = Notifications.addNotificationResponseReceivedListener(
       () => {

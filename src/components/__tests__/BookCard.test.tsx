@@ -5,36 +5,38 @@ import { BookCard } from "../BookCard";
 import { makeBook } from "@/test-utils/factories";
 
 describe("BookCard", () => {
-  it("renders book title and author", () => {
+  it("renders book title and author", async () => {
     const book = makeBook({
       title: "Dune",
       author: "Frank Herbert",
     });
-    render(<BookCard book={book} />);
+    await render(<BookCard book={book} />);
 
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(screen.getByText("Frank Herbert")).toBeTruthy();
   });
 
-  it("renders insight count from insightIds length", () => {
+  it("renders insight count from insightIds length", async () => {
     const book = makeBook({ insightIds: ["i1", "i2", "i3"] });
-    render(<BookCard book={book} />);
+    await render(<BookCard book={book} />);
 
     expect(screen.getByText("3")).toBeTruthy();
   });
 
-  it("renders 0 when insightIds is empty", () => {
+  it("renders 0 when insightIds is empty", async () => {
     const book = makeBook({ insightIds: [] });
-    render(<BookCard book={book} />);
+    await render(<BookCard book={book} />);
 
     expect(screen.getByText("0")).toBeTruthy();
   });
 
-  it("navigates to /books/[id] on press", () => {
+  it("navigates to /books/[id] on press", async () => {
     const book = makeBook({ id: "bk-42" });
-    render(<BookCard book={book} />);
+    await render(<BookCard book={book} />);
 
-    fireEvent.press(screen.getByRole("button", { name: /view details/i }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: /view details/i }),
+    );
 
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/books/[id]",
@@ -42,9 +44,9 @@ describe("BookCard", () => {
     });
   });
 
-  it("has correct accessibility label", () => {
+  it("has correct accessibility label", async () => {
     const book = makeBook({ title: "Dune" });
-    render(<BookCard book={book} />);
+    await render(<BookCard book={book} />);
 
     expect(screen.getByLabelText("View details for Dune")).toBeTruthy();
   });

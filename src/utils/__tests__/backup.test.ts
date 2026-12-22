@@ -6,6 +6,8 @@ import {
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import * as DocumentPicker from "expo-document-picker";
+import * as Sharing from "expo-sharing";
+import { File } from "expo-file-system";
 import {
   validateBackup,
   buildBackupData,
@@ -631,5 +633,42 @@ describe("before the library has loaded", () => {
   it("doesn't export an empty backup", async () => {
     useBooksStore.setState({ hasHydrated: false });
     await expect(exportData()).rejects.toThrow(NOT_LOADED);
+  });
+});
+
+describe("exportData", () => {
+  it("finishes writing the backup file before opening the share sheet", async () => {
+    const calls: string[] = [];
+    let resolveWrite: () => void = () => {};
+
+    const fileInstance = {
+      uri: "file:///mock-cache/readnest-backup.json",
+      create: jest.fn(),
+      // expo-file-system (SDK 58): File.write() is async
+      write: jest.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveWrite = () => {
+              calls.push("write-done");
+              resolve();
+            };
+          }),
+      ),
+      delete: jest.fn(),
+    };
+    (File as unknown as jest.Mock).mockImplementation(() => fileInstance);
+    (Sharing.shareAsync as jest.Mock).mockImplementation(async () => {
+      calls.push("share");
+    });
+
+    const exporting = exportData();
+    await Promise.resolve();
+    expect(Sharing.shareAsync).not.toHaveBeenCalled();
+
+    resolveWrite();
+    await exporting;
+
+    expect(calls).toEqual(["write-done", "share"]);
+    expect(fileInstance.delete).toHaveBeenCalledTimes(1);
   });
 });

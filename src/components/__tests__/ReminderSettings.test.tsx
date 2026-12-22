@@ -42,7 +42,7 @@ const renderSettings = async (reminderEnabled: boolean, granted: boolean) => {
   jest
     .mocked(Notifications.requestPermissionsAsync)
     .mockResolvedValue(permission(granted));
-  render(<ReminderSettings />);
+  await render(<ReminderSettings />);
   await act(async () => {});
 };
 
@@ -55,20 +55,20 @@ describe("ReminderSettings", () => {
     await renderSettings(false, true);
     expect(screen.queryByText("08:00")).toBeNull();
 
-    fireEvent(toggle(), "valueChange", true);
+    await fireEvent(toggle(), "valueChange", true);
     await waitFor(() => expect(screen.getByText("08:00")).toBeTruthy());
 
-    fireEvent(toggle(), "valueChange", false);
+    await fireEvent(toggle(), "valueChange", false);
     expect(useSettingsStore.getState().reminderEnabled).toBe(false);
   });
 
   it("changes the time", async () => {
     await renderSettings(true, true);
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByRole("button", { name: "Reminder time, 08:00" }),
     );
     const [options] = jest.mocked(DateTimePickerAndroid.open).mock.calls[0];
-    act(() =>
+    await act(() =>
       options.onChange?.({ type: "set" } as never, new Date(2026, 0, 15, 7, 5)),
     );
     expect(useSettingsStore.getState().reminderTime).toBe("07:05");
@@ -82,7 +82,9 @@ describe("ReminderSettings", () => {
     expect(
       screen.getByText("Notifications are turned off for Readnest."),
     ).toBeTruthy();
-    fireEvent.press(screen.getByRole("button", { name: "Open settings" }));
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Open settings" }),
+    );
     expect(openSettings).toHaveBeenCalled();
   });
 
@@ -91,7 +93,7 @@ describe("ReminderSettings", () => {
     expect(
       screen.queryByText("Notifications are turned off for Readnest."),
     ).toBeNull();
-    fireEvent(toggle(), "valueChange", true);
+    await fireEvent(toggle(), "valueChange", true);
     await waitFor(() =>
       expect(
         screen.getByText("Notifications are turned off for Readnest."),

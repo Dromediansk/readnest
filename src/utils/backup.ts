@@ -341,7 +341,7 @@ export const exportData = async (): Promise<void> => {
 
   try {
     file.create({ overwrite: true });
-    file.write(json);
+    await file.write(json);
 
     await Sharing.shareAsync(file.uri, {
       mimeType: "application/json",

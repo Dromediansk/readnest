@@ -31,8 +31,8 @@ jest.mock("@/utils/backup", () => ({
     .mockResolvedValue({ success: false, cancelled: true, error: "cancelled" }),
 }));
 
-const renderWithProviders = (ui: ReactElement) =>
-  render(<ToastProvider>{ui}</ToastProvider>);
+const renderWithProviders = async (ui: ReactElement) =>
+  await render(<ToastProvider>{ui}</ToastProvider>);
 
 jest.mock("@/components/AboutModal", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -83,13 +83,13 @@ describe("YouTabScreen", () => {
     jest.clearAllMocks();
   });
 
-  it("renders the app name in the compact header", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("renders the app name in the compact header", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
-  it("sums up the last three months", () => {
+  it("sums up the last three months", async () => {
     const now = new Date().toISOString();
     useBooksStore.setState({
       books: [makeBook({ id: "book-1", status: "finished", finishedAt: now })],
@@ -102,21 +102,23 @@ describe("YouTabScreen", () => {
       ],
       hasHydrated: true,
     });
-    renderWithProviders(<YouTabScreen />);
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Last 3 months in your reading")).toBeTruthy();
     expect(screen.getByText("Ideas saved")).toBeTruthy();
     expect(screen.getByText("Newest idea")).toBeTruthy();
   });
 
-  it("opens the recent activity", () => {
-    renderWithProviders(<YouTabScreen />);
-    fireEvent.press(screen.getByRole("button", { name: "Recent activity" }));
+  it("opens the recent activity", async () => {
+    await renderWithProviders(<YouTabScreen />);
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Recent activity" }),
+    );
     expect(router.push).toHaveBeenCalledWith("/recent-activity");
   });
 
-  it("renders all menu rows including Data actions", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("renders all menu rows including Data actions", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Export")).toBeTruthy();
     expect(screen.getByText("Import")).toBeTruthy();
@@ -127,9 +129,9 @@ describe("YouTabScreen", () => {
   });
 
   it("tapping Export row calls exportData", async () => {
-    renderWithProviders(<YouTabScreen />);
+    await renderWithProviders(<YouTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("Export library backup"));
+    await fireEvent.press(screen.getByLabelText("Export library backup"));
 
     await waitFor(() => {
       expect(exportData).toHaveBeenCalledTimes(1);
@@ -137,66 +139,66 @@ describe("YouTabScreen", () => {
   });
 
   it("tapping Import row calls importData", async () => {
-    renderWithProviders(<YouTabScreen />);
+    await renderWithProviders(<YouTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("Import library backup"));
+    await fireEvent.press(screen.getByLabelText("Import library backup"));
 
     await waitFor(() => {
       expect(importData).toHaveBeenCalledTimes(1);
     });
   });
 
-  it("renders footer text", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("renders footer text", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Made with care by Bitloom")).toBeTruthy();
   });
 
-  it("tapping About row opens the AboutModal", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("tapping About row opens the AboutModal", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.queryByText("AboutModal")).toBeNull();
 
-    fireEvent.press(screen.getByLabelText("View app information"));
+    await fireEvent.press(screen.getByLabelText("View app information"));
 
     expect(screen.getByText("AboutModal")).toBeTruthy();
   });
 
-  it("tapping Contact row opens the ContactModal", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("tapping Contact row opens the ContactModal", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
     expect(screen.queryByText("ContactModal")).toBeNull();
 
-    fireEvent.press(screen.getByLabelText("View contact information"));
+    await fireEvent.press(screen.getByLabelText("View contact information"));
 
     expect(screen.getByText("ContactModal")).toBeTruthy();
   });
 
-  it("tapping Privacy Policy row navigates to /privacy-policy", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("tapping Privacy Policy row navigates to /privacy-policy", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View privacy policy"));
+    await fireEvent.press(screen.getByLabelText("View privacy policy"));
 
     expect(router.push).toHaveBeenCalledWith("/privacy-policy");
   });
 
-  it("AboutModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("AboutModal is dismissed when its onClose is called", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View app information"));
+    await fireEvent.press(screen.getByLabelText("View app information"));
     expect(screen.getByText("AboutModal")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("Close about modal"));
+    await fireEvent.press(screen.getByLabelText("Close about modal"));
     expect(screen.queryByText("AboutModal")).toBeNull();
   });
 
-  it("ContactModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<YouTabScreen />);
+  it("ContactModal is dismissed when its onClose is called", async () => {
+    await renderWithProviders(<YouTabScreen />);
 
-    fireEvent.press(screen.getByLabelText("View contact information"));
+    await fireEvent.press(screen.getByLabelText("View contact information"));
     expect(screen.getByText("ContactModal")).toBeTruthy();
 
-    fireEvent.press(screen.getByLabelText("Close contact modal"));
+    await fireEvent.press(screen.getByLabelText("Close contact modal"));
     expect(screen.queryByText("ContactModal")).toBeNull();
   });
 });

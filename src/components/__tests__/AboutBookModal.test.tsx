@@ -15,41 +15,41 @@ describe("AboutBookModal", () => {
     jest.clearAllMocks();
   });
 
-  it("renders title, author, and description when visible", () => {
-    render(<AboutBookModal {...defaultProps} />);
+  it("renders title, author, and description when visible", async () => {
+    await render(<AboutBookModal {...defaultProps} />);
 
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(screen.getByText("Frank Herbert")).toBeTruthy();
     expect(screen.getByText("A desert planet story.")).toBeTruthy();
   });
 
-  it("shows fallback text when description is empty", () => {
-    render(<AboutBookModal {...defaultProps} description="" />);
+  it("shows fallback text when description is empty", async () => {
+    await render(<AboutBookModal {...defaultProps} description="" />);
 
     expect(
       screen.getByText("No description available for this book yet."),
     ).toBeTruthy();
   });
 
-  it("shows fallback text when description is null", () => {
-    render(<AboutBookModal {...defaultProps} description={null} />);
+  it("shows fallback text when description is null", async () => {
+    await render(<AboutBookModal {...defaultProps} description={null} />);
 
     expect(
       screen.getByText("No description available for this book yet."),
     ).toBeTruthy();
   });
 
-  it("calls onClose when the backdrop is pressed", () => {
-    render(<AboutBookModal {...defaultProps} />);
+  it("calls onClose when the backdrop is pressed", async () => {
+    await render(<AboutBookModal {...defaultProps} />);
 
-    fireEvent.press(screen.getByLabelText("Close about modal"));
+    await fireEvent.press(screen.getByLabelText("Close about modal"));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onClose when the close button is pressed", () => {
-    render(<AboutBookModal {...defaultProps} />);
+  it("calls onClose when the close button is pressed", async () => {
+    await render(<AboutBookModal {...defaultProps} />);
 
-    fireEvent.press(screen.getByLabelText("Close"));
+    await fireEvent.press(screen.getByLabelText("Close"));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 });

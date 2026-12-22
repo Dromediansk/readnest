@@ -31,40 +31,43 @@ const routes = {
   capture: Screen,
 };
 
-const tapReminder = () => {
+const tapReminder = async () => {
   const { calls } = jest.mocked(
     Notifications.addNotificationResponseReceivedListener,
   ).mock;
-  act(() => calls[calls.length - 1][0]({} as never));
+  await act(() => calls[calls.length - 1][0]({} as never));
 };
 
-const openFrom = (path: string, tab = "/") => {
-  const { getPathname } = renderRouter(routes, { initialUrl: tab });
+const openFrom = async (path: string, tab = "/") => {
+  const { getPathname } = await renderRouter(routes, { initialUrl: tab });
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { router } = require("expo-router") as typeof import("expo-router");
-  if (path !== tab) act(() => router.push(path as never));
+  if (path !== tab) await act(() => router.push(path as never));
   return getPathname;
 };
 
 describe("tapping a reminder", () => {
-  it.each(["/", "/shelf", "/ideas", "/you"])("opens Today from %s", (path) => {
-    const getPathname = openFrom(path, path);
-    tapReminder();
-    expect(getPathname()).toBe("/");
-  });
+  it.each(["/", "/shelf", "/ideas", "/you"])(
+    "opens Today from %s",
+    async (path) => {
+      const getPathname = await openFrom(path, path);
+      await tapReminder();
+      expect(getPathname()).toBe("/");
+    },
+  );
 
-  it("opens Today from a book opened on Shelf", () => {
-    const getPathname = openFrom("/books/b1", "/shelf");
+  it("opens Today from a book opened on Shelf", async () => {
+    const getPathname = await openFrom("/books/b1", "/shelf");
     expect(getPathname()).toBe("/books/b1");
-    tapReminder();
+    await tapReminder();
     expect(getPathname()).toBe("/");
   });
 
   it.each(["/capture", "/books/b1/edit", "/add-book-manual"])(
     "stays on %s, so nothing typed is lost",
-    (path) => {
-      const getPathname = openFrom(path);
-      tapReminder();
+    async (path) => {
+      const getPathname = await openFrom(path);
+      await tapReminder();
       expect(getPathname()).toBe(path);
     },
   );

@@ -8,7 +8,7 @@ const KINDS: { value: InsightKind; label: string }[] = [
 ];
 
 type KindSwitchProps = {
-  /** Undefined for ideas saved before 1.1.0. */
+  /** Undefined for ideas saved before 1.2.0. */
   value?: InsightKind;
   onChange: (kind: InsightKind) => void;
 };

@@ -17,7 +17,7 @@ Readnest is a React Native + Expo app for remembering and applying what you read
 
 ## Tech Stack
 
-- **Framework:** Expo ~57, React 19.2, React Native 0.86
+- **Framework:** Expo ~58, React 19.3, React Native 0.88
 - **Routing:** Expo Router (file-based routing in `app/`)
 - **Styling:** NativeWind + Tailwind CSS
 - **State:** Zustand with AsyncStorage persistence
@@ -165,7 +165,7 @@ After completing a feature:
 ### Stack
 
 - **Runner:** Jest via `jest-expo` preset
-- **Component testing:** `@testing-library/react-native`
+- **Component testing:** `@testing-library/react-native` v14 (`render`, `fireEvent`, `act`, `renderHook` are async — always `await` them)
 - **Config:** Jest config in `package.json`, setup file at `jest.setup.ts`
 - NativeWind JSX transform is disabled in test env (see `babel.config.js`)
 - Tests live in `__tests__/` next to the code they cover; follow the existing ones and use the factories in `src/test-utils/factories.ts`

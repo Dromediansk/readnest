@@ -2,7 +2,7 @@
   "expo": {
     "name": "Readnest",
     "slug": "readnest",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "scheme": "readnest",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -44,7 +44,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Readnest uses the camera to scan book pages and barcodes. Photos stay on your phone.",
+          "cameraPermission": "Readnest uses the camera to scan the barcodes of books. The images are not saved.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

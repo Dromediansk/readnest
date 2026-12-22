@@ -1,6 +1,6 @@
-# Privacy policy update for 1.1.0
+# Privacy policy update for 1.2.0
 
-The public policy lives in the `bitloom_portfolio` repository. Publish this before 1.1.0 reaches anyone outside testing. The in-app text (`app/privacy-policy.tsx`) and `docs/privacy.html` already match the English version below.
+The public policy lives in the `bitloom_portfolio` repository. Publish this before 1.2.0 reaches anyone outside testing. The in-app text (`app/privacy-policy.tsx`) and `docs/privacy.html` already match the English version below.
 
 > **Page scan isn't built yet.** When it is, replace the first line of _Camera / Fotoaparát_ with the version at the end of this document, in all four places.
 

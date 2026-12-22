@@ -1,4 +1,5 @@
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
 
 import { useInsightsStore } from "@/store/insightsStore";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -9,7 +10,7 @@ const CHANNEL_ID = "daily-review";
 const createChannel = () =>
   Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: "Daily review",
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   });
 
 export const canNotify = async (): Promise<boolean> =>

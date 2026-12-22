@@ -22,25 +22,25 @@ afterEach(() => {
 });
 
 describe("useToday", () => {
-  it("changes at every midnight while the app stays open", () => {
+  it("changes at every midnight while the app stays open", async () => {
     setClock(15, 23, 58);
-    const { result } = renderHook(() => useToday());
+    const { result } = await renderHook(() => useToday());
     expect(result.current).toBe("2026-01-15");
 
-    act(() => jest.advanceTimersByTime(3 * 60 * 1000));
+    await act(() => jest.advanceTimersByTime(3 * 60 * 1000));
     expect(result.current).toBe("2026-01-16");
 
-    act(() => jest.advanceTimersByTime(24 * 60 * 60 * 1000));
+    await act(() => jest.advanceTimersByTime(24 * 60 * 60 * 1000));
     expect(result.current).toBe("2026-01-17");
   });
 
-  it("catches up when the app returns to the foreground", () => {
+  it("catches up when the app returns to the foreground", async () => {
     setClock(15, 22);
-    const { result } = renderHook(() => useToday());
+    const { result } = await renderHook(() => useToday());
 
     // Timers don't run while the phone sleeps, so only the clock moves here.
     setClock(17, 8);
-    act(() => changeAppState("active"));
+    await act(() => changeAppState("active"));
     expect(result.current).toBe("2026-01-17");
   });
 });

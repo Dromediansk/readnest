@@ -14,13 +14,17 @@ jest.mock("@/utils/bookLookup", () => ({
 const ISBN = "9780735211292";
 const onPick = jest.fn();
 
-const type = (text: string) =>
-  fireEvent.changeText(screen.getByLabelText("Book title or author"), text);
-const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
-const press = (name: string | RegExp) =>
-  fireEvent.press(screen.getByRole("button", { name }));
+const type = async (text: string) =>
+  await fireEvent.changeText(
+    screen.getByLabelText("Book title or author"),
+    text,
+  );
+const wait = async (ms: number) =>
+  await act(async () => jest.advanceTimersByTime(ms));
+const press = async (name: string | RegExp) =>
+  await fireEvent.press(screen.getByRole("button", { name }));
 const scanBarcode = async () => {
-  press("Scan barcode");
+  await press("Scan barcode");
   await act(async () =>
     screen.getByTestId("camera").props.onBarcodeScanned({ data: ISBN }),
   );
@@ -42,47 +46,49 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
-const renderPicker = (props = {}) =>
-  render(<BookPicker newBookStatus="reading" onPick={onPick} {...props} />);
+const renderPicker = async (props = {}) =>
+  await render(
+    <BookPicker newBookStatus="reading" onPick={onPick} {...props} />,
+  );
 
 describe("BookPicker", () => {
-  it("shows library matches before the online search answers", () => {
+  it("shows library matches before the online search answers", async () => {
     jest.mocked(searchBooks).mockReturnValue(new Promise(() => {}));
-    renderPicker();
-    type("clear atom");
-    press("Atomic Habits by James Clear");
+    await renderPicker();
+    await type("clear atom");
+    await press("Atomic Habits by James Clear");
     expect(onPick).toHaveBeenCalledWith("atomic");
   });
 
   it("adds a typed title when the search fails", async () => {
     jest.mocked(searchBooks).mockRejectedValue(new Error("Offline"));
-    renderPicker();
-    type("Range");
+    await renderPicker();
+    await type("Range");
     await wait(400);
     expect(screen.getByText(/couldn’t search online/i)).toBeTruthy();
 
-    press("Add “Range” as a new book");
+    await press("Add “Range” as a new book");
 
     expect(books()).toHaveLength(2);
     expect(books()[0]).toMatchObject({ title: "Range", status: "reading" });
     expect(onPick).toHaveBeenCalledWith(books()[0].id);
   });
 
-  it("adds a book once when tapped twice", () => {
-    renderPicker();
-    type("Range");
+  it("adds a book once when tapped twice", async () => {
+    await renderPicker();
+    await type("Range");
     const add = screen.getByRole("button", { name: /Add “Range”/ });
-    fireEvent.press(add);
-    fireEvent.press(add);
+    await fireEvent.press(add);
+    await fireEvent.press(add);
     expect(books()).toHaveLength(2);
     expect(onPick).toHaveBeenCalledTimes(1);
   });
 
   it("waits for a pause in typing before searching", async () => {
-    renderPicker();
-    type("Ran");
+    await renderPicker();
+    await type("Ran");
     await wait(200);
-    type("Range");
+    await type("Range");
     await wait(400);
     expect(searchBooks).toHaveBeenCalledTimes(1);
     expect(searchBooks).toHaveBeenCalledWith("Range", expect.anything());
@@ -94,10 +100,10 @@ describe("BookPicker", () => {
       .mocked(searchBooks)
       .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
       .mockResolvedValueOnce([{ title: "Deep Work" }]);
-    renderPicker();
-    type("Range");
+    await renderPicker();
+    await type("Range");
     await wait(400);
-    type("Deep Work");
+    await type("Deep Work");
     await wait(400);
     await act(async () => answerFirst([{ title: "Range Rover" }]));
 
@@ -114,10 +120,10 @@ describe("BookPicker", () => {
         pageCount: 339,
       },
     ]);
-    renderPicker({ newBookStatus: "to-read" });
-    type("Rang");
+    await renderPicker({ newBookStatus: "to-read" });
+    await type("Rang");
     await wait(400);
-    press("Range by David Epstein");
+    await press("Range by David Epstein");
     expect(books()[0]).toMatchObject({
       title: "Range",
       author: "David Epstein",
@@ -131,10 +137,10 @@ describe("BookPicker", () => {
     jest
       .mocked(searchBooks)
       .mockResolvedValue([{ title: "ATOMIC HABITS", author: "James Clear" }]);
-    renderPicker();
-    type("xyz");
+    await renderPicker();
+    await type("xyz");
     await wait(400);
-    press("ATOMIC HABITS by James Clear");
+    await press("ATOMIC HABITS by James Clear");
     expect(books()).toHaveLength(1);
     expect(onPick).toHaveBeenCalledWith("atomic");
   });
@@ -146,16 +152,16 @@ describe("BookPicker", () => {
         author: "David Epstein",
         isbn: ISBN,
       });
-      renderPicker();
+      await renderPicker();
       await scanBarcode();
       expect(screen.getByText("Range")).toBeTruthy();
-      press("Add book");
+      await press("Add book");
       expect(books()[0]).toMatchObject({ title: "Range", isbn: ISBN });
     });
 
     it("picks a book already in the library without looking it up", async () => {
       useBooksStore.setState({ books: [makeBook({ id: "mine", isbn: ISBN })] });
-      renderPicker();
+      await renderPicker();
       await scanBarcode();
       expect(onPick).toHaveBeenCalledWith("mine");
       expect(lookupIsbn).not.toHaveBeenCalled();
@@ -166,10 +172,10 @@ describe("BookPicker", () => {
       ["offline", () => Promise.reject(new Error("Offline"))],
     ])("asks for the title and keeps the ISBN: %s", async (_name, answer) => {
       jest.mocked(lookupIsbn).mockImplementation(answer);
-      renderPicker();
+      await renderPicker();
       await scanBarcode();
-      fireEvent.changeText(screen.getByLabelText("Book title"), "Range");
-      press("Add book");
+      await fireEvent.changeText(screen.getByLabelText("Book title"), "Range");
+      await press("Add book");
       expect(books()[0]).toMatchObject({ title: "Range", isbn: ISBN });
     });
   });

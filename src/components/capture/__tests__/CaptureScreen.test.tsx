@@ -9,15 +9,15 @@ import { useInsightsStore } from "@/store/insightsStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { makeBook, resetFactoryCounter } from "@/test-utils/factories";
 
-const press = (name: string | RegExp) =>
-  fireEvent.press(screen.getByRole("button", { name }));
-const typeIdea = (text: string) =>
-  fireEvent.changeText(screen.getByLabelText("Your idea"), text);
+const press = async (name: string | RegExp) =>
+  await fireEvent.press(screen.getByRole("button", { name }));
+const typeIdea = async (text: string) =>
+  await fireEvent.changeText(screen.getByLabelText("Your idea"), text);
 const insights = () => useInsightsStore.getState().insights;
 
-const renderCapture = (params: { bookId?: string } = {}) => {
+const renderCapture = async (params: { bookId?: string } = {}) => {
   jest.mocked(useLocalSearchParams).mockReturnValue(params);
-  return render(
+  return await render(
     <ToastProvider>
       <CaptureScreen />
     </ToastProvider>,
@@ -25,10 +25,10 @@ const renderCapture = (params: { bookId?: string } = {}) => {
 };
 
 /** Returns what the newest Android back handler answers. */
-const pressAndroidBack = () => {
+const pressAndroidBack = async () => {
   const { calls } = jest.mocked(BackHandler.addEventListener).mock;
   let handled: boolean | undefined;
-  act(() => {
+  await act(() => {
     const handler = calls[calls.length - 1][1] as () => boolean;
     handled = handler();
   });
@@ -69,31 +69,31 @@ beforeEach(() => {
 });
 
 describe("choosing the book", () => {
-  it("starts with the book read most recently", () => {
-    renderCapture();
+  it("starts with the book read most recently", async () => {
+    await renderCapture();
     expect(screen.getByText("Atomic Habits")).toBeTruthy();
   });
 
-  it("uses the book it was opened from", () => {
-    renderCapture({ bookId: "finished" });
+  it("uses the book it was opened from", async () => {
+    await renderCapture({ bookId: "finished" });
     expect(screen.getByText("Range")).toBeTruthy();
   });
 
-  it("starts by adding a book when the library is empty", () => {
+  it("starts by adding a book when the library is empty", async () => {
     useBooksStore.setState({ books: [] });
-    renderCapture();
+    await renderCapture();
     expect(screen.getByLabelText("Book title or author")).toBeTruthy();
   });
 
-  it("keeps the text when the book changes, and adds new books as being read", () => {
-    renderCapture();
-    typeIdea("Keep me");
-    press(/Change book/);
-    fireEvent.changeText(
+  it("keeps the text when the book changes, and adds new books as being read", async () => {
+    await renderCapture();
+    await typeIdea("Keep me");
+    await press(/Change book/);
+    await fireEvent.changeText(
       screen.getByLabelText("Book title or author"),
       "New One",
     );
-    press("Add “New One” as a new book");
+    await press("Add “New One” as a new book");
 
     expect(screen.getByText("New One")).toBeTruthy();
     expect(screen.getByLabelText("Your idea").props.value).toBe("Keep me");
@@ -102,11 +102,11 @@ describe("choosing the book", () => {
 });
 
 describe("saving", () => {
-  it("stores the idea, says when it returns, and closes", () => {
-    renderCapture();
-    typeIdea("Systems, not goals");
-    fireEvent.changeText(screen.getByLabelText("Page number"), "p27");
-    press("Save");
+  it("stores the idea, says when it returns, and closes", async () => {
+    await renderCapture();
+    await typeIdea("Systems, not goals");
+    await fireEvent.changeText(screen.getByLabelText("Page number"), "p27");
+    await press("Save");
 
     expect(insights()).toHaveLength(1);
     expect(insights()[0]).toMatchObject({
@@ -120,56 +120,56 @@ describe("saving", () => {
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
-  it("saves once when tapped twice", () => {
-    renderCapture();
-    typeIdea("Once");
+  it("saves once when tapped twice", async () => {
+    await renderCapture();
+    await typeIdea("Once");
     const save = screen.getByRole("button", { name: "Save" });
-    fireEvent.press(save);
-    fireEvent.press(save);
+    await fireEvent.press(save);
+    await fireEvent.press(save);
     expect(insights()).toHaveLength(1);
     expect(router.back).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves the page out when there is none", () => {
-    renderCapture();
-    typeIdea("No page");
-    press("Save");
+  it("leaves the page out when there is none", async () => {
+    await renderCapture();
+    await typeIdea("No page");
+    await press("Save");
     expect(insights()[0]).not.toHaveProperty("page");
   });
 
   it.each([
     ["blank", "   "],
     ["too long", "a".repeat(3001)],
-  ])("can't save text that is %s, and never cuts it", (_name, text) => {
-    renderCapture();
-    typeIdea(text);
-    press("Save");
+  ])("can't save text that is %s, and never cuts it", async (_name, text) => {
+    await renderCapture();
+    await typeIdea(text);
+    await press("Save");
     expect(insights()).toHaveLength(0);
     expect(screen.getByLabelText("Your idea").props.value).toBe(text);
   });
 
-  it("remembers whether the last one was a quote or an idea", () => {
-    renderCapture();
-    press("My idea");
-    typeIdea("Mine");
-    press("Save");
+  it("remembers whether the last one was a quote or an idea", async () => {
+    await renderCapture();
+    await press("My idea");
+    await typeIdea("Mine");
+    await press("Save");
     expect(insights()[0].kind).toBe("idea");
     expect(useSettingsStore.getState().typedKind).toBe("idea");
   });
 });
 
 describe("closing", () => {
-  it("closes at once when nothing was typed", () => {
-    renderCapture();
-    press("Close");
+  it("closes at once when nothing was typed", async () => {
+    await renderCapture();
+    await press("Close");
     expect(router.back).toHaveBeenCalled();
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
-  it("asks before discarding text", () => {
-    renderCapture();
-    typeIdea("Unsaved");
-    press("Close");
+  it("asks before discarding text", async () => {
+    await renderCapture();
+    await typeIdea("Unsaved");
+    await press("Close");
     expect(router.back).not.toHaveBeenCalled();
     expect(Alert.alert).toHaveBeenCalledWith(
       "Discard this idea?",
@@ -178,11 +178,11 @@ describe("closing", () => {
     );
   });
 
-  it("asks when Android's back button is pressed too", () => {
-    renderCapture();
-    expect(pressAndroidBack()).toBe(false);
-    typeIdea("Unsaved");
-    expect(pressAndroidBack()).toBe(true);
+  it("asks when Android's back button is pressed too", async () => {
+    await renderCapture();
+    expect(await pressAndroidBack()).toBe(false);
+    await typeIdea("Unsaved");
+    expect(await pressAndroidBack()).toBe(true);
     expect(Alert.alert).toHaveBeenCalled();
   });
 });

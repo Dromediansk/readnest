@@ -11,8 +11,8 @@ jest.mock("@/utils/reminders", () => ({ syncReminders: jest.fn() }));
 
 const Screen = () => <Text>Screen</Text>;
 
-const openShelf = () =>
-  renderRouter(
+const openShelf = async () =>
+  await renderRouter(
     {
       _layout: TabsLayout,
       index: Screen,
@@ -25,15 +25,15 @@ const openShelf = () =>
   );
 
 describe("the Shelf header", () => {
-  it("offers a new book once the library has loaded", () => {
+  it("offers a new book once the library has loaded", async () => {
     useBooksStore.setState({ books: [makeBook()], hasHydrated: true });
-    openShelf();
+    await openShelf();
     expect(screen.getByLabelText("Add a new book")).toBeTruthy();
   });
 
-  it("doesn't before, because saving would overwrite the library", () => {
+  it("doesn't before, because saving would overwrite the library", async () => {
     useBooksStore.setState({ books: [], hasHydrated: false });
-    openShelf();
+    await openShelf();
     expect(screen.queryByLabelText("Add a new book")).toBeNull();
   });
 });

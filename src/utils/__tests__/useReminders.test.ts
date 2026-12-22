@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { usePathname } from "expo-router";
+import * as Notifications from "expo-notifications";
 
 import { useInsightsStore } from "@/store/insightsStore";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -9,7 +10,7 @@ import { useReminders } from "../useReminders";
 
 jest.mock("../reminders", () => ({ syncReminders: jest.fn() }));
 
-const wait = () => act(() => jest.advanceTimersByTime(1500));
+const wait = async () => await act(() => jest.advanceTimersByTime(1500));
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -20,22 +21,27 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe("useReminders", () => {
-  it("syncs on start, and once for a burst of changes", () => {
-    renderHook(() => useReminders());
-    wait();
+  it("keeps reminders quiet while the app is open", async () => {
+    await renderHook(() => useReminders());
+    expect(Notifications.setNotificationHandler).toHaveBeenCalledWith(null);
+  });
+
+  it("syncs on start, and once for a burst of changes", async () => {
+    await renderHook(() => useReminders());
+    await wait();
     expect(syncReminders).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(() => {
       useInsightsStore.setState({ insights: [makeInsight()] });
       useSettingsStore.setState({ reminderTime: "07:00" });
     });
-    wait();
+    await wait();
     expect(syncReminders).toHaveBeenCalledTimes(2);
 
-    act(() => {
+    await act(() => {
       useSettingsStore.setState({ typedKind: "idea" });
     });
-    wait();
+    await wait();
     expect(syncReminders).toHaveBeenCalledTimes(2);
   });
 });

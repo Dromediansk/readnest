@@ -56,9 +56,9 @@ Miroslav picked A. Page scan was first planned for step 2. It moved to step 1, a
 
 ## Constraints
 
-- Expo SDK 57, React Native 0.86. All conventions in `CLAUDE.md` apply.
+- Expo SDK 58, React Native 0.88 (built on SDK 57, then moved to 58). All conventions in `CLAUDE.md` apply.
 - No account, no backend. Photos are processed on the phone and never leave it.
-- New native modules need a new build and a higher `version` in `app.json`: 1.0.0 → 1.1.0.
+- New native modules need a new build and a higher `version` in `app.json`: 1.0.0 → 1.2.0.
 - The privacy policy changes in the same release.
 
 ## Platforms
@@ -309,7 +309,7 @@ Pure functions in `src/utils/`, with no store or clock access. The current date 
 ```ts
 // Insight: new optional fields
 updatedAt?: string;
-kind?: "quote" | "idea";          // missing = unknown (saved before 1.1.0)
+kind?: "quote" | "idea";          // missing = unknown (saved before 1.2.0)
 source?: "typed" | "scan";        // missing = typed
 page?: number;
 note?: string;                    // own words, under the original

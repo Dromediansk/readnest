@@ -19,7 +19,7 @@ jest.mock("@expo/react-native-action-sheet", () => ({
   }),
 }));
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
   jest.mocked(useLocalSearchParams).mockReturnValue({ id: "b1" });
   useBooksStore.setState({
@@ -30,13 +30,13 @@ beforeEach(() => {
     insights: [makeInsight({ id: "i1", bookId: "b1", tags: ["habits"] })],
     hasHydrated: true,
   });
-  render(<BookDetailScreen />);
+  await render(<BookDetailScreen />);
 });
 
 describe("BookDetailScreen", () => {
-  it("leaves out an unknown author and genre", () => {
+  it("leaves out an unknown author and genre", async () => {
     expect(screen.getByText("Book by Test Author")).toBeTruthy();
-    act(() => {
+    await act(() => {
       useBooksStore
         .getState()
         .updateBook("b1", { author: "Unknown", genre: "Unknown" });
@@ -44,16 +44,16 @@ describe("BookDetailScreen", () => {
     expect(screen.queryByText(/Unknown|Genre/)).toBeNull();
   });
 
-  it("adds an idea to this book", () => {
-    fireEvent.press(screen.getByRole("button", { name: "Add an idea" }));
+  it("adds an idea to this book", async () => {
+    await fireEvent.press(screen.getByRole("button", { name: "Add an idea" }));
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/capture",
       params: { bookId: "b1" },
     });
   });
 
-  it("opens Ideas filtered by a tapped tag", () => {
-    fireEvent.press(screen.getByLabelText("Filter ideas by tag habits"), {
+  it("opens Ideas filtered by a tapped tag", async () => {
+    await fireEvent.press(screen.getByLabelText("Filter ideas by tag habits"), {
       stopPropagation: jest.fn(),
     });
     expect(router.push).toHaveBeenCalledWith({
@@ -62,15 +62,17 @@ describe("BookDetailScreen", () => {
     });
   });
 
-  it("returns to the shelf after deleting the book", () => {
+  it("returns to the shelf after deleting the book", async () => {
     jest.spyOn(Alert, "alert").mockImplementation((_, __, buttons) => {
       buttons?.find(({ text }) => text === "Delete")?.onPress?.();
     });
-    const header = screen.UNSAFE_getByType("Stack.Screen" as never);
+    const [header] = screen.container.queryAll(
+      ({ type }) => type === "Stack.Screen",
+    );
     const menu = header.props.options.headerRight({}) as ReactElement<{
       onPress: () => void;
     }>;
-    act(() => menu.props.onPress());
+    await act(() => menu.props.onPress());
     expect(useBooksStore.getState().books).toEqual([]);
     expect(router.dismissTo).toHaveBeenCalledWith("/shelf");
   });

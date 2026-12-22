@@ -6,7 +6,7 @@ import { useInsightsStore } from "@/store/insightsStore";
 import { makeBook, makeInsight } from "@/test-utils/factories";
 
 describe("IdeasTabScreen", () => {
-  it("finds ideas by their text, tags and the reader's own words", () => {
+  it("finds ideas by their text, tags and the reader's own words", async () => {
     useBooksStore.setState({
       books: [makeBook({ id: "book-1" })],
       hasHydrated: true,
@@ -18,15 +18,15 @@ describe("IdeasTabScreen", () => {
       ],
       hasHydrated: true,
     });
-    render(<IdeasTabScreen />);
+    await render(<IdeasTabScreen />);
     expect(screen.getByText("2 ideas in total")).toBeTruthy();
 
     const search = screen.getByLabelText("Search your ideas");
-    fireEvent.changeText(search, "habits");
+    await fireEvent.changeText(search, "habits");
     expect(screen.getByText("First idea")).toBeTruthy();
     expect(screen.queryByText("Second idea")).toBeNull();
 
-    fireEvent.changeText(search, "mine alone");
+    await fireEvent.changeText(search, "mine alone");
     expect(screen.getByText("Second idea")).toBeTruthy();
     expect(screen.getByText("1 result")).toBeTruthy();
   });
