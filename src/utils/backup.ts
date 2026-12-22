@@ -323,7 +323,16 @@ export const buildBackupData = (): BackupData => {
   return { meta, books, insights };
 };
 
+const NOT_LOADED_ERROR =
+  "Your library hasn’t loaded yet. Please close the app, open it and try again.";
+
+const isLibraryLoaded = () =>
+  useBooksStore.getState().hasHydrated &&
+  useInsightsStore.getState().hasHydrated;
+
 export const exportData = async (): Promise<void> => {
+  if (!isLibraryLoaded()) throw new Error(NOT_LOADED_ERROR);
+
   const data = buildBackupData();
   const json = JSON.stringify(data);
 
@@ -438,6 +447,9 @@ export type ImportResult =
   | { success: false; cancelled?: boolean; error: string };
 
 export const importData = async (): Promise<ImportResult> => {
+  // Saving before the library has loaded would overwrite it.
+  if (!isLibraryLoaded()) return { success: false, error: NOT_LOADED_ERROR };
+
   const result = await DocumentPicker.getDocumentAsync({
     type: "application/json",
     copyToCacheDirectory: true,

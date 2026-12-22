@@ -50,7 +50,7 @@ export const TabsLayout = () => {
           headerTitleAlign: "left",
           tabBarLabel: "Shelf",
           headerRight:
-            hasHydrated && books.length === 0
+            !hasHydrated || books.length === 0
               ? undefined
               : () => (
                   <Pressable

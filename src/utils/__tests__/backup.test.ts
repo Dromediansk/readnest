@@ -5,9 +5,12 @@ import {
 } from "@/test-utils/factories";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
+import * as DocumentPicker from "expo-document-picker";
 import {
   validateBackup,
   buildBackupData,
+  exportData,
+  importData,
   mergeData,
   replaceData,
 } from "../backup";
@@ -606,5 +609,27 @@ describe("books edited in 1.0.0", () => {
 
     if (!result.valid) throw new Error(result.error);
     expect(result.backup.books[0].finishedAt).toBeNull();
+  });
+});
+
+describe("before the library has loaded", () => {
+  const NOT_LOADED = /hasn’t loaded/;
+
+  it.each([
+    ["books", () => useBooksStore.setState({ hasHydrated: false })],
+    ["ideas", () => useInsightsStore.setState({ hasHydrated: false })],
+  ])("doesn't import while %s are missing", async (_name, unload) => {
+    unload();
+    const result = await importData();
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringMatching(NOT_LOADED),
+    });
+    expect(DocumentPicker.getDocumentAsync).not.toHaveBeenCalled();
+  });
+
+  it("doesn't export an empty backup", async () => {
+    useBooksStore.setState({ hasHydrated: false });
+    await expect(exportData()).rejects.toThrow(NOT_LOADED);
   });
 });

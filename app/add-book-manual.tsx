@@ -13,7 +13,7 @@ import { randomUUID } from "expo-crypto";
 import { themeColors } from "@/utils/colors";
 
 export const AddBookManualScreen = () => {
-  const { addBook } = useBooksStore();
+  const { addBook, hasHydrated } = useBooksStore();
   const formRef = useRef<BookFormHandle>(null);
   const [canSubmit, setCanSubmit] = useState(false);
 
@@ -37,6 +37,8 @@ export const AddBookManualScreen = () => {
     router.back();
   };
 
+  // Saving before the library has loaded would overwrite it.
+  if (!hasHydrated) return null;
   return (
     <>
       <Stack.Screen
