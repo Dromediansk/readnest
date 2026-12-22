@@ -117,7 +117,7 @@ export const validateBackup = (
   if (!obj.meta || !obj.books || !obj.insights) {
     return {
       valid: false,
-      error: "Missing required fields: meta, books, or insights.",
+      error: "Missing required fields: meta, books, or ideas.",
     };
   }
 
@@ -139,7 +139,7 @@ export const validateBackup = (
   }
 
   if (!Array.isArray(obj.books) || !Array.isArray(obj.insights)) {
-    return { valid: false, error: "Books and insights must be arrays." };
+    return { valid: false, error: "Books and ideas must be arrays." };
   }
 
   if (!Number.isFinite(meta.bookCount) || meta.bookCount !== obj.books.length) {
@@ -150,7 +150,7 @@ export const validateBackup = (
     !Number.isFinite(meta.insightCount) ||
     meta.insightCount !== obj.insights.length
   ) {
-    return { valid: false, error: "Insight count does not match metadata." };
+    return { valid: false, error: "Idea count does not match metadata." };
   }
 
   const rawBooks = obj.books as unknown[];
@@ -240,7 +240,7 @@ export const validateBackup = (
     if (!isPlainObject(insight)) {
       return {
         valid: false,
-        error: "Insights must contain only valid objects.",
+        error: "Ideas must contain only valid objects.",
       };
     }
 
@@ -248,20 +248,20 @@ export const validateBackup = (
       if (!(key in insight)) {
         return {
           valid: false,
-          error: `Insight "${insight.id ?? "unknown"}" is missing required field "${key}".`,
+          error: `Idea "${insight.id ?? "unknown"}" is missing required field "${key}".`,
         };
       }
     }
     if (typeof insight.id !== "string" || typeof insight.bookId !== "string") {
       return {
         valid: false,
-        error: `Insight "${insight.id ?? "unknown"}" has invalid id or bookId.`,
+        error: `Idea "${insight.id ?? "unknown"}" has invalid id or bookId.`,
       };
     }
     if (typeof insight.createdAt !== "string") {
       return {
         valid: false,
-        error: `Insight "${insight.id}" has invalid createdAt.`,
+        error: `Idea "${insight.id}" has invalid createdAt.`,
       };
     }
     if (
@@ -270,21 +270,21 @@ export const validateBackup = (
     ) {
       return {
         valid: false,
-        error: `Insight "${insight.id}" has invalid tags.`,
+        error: `Idea "${insight.id}" has invalid tags.`,
       };
     }
     const bookId = insight.bookId;
     if (!bookIdSet.has(bookId)) {
       return {
         valid: false,
-        error: `Insight "${insight.id}" references non-existent book "${bookId}".`,
+        error: `Idea "${insight.id}" references non-existent book "${bookId}".`,
       };
     }
     const invalidField = findInvalidField(insight, OPTIONAL_INSIGHT_FIELDS);
     if (invalidField) {
       return {
         valid: false,
-        error: `Insight "${insight.id}" has invalid ${invalidField}.`,
+        error: `Idea "${insight.id}" has invalid ${invalidField}.`,
       };
     }
     insights.push(insight);

@@ -14,7 +14,7 @@ type BookSection = {
   data: Book[];
 };
 
-export const LibraryScreen = () => {
+export const ShelfScreen = () => {
   const { books, hasHydrated } = useBooksStore();
   const sortedBooks = sortBooksForList(books);
 
@@ -33,14 +33,14 @@ export const LibraryScreen = () => {
       {!hasHydrated ? (
         <View className="flex-1 items-center justify-center px-2">
           <Text className="text-sm font-sans text-text-muted">
-            Preparing your offline library…
+            Loading your shelf…
           </Text>
         </View>
       ) : (
         <SectionList<Book, BookSection>
           sections={sections}
           keyExtractor={(item) => item.id}
-          contentContainerClassName="px-2 pb-24"
+          contentContainerClassName="px-2 pb-8"
           stickySectionHeadersEnabled
           ItemSeparatorComponent={() => <View className="h-2" />}
           renderSectionHeader={({ section }) => (
@@ -81,27 +81,8 @@ export const LibraryScreen = () => {
           )}
         />
       )}
-
-      {hasHydrated && books.length > 0 ? (
-        <View className="absolute bottom-6 left-0 right-0 px-4">
-          <Pressable
-            testID="library-fab"
-            onPress={() => router.push("/capture")}
-            className="rounded-control bg-brand px-card py-button"
-            accessibilityRole="button"
-            accessibilityLabel="Add a new insight"
-          >
-            <View className="flex-row items-center justify-center gap-2">
-              <Ionicons name="bulb" size={18} color={colors.text.inverse} />
-              <Text className="text-center text-base font-sansSemibold text-text-inverse">
-                New insight
-              </Text>
-            </View>
-          </Pressable>
-        </View>
-      ) : null}
     </View>
   );
 };
 
-export default LibraryScreen;
+export default ShelfScreen;

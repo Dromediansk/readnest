@@ -1,6 +1,6 @@
 import { router, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { themeColors as colors } from "@/utils/colors";
 import { DEFAULT_HEADER_OPTIONS } from "@/utils/navigation";
@@ -43,10 +43,10 @@ export const TabsLayout = () => {
           title: !hasHydrated
             ? "Loading…"
             : books.length === 0
-              ? "Library"
+              ? "Shelf"
               : `${books.length} book${books.length === 1 ? "" : "s"}`,
           headerTitleAlign: "left",
-          tabBarLabel: "Library",
+          tabBarLabel: "Shelf",
           headerRight:
             hasHydrated && books.length === 0
               ? undefined
@@ -76,12 +76,31 @@ export const TabsLayout = () => {
       />
 
       <Tabs.Screen
-        name="insights"
+        name="add"
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            router.push("/capture");
+          },
+        }}
+        options={{
+          title: "Add an idea",
+          tabBarAccessibilityLabel: "Add an idea",
+          tabBarShowLabel: false,
+          tabBarIconStyle: { width: 48, height: 48 },
+          tabBarIcon: () => (
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-brand">
+              <Ionicons name="add" size={28} color={colors.text.inverse} />
+            </View>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="ideas"
         options={{
           headerShown: false,
-          title: "Insights",
-          headerTitleAlign: "left",
-          tabBarLabel: "Insights",
+          title: "Ideas",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="bulb-outline" size={size} color={color} />
           ),
@@ -89,30 +108,12 @@ export const TabsLayout = () => {
       />
 
       <Tabs.Screen
-        name="timeline"
+        name="you"
         options={{
-          headerShown: false,
-          title: "Timeline",
+          title: "You",
           headerTitleAlign: "left",
-          tabBarLabel: "Timeline",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time-outline" size={size} color={color} />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="more"
-        options={{
-          title: "More",
-          headerTitleAlign: "left",
-          tabBarLabel: "More",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="ellipsis-horizontal"
-              size={size}
-              color={color}
-            />
+            <Ionicons name="person-outline" size={size} color={color} />
           ),
         }}
       />

@@ -123,7 +123,7 @@ describe("validateBackup", () => {
     const result = validateBackup(backup);
     expect(result.valid).toBe(false);
     if (!result.valid) {
-      expect(result.error).toContain("Insight count does not match");
+      expect(result.error).toContain("Idea count does not match");
     }
   });
 

@@ -41,7 +41,7 @@ describe("AboutModal", () => {
     render(<AboutModal {...defaultProps} />);
 
     expect(
-      screen.getByText("Track your books, capture your insights."),
+      screen.getByText("Track your books, keep the ideas that matter."),
     ).toBeTruthy();
   });
 

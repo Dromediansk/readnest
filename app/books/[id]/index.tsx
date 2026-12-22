@@ -124,7 +124,7 @@ export const BookDetailScreen = () => {
                             style: "destructive",
                             onPress: () => {
                               removeBook(id);
-                              router.replace("/");
+                              router.dismissTo("/shelf");
                             },
                           },
                         ],
@@ -198,7 +198,7 @@ export const BookDetailScreen = () => {
                 })
               }
               disabled={!hasHydrated}
-              accessibilityLabel="Add insight"
+              accessibilityLabel="Add an idea"
               icon="bulb"
               iconSize={28}
               tintColor={themeColors.text.inverse}

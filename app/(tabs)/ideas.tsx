@@ -57,7 +57,8 @@ const InsightsHeader = ({
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
-            placeholder="Filter insights by content or tags"
+            accessibilityLabel="Search your ideas"
+            placeholder="Search your ideas"
             placeholderTextColor={themeColors.text.placeholder}
             className="flex-1 py-field text-base font-sans text-text"
             autoCapitalize="none"
@@ -85,15 +86,15 @@ const InsightsHeader = ({
       <View className="mt-6 flex-row items-center justify-between">
         <Text className="text-base font-sansSemibold text-brand">
           {hasActiveFilters
-            ? `${filteredInsights} Result${filteredInsights === 1 ? "" : "s"}`
-            : `${totalInsights} Insight${totalInsights === 1 ? "" : "s"} in Total`}
+            ? `${filteredInsights} result${filteredInsights === 1 ? "" : "s"}`
+            : `${totalInsights} idea${totalInsights === 1 ? "" : "s"} in total`}
         </Text>
       </View>
     </View>
   );
 };
 
-export const InsightsTabScreen = () => {
+export const IdeasTabScreen = () => {
   const { tag } = useLocalSearchParams<{ tag?: string | string[] }>();
   const { books, hasHydrated: booksHydrated } = useBooksStore();
   const { insights, hasHydrated: insightsHydrated } = useInsightsStore();
@@ -127,6 +128,9 @@ export const InsightsTabScreen = () => {
 
         const content = normalize(insight.content ?? "");
         if (content.includes(normalizedQuery)) return true;
+
+        if (normalize(insight.note ?? "").includes(normalizedQuery))
+          return true;
 
         const tags = insight.tags ?? [];
         return tags.some((tag) => normalize(tag).includes(normalizedQuery));
@@ -172,7 +176,7 @@ export const InsightsTabScreen = () => {
     return (
       <View className="flex-1 items-center justify-center px-screen">
         <Text className="text-sm font-sans text-text-muted">
-          Preparing your insights…
+          Loading your ideas…
         </Text>
       </View>
     );
@@ -182,7 +186,10 @@ export const InsightsTabScreen = () => {
   const hasActiveFilters = query.trim().length > 0;
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-surface-screen py-screen">
+    <SafeAreaView
+      edges={["top"]}
+      className="flex-1 bg-surface-screen py-screen"
+    >
       <View className="px-4 pb-4">
         <InsightsHeader
           query={query}
@@ -227,7 +234,7 @@ export const InsightsTabScreen = () => {
 
                   <View className="rounded-full bg-brand-subtle px-3 py-1">
                     <Text className="text-xs font-sansSemibold text-brand">
-                      {section.data.length} insight
+                      {section.data.length} idea
                       {section.data.length === 1 ? "" : "s"}
                     </Text>
                   </View>
@@ -246,10 +253,10 @@ export const InsightsTabScreen = () => {
             return (
               <View className="mt-3 rounded-card border border-border bg-surface px-card py-card">
                 <Text className="text-sm font-sans text-text-muted">
-                  No insights yet.
+                  No ideas yet.
                 </Text>
                 <Text className="mt-1 text-sm font-sans text-text-subtle">
-                  Write an insight from a book to see it here.
+                  Tap ＋ to save an idea from a book.
                 </Text>
               </View>
             );
@@ -259,7 +266,7 @@ export const InsightsTabScreen = () => {
             return (
               <View className="mt-3 rounded-card border border-border bg-surface px-card py-card">
                 <Text className="text-sm font-sans text-text-muted">
-                  No insights match your filters.
+                  No ideas match your search.
                 </Text>
                 <Pressable
                   onPress={clearFilters}
@@ -283,4 +290,4 @@ export const InsightsTabScreen = () => {
   );
 };
 
-export default InsightsTabScreen;
+export default IdeasTabScreen;

@@ -34,7 +34,7 @@ describe("Insight", () => {
     render(<Insight bookId="bk-1" insight={insight} onTagPress={onTagPress} />);
 
     const user = userEvent.setup();
-    await user.press(screen.getByLabelText("Filter insights by tag sci-fi"));
+    await user.press(screen.getByLabelText("Filter ideas by tag sci-fi"));
     expect(onTagPress).toHaveBeenCalledWith("sci-fi");
   });
 
@@ -43,7 +43,7 @@ describe("Insight", () => {
     render(<Insight bookId="bk-1" insight={insight} />);
 
     const user = userEvent.setup();
-    await user.press(screen.getByLabelText("Edit insight"));
+    await user.press(screen.getByLabelText("Edit idea"));
     expect(router.push).toHaveBeenCalledWith({
       pathname: "/books/[id]/insights/[insightId]/edit",
       params: { id: "bk-1", insightId: "ins-1" },
@@ -54,7 +54,7 @@ describe("Insight", () => {
     const insight = makeInsight();
     render(<Insight bookId="bk-1" insight={insight} />);
 
-    expect(screen.getByLabelText("Delete insight")).toBeTruthy();
+    expect(screen.getByLabelText("Delete idea")).toBeTruthy();
   });
 
   it("shows a quote in quotation marks, with its page and note", () => {

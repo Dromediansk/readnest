@@ -7,8 +7,11 @@ import {
 } from "@testing-library/react-native";
 import { router } from "expo-router";
 
-import { MoreTabScreen } from "../../../app/(tabs)/more";
+import { YouTabScreen } from "../../../app/(tabs)/you";
 import { ToastProvider } from "@/components/shared/Toast";
+import { useBooksStore } from "@/store/booksStore";
+import { useInsightsStore } from "@/store/insightsStore";
+import { makeBook, makeInsight } from "@/test-utils/factories";
 import { exportData, importData } from "@/utils/backup";
 
 jest.mock("expo-application", () => ({
@@ -75,19 +78,45 @@ jest.mock("@/components/ContactModal", () => {
   };
 });
 
-describe("MoreTabScreen", () => {
+describe("YouTabScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   it("renders the app name in the compact header", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Readnest")).toBeTruthy();
   });
 
+  it("sums up the last three months", () => {
+    const now = new Date().toISOString();
+    useBooksStore.setState({
+      books: [makeBook({ id: "book-1", status: "finished", finishedAt: now })],
+      hasHydrated: true,
+    });
+    useInsightsStore.setState({
+      insights: [
+        makeInsight({ content: "Newest idea", createdAt: now }),
+        makeInsight({ createdAt: "2020-01-01T00:00:00.000Z" }),
+      ],
+      hasHydrated: true,
+    });
+    renderWithProviders(<YouTabScreen />);
+
+    expect(screen.getByText("Last 3 months in your reading")).toBeTruthy();
+    expect(screen.getByText("Ideas saved")).toBeTruthy();
+    expect(screen.getByText("Newest idea")).toBeTruthy();
+  });
+
+  it("opens the recent activity", () => {
+    renderWithProviders(<YouTabScreen />);
+    fireEvent.press(screen.getByRole("button", { name: "Recent activity" }));
+    expect(router.push).toHaveBeenCalledWith("/recent-activity");
+  });
+
   it("renders all menu rows including Data actions", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Export")).toBeTruthy();
     expect(screen.getByText("Import")).toBeTruthy();
@@ -98,7 +127,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Export row calls exportData", async () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     fireEvent.press(screen.getByLabelText("Export library backup"));
 
@@ -108,7 +137,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Import row calls importData", async () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     fireEvent.press(screen.getByLabelText("Import library backup"));
 
@@ -118,13 +147,13 @@ describe("MoreTabScreen", () => {
   });
 
   it("renders footer text", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     expect(screen.getByText("Made with care by Bitloom")).toBeTruthy();
   });
 
   it("tapping About row opens the AboutModal", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     expect(screen.queryByText("AboutModal")).toBeNull();
 
@@ -134,7 +163,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Contact row opens the ContactModal", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     expect(screen.queryByText("ContactModal")).toBeNull();
 
@@ -144,7 +173,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("tapping Privacy Policy row navigates to /privacy-policy", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View privacy policy"));
 
@@ -152,7 +181,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("AboutModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View app information"));
     expect(screen.getByText("AboutModal")).toBeTruthy();
@@ -162,7 +191,7 @@ describe("MoreTabScreen", () => {
   });
 
   it("ContactModal is dismissed when its onClose is called", () => {
-    renderWithProviders(<MoreTabScreen />);
+    renderWithProviders(<YouTabScreen />);
 
     fireEvent.press(screen.getByLabelText("View contact information"));
     expect(screen.getByText("ContactModal")).toBeTruthy();

@@ -59,8 +59,12 @@ export const RootLayout = () => {
                   name="books/[id]/index"
                   options={{
                     title: "Book Details",
-                    headerBackTitle: "Library",
+                    headerBackTitle: "Shelf",
                   }}
+                />
+                <Stack.Screen
+                  name="recent-activity"
+                  options={{ title: "Recent activity" }}
                 />
                 <Stack.Screen
                   name="capture"

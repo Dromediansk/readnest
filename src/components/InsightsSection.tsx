@@ -25,9 +25,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
   );
 
   const insightsCountLabel =
-    sortedInsights.length === 1
-      ? "1 Insight"
-      : `${sortedInsights.length} Insights`;
+    sortedInsights.length === 1 ? "1 idea" : `${sortedInsights.length} ideas`;
 
   return (
     <View className="flex-1 border border-border bg-surface px-card py-card">
@@ -46,10 +44,10 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
       {sortedInsights.length === 0 ? (
         <View className="mt-4 rounded-card border border-border bg-surface-muted px-card py-card">
           <Text className="text-base font-sansSemibold text-text text-center">
-            This is where patterns begin
+            No ideas from this book yet
           </Text>
           <Text className="my-4 text-sm text-center font-sans text-text-muted">
-            {`Insights connect across books by tags.\nYour future ideas start with the first one.`}
+            Save the first one, and it will come back to you in a daily review.
           </Text>
 
           <Pressable
@@ -62,7 +60,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
             disabled={!hasHydrated}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Add first insight"
+            accessibilityLabel="Add the first idea"
             className={
               hasHydrated
                 ? "mt-4 self-center rounded-control bg-brand px-3 py-2"
@@ -82,7 +80,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
                     : "text-center text-sm font-sansSemibold text-text-subtle"
                 }
               >
-                Write an insight
+                Add an idea
               </Text>
             </View>
           </Pressable>
@@ -102,7 +100,7 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
                 bookId={id}
                 insight={insight}
                 onTagPress={(tag) =>
-                  router.push({ pathname: "/insights", params: { tag } })
+                  router.push({ pathname: "/ideas", params: { tag } })
                 }
               />
             );
