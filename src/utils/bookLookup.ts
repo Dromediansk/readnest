@@ -1,0 +1,190 @@
+import { randomUUID } from "expo-crypto";
+
+import type { Book, BookStatus } from "@/types/book";
+import { MAX_BOOK_AUTHOR_CHARS, MAX_BOOK_TITLE_CHARS } from "@/utils/contants";
+
+const API = "https://openlibrary.org";
+const TIMEOUT_MS = 6000;
+const MAX_RESULTS = 10;
+const MIN_WORD_CHARS = 3;
+// Open Library asks apps to say who they are. Nothing here is about the reader.
+const HEADERS = { "User-Agent": "Readnest (info@bitloom.sk)" };
+
+export type BookResult = {
+  title: string;
+  author?: string;
+  cover?: string;
+  pageCount?: number;
+  isbn?: string;
+};
+
+type SearchDoc = {
+  title: string;
+  author_name?: string[];
+  cover_i?: number;
+  number_of_pages_median?: number;
+};
+
+type IsbnRecord = {
+  title: string;
+  authors?: { name: string }[];
+  cover?: { medium?: string };
+  number_of_pages?: number;
+};
+
+/** Books use 978 and 979. 9790 is sheet music. */
+export const isBookBarcode = (code: string): boolean =>
+  /^(978\d|979[1-9])\d{9}$/.test(code);
+
+/**
+ * Open Library only matches whole words, so a half-typed last word needs a
+ * wildcard. Very short ones time out there and are left out instead.
+ */
+export const buildSearchQuery = (text: string): string | null => {
+  const words = text
+    .replace(/[^\p{L}\p{M}\p{N}'’\s-]/gu, " ")
+    .split(/\s+/)
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
+  if (words.join(" ").length < MIN_WORD_CHARS) return null;
+
+  if (/\s$/.test(text)) return words.join(" ");
+
+  const last = words[words.length - 1];
+  const rest = words.slice(0, -1);
+  if (last.length >= MIN_WORD_CHARS) return [...rest, `${last}*`].join(" ");
+  return rest.join(" ") || null;
+};
+
+const fetchJson = async (url: string, signal?: AbortSignal) => {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, TIMEOUT_MS);
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort);
+
+  try {
+    const response = await fetch(url, {
+      headers: HEADERS,
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Open Library: ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+};
+
+const toResult = (doc: SearchDoc): BookResult => ({
+  title: doc.title,
+  ...(doc.author_name?.[0] && { author: doc.author_name[0] }),
+  ...(doc.cover_i && {
+    cover: `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`,
+  }),
+  ...(doc.number_of_pages_median && { pageCount: doc.number_of_pages_median }),
+});
+
+const isCompanion = ({ title }: BookResult) =>
+  /^(summary|workbook)\b|companion workbook/i.test(title);
+
+export const searchBooks = async (
+  text: string,
+  signal?: AbortSignal,
+): Promise<BookResult[]> => {
+  const query = buildSearchQuery(text);
+  if (!query) return [];
+
+  const params = new URLSearchParams({
+    q: query,
+    fields: "title,author_name,cover_i,number_of_pages_median",
+    limit: String(MAX_RESULTS),
+  });
+  const { docs } = (await fetchJson(
+    `${API}/search.json?${params}`,
+    signal,
+  )) as {
+    docs: SearchDoc[];
+  };
+  const results = docs.map(toResult);
+  return [
+    ...results.filter((result) => !isCompanion(result)),
+    ...results.filter(isCompanion),
+  ];
+};
+
+const normalize = (value: string | undefined) =>
+  (value ?? "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .toLowerCase();
+
+/** null = Open Library doesn't know the book. Fails when offline. */
+export const lookupIsbn = async (
+  isbn: string,
+  signal?: AbortSignal,
+): Promise<BookResult | null> => {
+  const key = `ISBN:${isbn}`;
+  const params = new URLSearchParams({
+    bibkeys: key,
+    format: "json",
+    jscmd: "data",
+  });
+  const records = (await fetchJson(
+    `${API}/api/books?${params}`,
+    signal,
+  )) as Record<string, IsbnRecord>;
+  const record = records[key];
+  if (!record) return null;
+
+  const author = record.authors?.[0]?.name;
+  const cover = record.cover?.medium?.replace(/^http:/, "https:");
+  const result: BookResult = {
+    title: record.title,
+    ...(author && { author }),
+    ...(cover && { cover }),
+    ...(record.number_of_pages && { pageCount: record.number_of_pages }),
+    isbn,
+  };
+  if (author && cover) return result;
+
+  try {
+    const matches = await searchBooks(`${record.title} `, signal);
+    const match = matches.find(
+      ({ title }) => normalize(title) === normalize(record.title),
+    );
+    return { ...match, ...result };
+  } catch {
+    return result;
+  }
+};
+
+export const findInLibrary = (
+  books: Book[],
+  result: BookResult,
+): Book | undefined =>
+  books.find((book) => !!result.isbn && book.isbn === result.isbn) ??
+  books.find(
+    (book) =>
+      normalize(book.title) === normalize(result.title) &&
+      normalize(book.author) === normalize(result.author ?? "Unknown"),
+  );
+
+export const createBook = (result: BookResult, status: BookStatus): Book => {
+  const now = new Date().toISOString();
+  return {
+    id: randomUUID(),
+    title: result.title.trim().slice(0, MAX_BOOK_TITLE_CHARS),
+    author: result.author?.trim().slice(0, MAX_BOOK_AUTHOR_CHARS) || "Unknown",
+    genre: "Unknown",
+    status,
+    createdAt: now,
+    updatedAt: now,
+    finishedAt: null,
+    insightIds: [],
+    ...(result.cover && { cover: result.cover }),
+    ...(result.isbn && { isbn: result.isbn }),
+    ...(result.pageCount && { pageCount: result.pageCount }),
+  };
+};
