@@ -141,6 +141,12 @@ export const sortBooksForList = (books: readonly Book[]): Book[] => {
   });
 };
 
+/** Books added by title alone are stored with the author "Unknown". */
+export const getKnownAuthor = (book: Pick<Book, "author">): string => {
+  const author = book.author?.trim() ?? "";
+  return author === "Unknown" ? "" : author;
+};
+
 export const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 

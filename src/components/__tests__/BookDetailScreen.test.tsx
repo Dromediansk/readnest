@@ -34,6 +34,16 @@ beforeEach(() => {
 });
 
 describe("BookDetailScreen", () => {
+  it("leaves out an unknown author and genre", () => {
+    expect(screen.getByText("Book by Test Author")).toBeTruthy();
+    act(() => {
+      useBooksStore
+        .getState()
+        .updateBook("b1", { author: "Unknown", genre: "Unknown" });
+    });
+    expect(screen.queryByText(/Unknown|Genre/)).toBeNull();
+  });
+
   it("adds an idea to this book", () => {
     fireEvent.press(screen.getByRole("button", { name: "Add an idea" }));
     expect(router.push).toHaveBeenCalledWith({

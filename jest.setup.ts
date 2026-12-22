@@ -119,6 +119,7 @@ jest.mock("expo-notifications", () => ({
   getPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
   requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
   cancelAllScheduledNotificationsAsync: jest.fn().mockResolvedValue(undefined),
+  dismissAllNotificationsAsync: jest.fn().mockResolvedValue(undefined),
   scheduleNotificationAsync: jest.fn().mockResolvedValue("id"),
   addNotificationResponseReceivedListener: jest.fn(() => ({
     remove: jest.fn(),

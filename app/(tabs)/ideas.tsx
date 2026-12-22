@@ -7,6 +7,7 @@ import { Insight } from "@/components/Insight";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { themeColors } from "@/utils/colors";
+import { getKnownAuthor } from "@/utils/helpers";
 import type { Book } from "@/types/book";
 import type { Insight as InsightType } from "@/types/insight";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -222,12 +223,12 @@ export const IdeasTabScreen = () => {
                     >
                       {book?.title ?? "Unknown book"}
                     </Text>
-                    {book?.author ? (
+                    {book && getKnownAuthor(book) ? (
                       <Text
                         className="mt-0.5 text-sm font-sans text-text-muted"
                         numberOfLines={1}
                       >
-                        {book.author}
+                        {getKnownAuthor(book)}
                       </Text>
                     ) : null}
                   </View>

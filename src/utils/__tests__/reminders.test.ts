@@ -57,6 +57,12 @@ describe("syncReminders", () => {
     expect(JSON.stringify(schedule.mock.calls)).not.toContain("Secret");
   });
 
+  it("clears reminders already shown, so ignored ones don't pile up", async () => {
+    seed(1);
+    await syncReminders();
+    expect(Notifications.dismissAllNotificationsAsync).toHaveBeenCalled();
+  });
+
   it("waits until ideas and settings have loaded", async () => {
     seed(1);
     useSettingsStore.setState({ hasHydrated: false });

@@ -12,6 +12,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { useBooksStore } from "@/store/booksStore";
 import { searchBooks, type BookResult } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
+import { getKnownAuthor } from "@/utils/helpers";
 
 type Search = { state: "searching" | "done" | "failed"; results: BookResult[] };
 
@@ -19,9 +20,7 @@ export const FindCoverScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getBookById, updateBook } = useBooksStore();
   const book = getBookById(id);
-  const query = book
-    ? `${book.title} ${book.author === "Unknown" ? "" : book.author} `
-    : "";
+  const query = book ? `${book.title} ${getKnownAuthor(book)} ` : "";
   const [search, setSearch] = useState<Search>({
     state: "searching",
     results: [],

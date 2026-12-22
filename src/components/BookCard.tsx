@@ -5,6 +5,7 @@ import { cssInterop } from "nativewind";
 
 import type { Book } from "@/types/book";
 import { BookCover } from "@/components/books/BookCover";
+import { getKnownAuthor } from "@/utils/helpers";
 
 const TailwindIonicons = cssInterop(Ionicons, {
   className: "style",
@@ -15,6 +16,7 @@ type BookCardProps = {
 };
 
 export const BookCard = ({ book }: BookCardProps) => {
+  const author = getKnownAuthor(book);
   const insightsCount = book.insightIds?.length ?? 0;
 
   return (
@@ -36,12 +38,14 @@ export const BookCard = ({ book }: BookCardProps) => {
           >
             {book.title}
           </Text>
-          <Text
-            className="mt-1 text-sm font-sans text-text-muted"
-            numberOfLines={1}
-          >
-            {book.author}
-          </Text>
+          {author ? (
+            <Text
+              className="mt-1 text-sm font-sans text-text-muted"
+              numberOfLines={1}
+            >
+              {author}
+            </Text>
+          ) : null}
         </View>
 
         <View className="flex-row items-center gap-1">

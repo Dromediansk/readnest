@@ -13,7 +13,7 @@ import {
 } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
 import { MAX_BOOK_TITLE_CHARS } from "@/utils/contants";
-import { sortBooksForList } from "@/utils/helpers";
+import { getKnownAuthor, sortBooksForList } from "@/utils/helpers";
 import { BarcodeScanner } from "./BarcodeScanner";
 import { BookRow } from "./BookRow";
 import { ScannedBook } from "./ScannedBook";
@@ -112,7 +112,7 @@ export const BookPicker = ({
       (book) => ({
         key: book.id,
         title: book.title,
-        author: book.author,
+        author: getKnownAuthor(book),
         cover: book.cover,
         onPress: () => pick(book.id),
       }),

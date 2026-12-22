@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useBooksStore } from "@/store/booksStore";
 import { InsightsSection } from "@/components/InsightsSection";
 import { AboutBookModal } from "@/components/AboutBookModal";
-import { getBookDateLabelByPriority } from "@/utils/helpers";
+import { getBookDateLabelByPriority, getKnownAuthor } from "@/utils/helpers";
 import { BOOK_STATUSES } from "@/utils/contants";
 import type { BookStatus } from "@/types/book";
 import { themeColors } from "@/utils/colors";
@@ -57,7 +57,7 @@ export const BookDetailScreen = () => {
     );
   }
 
-  const { id, title, author, genre, status, description } = book;
+  const { id, title, genre, status, description } = book;
 
   const cycleStatus = () => {
     const currentIndex = BOOK_STATUSES.indexOf(status);
@@ -70,6 +70,7 @@ export const BookDetailScreen = () => {
   };
 
   const dateLabel = getBookDateLabelByPriority(book);
+  const knownAuthor = getKnownAuthor(book);
 
   return (
     <View className="flex-1 bg-surface-muted ">
@@ -143,11 +144,11 @@ export const BookDetailScreen = () => {
           <View className="flex-row items-start justify-between gap-3">
             <BookCover book={book} size="medium" />
             <View className="flex-1">
-              {!!author?.trim() && (
+              {knownAuthor ? (
                 <Text className="mt-2 text-lg font-sans text-text-muted">
-                  Book by {author}
+                  Book by {knownAuthor}
                 </Text>
-              )}
+              ) : null}
             </View>
 
             <View className="flex-row items-center gap-2 mt-2">
@@ -183,7 +184,7 @@ export const BookDetailScreen = () => {
           visible={isAboutOpen}
           onClose={() => setIsAboutOpen(false)}
           title={title}
-          author={author}
+          author={knownAuthor}
           description={description}
         />
 

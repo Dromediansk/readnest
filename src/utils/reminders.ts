@@ -25,6 +25,7 @@ const rescheduleAll = async () => {
   if (!areIdeasReady || !areSettingsReady) return;
 
   await Notifications.cancelAllScheduledNotificationsAsync();
+  await Notifications.dismissAllNotificationsAsync();
   if (!reminderEnabled || !(await canNotify())) return;
 
   await createChannel();
