@@ -18,10 +18,7 @@ export const AddBookManualScreen = () => {
 
   const handleSubmit = (values: BookFormValues) => {
     addBook({
-      ...createBook(
-        { title: values.title, author: values.author },
-        values.status,
-      ),
+      ...createBook(values, values.status),
       genre: values.genre,
       description: values.description.trim() || undefined,
       ...(values.createdAt && { createdAt: values.createdAt }),

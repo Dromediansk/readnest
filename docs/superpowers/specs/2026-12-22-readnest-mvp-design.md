@@ -225,7 +225,7 @@ Tested on 22 December 2026 from Miroslav's computer, with 12 title searches per 
 - The current Library screen with covers, keeping the Reading, To read and Finished groups and each book's idea count.
 - Books without a cover get a coloured tile with the title.
 - Covers use `expo-image`, so they stay available offline after the first load.
-- Existing books get "Find cover" in the book menu. Nothing is looked up automatically, because that would send the reader's titles out without them asking. _(call)_
+- Existing books get "Find cover" in the book menu, and "Find online" on the edit form, which fills in the title, author, cover and page count. Nothing is looked up automatically, because that would send the reader's titles out without them asking. _(call)_
 
 ## Today
 

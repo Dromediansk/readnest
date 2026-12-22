@@ -1,5 +1,4 @@
 import { Alert } from "react-native";
-import type { ReactElement } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -7,6 +6,7 @@ import { BookDetailScreen } from "../../../app/books/[id]/index";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { makeBook, makeInsight } from "@/test-utils/factories";
+import { pressHeaderRight } from "@/test-utils/header";
 
 const DELETE_OPTION = 2;
 
@@ -66,13 +66,7 @@ describe("BookDetailScreen", () => {
     jest.spyOn(Alert, "alert").mockImplementation((_, __, buttons) => {
       buttons?.find(({ text }) => text === "Delete")?.onPress?.();
     });
-    const [header] = screen.container.queryAll(
-      ({ type }) => type === "Stack.Screen",
-    );
-    const menu = header.props.options.headerRight({}) as ReactElement<{
-      onPress: () => void;
-    }>;
-    await act(() => menu.props.onPress());
+    await pressHeaderRight();
     expect(useBooksStore.getState().books).toEqual([]);
     expect(router.dismissTo).toHaveBeenCalledWith("/shelf");
   });

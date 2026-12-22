@@ -25,7 +25,7 @@ One component, Google's ML Kit, sends Google technical data about its own use. S
 Finding Books
 
 When you search for a book or scan its barcode, the app sends the title or author you type, or the ISBN, to Open Library (openlibrary.org), a service of the Internet Archive, to find the author and cover. Searching starts while you type.
-When you choose "Find cover" for a book you already have, the app sends its title and author.
+When you choose "Find cover" or "Find online" for a book you already have, the app sends its title and author.
 Book covers are loaded from its servers and then kept on your device.
 As with any internet request, the service can see your IP address. The app sends nothing else about you, and requests go directly from your device, not through the developer.
 You can also add books without searching, by typing the details yourself.

@@ -197,12 +197,19 @@ export const searchLibrary = (books: Book[], text: string): Book[] => {
   });
 };
 
+/** Trims an online title and author to what a saved book can hold. */
+export const fitToLimits = ({ title, author }: BookResult) => ({
+  title: title.trim().slice(0, MAX_BOOK_TITLE_CHARS),
+  author: author?.trim().slice(0, MAX_BOOK_AUTHOR_CHARS) || undefined,
+});
+
 export const createBook = (result: BookResult, status: BookStatus): Book => {
   const now = new Date().toISOString();
+  const { title, author = "Unknown" } = fitToLimits(result);
   return {
     id: randomUUID(),
-    title: result.title.trim().slice(0, MAX_BOOK_TITLE_CHARS),
-    author: result.author?.trim().slice(0, MAX_BOOK_AUTHOR_CHARS) || "Unknown",
+    title,
+    author,
     genre: "Unknown",
     status,
     createdAt: now,
