@@ -2,8 +2,9 @@ appId: com.dromediansk.readnest
 ---
 - launchApp:
     clearState: true
-- tapOn: "More"
+- tapOn: "You"
 - assertVisible: "Readnest"
-- tapOn: "Privacy Policy"
+- assertVisible: "Daily reminder"
+- tapOn: "View privacy policy"
 - assertVisible: "Privacy Policy"
 - back

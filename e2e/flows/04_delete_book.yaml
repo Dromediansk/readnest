@@ -7,5 +7,5 @@ appId: com.dromediansk.readnest
 - tapOn: "Delete"
 - tapOn: "Delete"
 - assertVisible: "Your reading journey starts here"
-- tapOn: "Insights"
-- assertVisible: "No insights yet"
+- tapOn: "Ideas"
+- assertVisible: "No ideas yet."

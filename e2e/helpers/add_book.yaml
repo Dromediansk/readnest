@@ -3,10 +3,14 @@ env:
   BOOK_TITLE: ${BOOK_TITLE || "Test Book"}
   BOOK_AUTHOR: ${BOOK_AUTHOR || "Test Author"}
 ---
+# Adds a book by hand, so the flow doesn't depend on the online search.
+# Ends on Shelf.
 - launchApp:
     clearState: true
+- tapOn: "Shelf"
 - assertVisible: "Your reading journey starts here"
 - tapOn: "Add your first book"
+- tapOn: "Enter details by hand"
 - tapOn:
     id: "book-title-input"
 - inputText: ${BOOK_TITLE}

@@ -6,24 +6,44 @@ This app respects your privacy and is designed to work without collecting person
 
 Data Collection
 
-The app does not collect, transmit, or store any personal data on external servers.
+The developer does not collect any personal data.
 
-All books, insights, tags, and activity data are stored locally on your device.
+Your books, ideas, notes, tags, and review history are stored locally on your device.
+Ideas, notes, and tags are never sent anywhere by the app.
 
 Data Storage
 
 Your data remains on your device and is not accessible to the developer.
-If you delete the app, all stored data is permanently removed.
+If you delete the app, all data it stored on the device is removed.
+If your phone's own backup is turned on, for example to your Google account, it may include the app's data. You control this in your phone's settings.
 
 Third-Party Services
 
-The app does not use third-party analytics, advertising, or tracking services.
+The app does not use advertising, tracking, or analytics services to follow what you do.
+One component, Google's ML Kit, sends Google technical data about its own use. See Camera below.
+
+Finding Books
+
+When you search for a book or scan its barcode, the app sends the title you typed or the ISBN to Open Library (openlibrary.org), a service of the Internet Archive, to find the author and cover.
+Book covers are loaded from its servers and then kept on your device.
+As with any internet request, the service can see your IP address. The app sends nothing else about you, and requests go directly from your device, not through the developer.
+You can also add books without searching, by typing the details yourself.
+
+Camera
+
+The camera is used only when you scan a book's barcode. The app does not save or send these images.
+On Android, Google's ML Kit reads the barcode on your device and does not send the images or results to Google.
+ML Kit does send Google technical data for diagnostics and usage analytics, such as device and app information, an identifier, performance, and error codes. Google's privacy policy applies to it (policies.google.com/privacy).
+
+Reminders
+
+If you turn on the daily reminder, it is created on your device. It shows only how many ideas are ready, never their text.
 
 App Updates
 
 The app uses Expo's over-the-air update service to deliver improvements.
 On launch, it checks Expo's servers for a new version, which involves a basic technical request (such as app and device runtime information).
-No personal data, books, insights, or activity data is sent during this check.
+No personal data, books, ideas, or activity data is sent during this check.
 
 Contact
 
@@ -47,7 +67,7 @@ Changes to This Policy
 
 If privacy-related features are added in the future, this policy will be updated and users will be informed.
 
-Last updated: 20.06.2026`;
+Last updated: 22.12.2026`;
 
 export const PrivacyPolicyModal = () => {
   return (

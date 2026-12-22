@@ -5,6 +5,11 @@ mockups and business case are in [`product-direction.html`](./product-direction.
 
 **Status:** proposal. Nothing here is built yet unless it is listed under [Current state](#current-state).
 
+**In progress (December 2026):** [MVP step 1](./superpowers/specs/2026-12-22-readnest-mvp-design.md)
+takes the daily review from M1, page scan and barcodes from M2, and navigation and covers from M3.
+Where that design differs from this plan, it wins. M1's analytics isn't part of it and is still
+needed before a beta.
+
 **Marking:** items tagged _(default)_ are not in the product direction. They are engineering
 choices made here to fill a gap, and can be changed freely.
 
