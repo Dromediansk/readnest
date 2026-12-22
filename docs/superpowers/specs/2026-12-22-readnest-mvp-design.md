@@ -91,6 +91,24 @@ Configure `rn-mlkit-ocr` with the Latin model only, bundled (`ocrUseBundled: tru
 
 If neither ML Kit module works on iOS, a small local Expo module around Apple Vision is the next option.
 
+#### Result of the test, 22 December 2026: not passed
+
+`rn-mlkit-ocr` works technically: it builds with SDK 57, runs in flight mode, takes 0.1–0.5 s a page, and its word positions line up with the photo. `expo-camera` stores photos in `cache/Camera/`. The iOS build wasn't tested.
+
+On 10 of the reader's own pages, **7 pass at best, and 8 were needed**:
+
+| Pages                  | Result                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7 English, on a Kindle | At most one wrong word in each passage, but hyphens at line ends are lost ("cogni tive"). 7 pass if the app can rejoin those words, 6 if it can't |
+| 2 Slovak, on paper     | Both fail. ť and ľ mostly come out as t and l ("robiť" → "robit"), so a passage needs 3 to 5 corrections or more                                  |
+| 1 Kindle cover         | No passage to test. Counted as not passed                                                                                                         |
+
+If page scan is built:
+
+- the plan's rule for joining words needs a hyphen that is no longer in the text. A word list could rejoin most of them; word positions don't help
+- lines must be sorted by position, because the module returns them in the wrong order on tilted pages
+- a Kindle prints "Page 60", next to a clock and a percentage, so looking for a lone number isn't enough
+
 ## Navigation
 
 Five tabs, replacing Library, Insights, Timeline and More:
