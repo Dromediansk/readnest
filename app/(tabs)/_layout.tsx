@@ -5,9 +5,11 @@ import { Pressable, Text, View } from "react-native";
 import { themeColors as colors } from "@/utils/colors";
 import { DEFAULT_HEADER_OPTIONS } from "@/utils/navigation";
 import { useBooksStore } from "@/store/booksStore";
+import { useReminders } from "@/utils/useReminders";
 
 export const TabsLayout = () => {
   const { books, hasHydrated } = useBooksStore();
+  useReminders();
 
   return (
     <Tabs

@@ -10,6 +10,7 @@ import { themeColors } from "@/utils/colors";
 import { ContactModal } from "@/components/ContactModal";
 import { AboutModal } from "@/components/AboutModal";
 import { ReadingSummary } from "@/components/ReadingSummary";
+import { ReminderSettings } from "@/components/ReminderSettings";
 import { useToast } from "@/components/shared/Toast";
 import { exportData, importData } from "@/utils/backup";
 import { getErrorMessage } from "@/utils/helpers";
@@ -187,6 +188,13 @@ export const YouTabScreen = () => {
             isLast
           />
         </View>
+      </View>
+
+      <Text className="mb-2 ml-1 text-xs font-sansSemibold uppercase text-text-muted">
+        Reminder
+      </Text>
+      <View className="mb-6">
+        <ReminderSettings />
       </View>
 
       <Text className="mb-2 ml-1 text-xs font-sansSemibold uppercase text-text-muted">

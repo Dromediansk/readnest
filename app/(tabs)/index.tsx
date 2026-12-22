@@ -7,6 +7,7 @@ import {
   ExperimentCard,
   type ExperimentAnswer,
 } from "@/components/today/ExperimentCard";
+import { ReminderQuestion } from "@/components/today/ReminderQuestion";
 import { ReviewCard } from "@/components/today/ReviewCard";
 import { TodayFinished } from "@/components/today/TodayFinished";
 import { useBooksStore } from "@/store/booksStore";
@@ -186,7 +187,9 @@ export const TodayScreen = () => {
                 ? () => setExtra({ day: today, cards: reviewedToday })
                 : undefined
             }
-          />
+          >
+            {reviewedToday > 0 ? <ReminderQuestion /> : null}
+          </TodayFinished>
         )}
       </View>
 

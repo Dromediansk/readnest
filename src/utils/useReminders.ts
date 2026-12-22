@@ -1,0 +1,72 @@
+import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
+import { router, usePathname } from "expo-router";
+import * as Notifications from "expo-notifications";
+
+import { useInsightsStore } from "@/store/insightsStore";
+import { useSettingsStore } from "@/store/settingsStore";
+import { syncReminders } from "@/utils/reminders";
+
+const SYNC_DELAY_MS = 1000;
+
+/** Keeps reminders up to date, and opens Today when one is tapped. */
+export const useReminders = () => {
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const syncSoon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(syncReminders, SYNC_DELAY_MS);
+    };
+
+    syncSoon();
+    const unsubscribeIdeas = useInsightsStore.subscribe((state, previous) => {
+      if (
+        state.insights !== previous.insights ||
+        state.hasHydrated !== previous.hasHydrated
+      ) {
+        syncSoon();
+      }
+    });
+    const unsubscribeSettings = useSettingsStore.subscribe(
+      (state, previous) => {
+        if (
+          state.reminderEnabled !== previous.reminderEnabled ||
+          state.reminderTime !== previous.reminderTime ||
+          state.hasHydrated !== previous.hasHydrated
+        ) {
+          syncSoon();
+        }
+      },
+    );
+    // On the way out too, because timers may not run in the background.
+    const appState = AppState.addEventListener("change", () => {
+      clearTimeout(timer);
+      void syncReminders();
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribeIdeas();
+      unsubscribeSettings();
+      appState.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      () => {
+        // Leaving a form would lose what the reader was writing.
+        const isInForm = /^\/capture$|\/edit$/.test(pathnameRef.current);
+        if (!isInForm) router.dismissTo("/(tabs)");
+      },
+    );
+    return () => subscription.remove();
+  }, []);
+};

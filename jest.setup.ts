@@ -19,6 +19,7 @@ jest.mock("expo-router", () => ({
     navigate: jest.fn(),
   },
   useLocalSearchParams: jest.fn(() => ({})),
+  usePathname: jest.fn(() => "/"),
   useRouter: jest.fn(() => ({
     push: jest.fn(),
     replace: jest.fn(),
@@ -109,3 +110,17 @@ jest.mock("expo-camera", () => {
     ]),
   };
 });
+
+// Mock expo-notifications. Nothing is scheduled and permission is granted
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { DEFAULT: 5 },
+  SchedulableTriggerInputTypes: { DATE: "date" },
+  setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  cancelAllScheduledNotificationsAsync: jest.fn().mockResolvedValue(undefined),
+  scheduleNotificationAsync: jest.fn().mockResolvedValue("id"),
+  addNotificationResponseReceivedListener: jest.fn(() => ({
+    remove: jest.fn(),
+  })),
+}));

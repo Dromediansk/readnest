@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { TodayScreen } from "../../../../app/(tabs)/index";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import {
   makeBook,
   makeInsight,
@@ -243,6 +244,45 @@ describe("did it work?", () => {
     });
     press("Undo");
     expect(stored("tried")).toEqual(tried);
+  });
+});
+
+describe("reminder question", () => {
+  const question = "Want a reminder when ideas are ready?";
+  const finishReview = (reminderAsked: boolean) => {
+    useSettingsStore.setState({
+      hasHydrated: true,
+      reminderAsked,
+      reminderEnabled: false,
+    });
+    renderToday(dueIdeas(1));
+    expect(screen.queryByText(question)).toBeNull();
+    press("Keep");
+  };
+
+  it("comes after the first review and turns reminders on", async () => {
+    finishReview(false);
+    expect(screen.getByText(question)).toBeTruthy();
+    press("Remind me");
+    await act(async () => {});
+    expect(useSettingsStore.getState().reminderEnabled).toBe(true);
+    expect(screen.queryByText(question)).toBeNull();
+  });
+
+  it("isn't repeated after a no", () => {
+    finishReview(false);
+    press("No, thanks");
+    expect(screen.queryByText(question)).toBeNull();
+    expect(useSettingsStore.getState()).toMatchObject({
+      reminderAsked: true,
+      reminderEnabled: false,
+    });
+  });
+
+  it("isn't asked again later", () => {
+    finishReview(true);
+    expect(screen.getByText("All done for today")).toBeTruthy();
+    expect(screen.queryByText(question)).toBeNull();
   });
 });
 
