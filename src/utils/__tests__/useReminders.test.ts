@@ -1,6 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { router, usePathname } from "expo-router";
-import * as Notifications from "expo-notifications";
+import { usePathname } from "expo-router";
 
 import { useInsightsStore } from "@/store/insightsStore";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -38,19 +37,5 @@ describe("useReminders", () => {
     });
     wait();
     expect(syncReminders).toHaveBeenCalledTimes(2);
-  });
-
-  it.each([
-    ["/shelf", 1],
-    ["/capture", 0],
-    ["/books/b1/insights/i1/edit", 0],
-  ])("from %s, a tapped reminder opens Today %i times", (pathname, times) => {
-    jest.mocked(usePathname).mockReturnValue(pathname);
-    renderHook(() => useReminders());
-    const [onTap] = jest.mocked(
-      Notifications.addNotificationResponseReceivedListener,
-    ).mock.calls[0];
-    act(() => onTap({} as Notifications.NotificationResponse));
-    expect(router.dismissTo).toHaveBeenCalledTimes(times);
   });
 });

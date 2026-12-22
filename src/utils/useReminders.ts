@@ -63,8 +63,14 @@ export const useReminders = () => {
     const subscription = Notifications.addNotificationResponseReceivedListener(
       () => {
         // Leaving a form would lose what the reader was writing.
-        const isInForm = /^\/capture$|\/edit$/.test(pathnameRef.current);
-        if (!isInForm) router.dismissTo("/(tabs)");
+        const isInForm = /^\/(capture|add-book-manual)$|\/edit$/.test(
+          pathnameRef.current,
+        );
+        if (isInForm) return;
+
+        // dismissTo closes screens above the tabs, but can't switch tabs.
+        if (router.canDismiss()) router.dismissTo("/(tabs)");
+        else router.navigate("/(tabs)");
       },
     );
     return () => subscription.remove();
