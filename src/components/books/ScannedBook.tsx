@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
 import { lookupIsbn, type BookResult } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
 import { MAX_BOOK_TITLE_CHARS } from "@/utils/contants";
@@ -81,18 +82,13 @@ export const ScannedBook = ({ isbn, onAdd, onCancel }: ScannedBookProps) => {
         </View>
       )}
 
-      <Pressable
+      <PrimaryButton
+        label="Add"
+        accessibilityLabel="Add book"
         onPress={() => onAdd(result ?? { title, isbn })}
         disabled={!canAdd}
-        accessibilityRole="button"
-        accessibilityLabel="Add book"
-        accessibilityState={{ disabled: !canAdd }}
-        className={`rounded-control bg-brand py-button ${canAdd ? "" : "opacity-40"}`}
-      >
-        <Text className="text-center text-base font-sansSemibold text-text-inverse">
-          Add
-        </Text>
-      </Pressable>
+        className="py-button"
+      />
       <Pressable
         onPress={onCancel}
         accessibilityRole="button"

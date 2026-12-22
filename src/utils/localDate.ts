@@ -8,6 +8,10 @@ export const toLocalDate = (date: Date): string => dayjs(date).format(FORMAT);
 export const addDays = (date: string, days: number): string =>
   dayjs(date).add(days, "day").format(FORMAT);
 
+/** `time` is HH:mm. */
+export const atLocalTime = (date: string, time: string): Date =>
+  dayjs(`${date}T${time}`).toDate();
+
 /** Reads after "comes back": "tomorrow", "on Saturday" or "on 3 February". */
 export const describeDay = (date: string, today: string): string => {
   const days = dayjs(date).diff(dayjs(today), "day", true);

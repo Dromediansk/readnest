@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler, Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,13 +8,13 @@ import { BookPicker } from "@/components/books/BookPicker";
 import { TypeMode, type CaptureDraft } from "@/components/capture/TypeMode";
 import { IconButton } from "@/components/shared/IconButton";
 import { parsePage } from "@/components/shared/PageField";
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
 import { useToast } from "@/components/shared/Toast";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { themeColors } from "@/utils/colors";
-import { MAX_INSIGHT_CONTENT_CHARS } from "@/utils/contants";
-import { sortBooksForList } from "@/utils/helpers";
+import { canSaveIdea, sortBooksForList } from "@/utils/helpers";
 
 const CaptureForm = () => {
   const { bookId: openedFrom } = useLocalSearchParams<{ bookId?: string }>();
@@ -33,12 +33,12 @@ const CaptureForm = () => {
   const isSaved = useRef(false);
 
   // Books being read come first, the most recently used one on top.
-  const book =
-    books.find(({ id }) => id === chosenId) ?? sortBooksForList(books)[0];
+  const defaultBook = useMemo(() => sortBooksForList(books)[0], [books]);
+  const book = books.find(({ id }) => id === chosenId) ?? defaultBook;
   const isBookPickerOpen = isPicking || !book;
 
   const hasText = draft.content.trim().length > 0;
-  const canSave = hasText && draft.content.length <= MAX_INSIGHT_CONTENT_CHARS;
+  const canSave = canSaveIdea(draft.content);
 
   /** Returns whether the back press was handled here. */
   const handleBack = () => {
@@ -116,19 +116,13 @@ const CaptureForm = () => {
                 color={themeColors.text.muted}
               />
             </Pressable>
-            <Pressable
+            <PrimaryButton
+              label="Save"
               onPress={save}
               disabled={!canSave}
-              accessibilityRole="button"
-              accessibilityLabel="Save"
-              accessibilityState={{ disabled: !canSave }}
               hitSlop={8}
-              className={`rounded-control bg-brand px-card py-2 ${canSave ? "" : "opacity-40"}`}
-            >
-              <Text className="text-base font-sansSemibold text-text-inverse">
-                Save
-              </Text>
-            </Pressable>
+              className="px-card py-2"
+            />
           </>
         )}
       </View>

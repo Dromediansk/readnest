@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { IdeaText } from "@/components/IdeaText";
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
 import type { Insight, ReviewOutcome } from "@/types/insight";
 import { themeColors } from "@/utils/colors";
 import { MAX_INSIGHT_CONTENT_CHARS } from "@/utils/contants";
@@ -135,18 +136,12 @@ export const ReviewCard = ({
                   Cancel
                 </Text>
               </Pressable>
-              <Pressable
+              <PrimaryButton
+                label="Save"
                 onPress={() => onReview(writing, text)}
                 disabled={!canSave}
-                accessibilityRole="button"
-                accessibilityLabel="Save"
-                accessibilityState={{ disabled: !canSave }}
-                className={`rounded-control bg-brand px-screen py-field ${canSave ? "" : "opacity-40"}`}
-              >
-                <Text className="text-base font-sansSemibold text-text-inverse">
-                  Save
-                </Text>
-              </Pressable>
+                className="px-screen py-field"
+              />
             </View>
           </View>
         ) : null}
@@ -154,17 +149,12 @@ export const ReviewCard = ({
 
       {writing ? null : (
         <View className="gap-3 px-card pb-card pt-2">
-          <Pressable
+          <PrimaryButton
+            label="Keep"
             onPress={() => onReview("keep")}
-            accessibilityRole="button"
-            accessibilityLabel="Keep"
             accessibilityHint="Shows this idea again later"
-            className="rounded-control bg-brand py-button active:bg-brand-pressed"
-          >
-            <Text className="text-center text-base font-sansSemibold text-text-inverse">
-              Keep
-            </Text>
-          </Pressable>
+            className="py-button active:bg-brand-pressed"
+          />
           <View className="flex-row gap-3">
             {SECONDARY.map(({ outcome, label, caption, icon }) => (
               <Pressable

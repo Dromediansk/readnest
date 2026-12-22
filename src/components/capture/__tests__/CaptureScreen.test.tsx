@@ -62,7 +62,6 @@ beforeEach(() => {
   });
   useInsightsStore.setState({ insights: [], hasHydrated: true });
   useSettingsStore.setState({
-    captureMode: "type",
     typedKind: "quote",
     hasHydrated: true,
   });

@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import { useBooksStore } from "@/store/booksStore";
 import type {
+  ExperimentAnswer,
   Insight,
   InsightKind,
   InsightSource,
@@ -33,10 +34,6 @@ type InsightUpdates = {
   note?: string | null;
 };
 
-type ReviewInput = { note?: string; experiment?: string };
-
-type ExperimentAnswer = "worked" | "didnt" | "notyet";
-
 type InsightsState = {
   insights: Insight[];
   hasHydrated: boolean;
@@ -47,10 +44,11 @@ type InsightsState = {
     updates: InsightUpdates,
   ) => void;
   deleteInsight: (bookId: string, insightId: string) => void;
+  /** `text` is the note for "sharpen" and the experiment for "apply". */
   reviewInsight: (
     insightId: string,
     outcome: ReviewOutcome,
-    input?: ReviewInput,
+    text?: string,
   ) => void;
   answerExperiment: (
     insightId: string,
@@ -179,11 +177,10 @@ export const useInsightsStore = create<InsightsState>()(
         }));
       },
 
-      reviewInsight: (insightId, outcome, input = {}) => {
+      reviewInsight: (insightId, outcome, text) => {
         const now = new Date();
         const today = toLocalDate(now);
-        const note = input.note?.trim();
-        const experiment = input.experiment?.trim();
+        const note = text?.trim();
 
         set((state) => ({
           insights: replaceById(state.insights, insightId, (insight) => ({
@@ -196,9 +193,9 @@ export const useInsightsStore = create<InsightsState>()(
             ),
             ...(outcome === "sharpen" && note && { note }),
             ...(outcome === "apply" &&
-              experiment && {
+              note && {
                 experiment: {
-                  note: experiment,
+                  note,
                   startedAt: now.toISOString(),
                   reflectAt: addDays(today, EXPERIMENT_DAYS),
                 },

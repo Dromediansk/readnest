@@ -3,11 +3,9 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { IdeaText } from "@/components/IdeaText";
-import type { Insight } from "@/types/insight";
+import type { ExperimentAnswer, Insight } from "@/types/insight";
 import { themeColors } from "@/utils/colors";
 import { MAX_INSIGHT_CONTENT_CHARS } from "@/utils/contants";
-
-export type ExperimentAnswer = "worked" | "didnt" | "notyet";
 
 const ANSWERS: { value: ExperimentAnswer; label: string }[] = [
   { value: "worked", label: "It worked" },

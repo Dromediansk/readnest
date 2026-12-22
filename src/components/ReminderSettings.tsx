@@ -15,12 +15,10 @@ import dayjs from "dayjs";
 import { OpenSettingsButton } from "@/components/shared/OpenSettingsButton";
 import { useSettingsStore } from "@/store/settingsStore";
 import { themeColors } from "@/utils/colors";
+import { atLocalTime, toLocalDate } from "@/utils/localDate";
 import { canNotify, enableReminders } from "@/utils/reminders";
 
-const toDate = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return dayjs().hour(hours).minute(minutes).second(0).toDate();
-};
+const toDate = (time: string) => atLocalTime(toLocalDate(new Date()), time);
 
 export const ReminderSettings = () => {
   const { reminderEnabled, reminderTime, updateSettings } = useSettingsStore();

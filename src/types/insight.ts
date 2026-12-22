@@ -2,6 +2,9 @@ export type ReviewOutcome = "keep" | "sharpen" | "apply" | "letgo";
 export type InsightKind = "quote" | "idea";
 export type InsightSource = "typed" | "scan";
 
+export type ExperimentResult = "worked" | "didnt";
+export type ExperimentAnswer = ExperimentResult | "notyet";
+
 export type InsightReview = {
   /** Index of the next review in the schedule. */
   step: number;
@@ -18,7 +21,7 @@ export type InsightExperiment = {
   reflectAt: string;
   reflection?: string;
   /** Set once the reader has answered. */
-  result?: "worked" | "didnt";
+  result?: ExperimentResult;
 };
 
 export type Insight = {

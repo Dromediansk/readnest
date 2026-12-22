@@ -73,19 +73,18 @@ describe("updating from 1.0.0", () => {
 });
 
 describe("settings", () => {
-  it("starts with scan, quotes and no reminder, and remembers changes", async () => {
+  it("starts with quotes and no reminder, and remembers changes", async () => {
     expect(useSettingsStore.getState()).toMatchObject({
-      captureMode: "scan",
       typedKind: "quote",
       reminderEnabled: false,
       reminderTime: "08:00",
       reminderAsked: false,
     });
 
-    useSettingsStore.getState().updateSettings({ captureMode: "type" });
+    useSettingsStore.getState().updateSettings({ typedKind: "idea" });
     await useSettingsStore.persist.rehydrate();
 
-    expect(useSettingsStore.getState().captureMode).toBe("type");
+    expect(useSettingsStore.getState().typedKind).toBe("idea");
     expect(useSettingsStore.getState().hasHydrated).toBe(true);
   });
 });

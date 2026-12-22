@@ -1,18 +1,16 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 
-import {
-  InsightForm,
-  type InsightDraft,
-  type InsightFormHandle,
-} from "@/components/InsightForm";
+import { InsightForm, type InsightDraft } from "@/components/InsightForm";
+import { Message } from "@/components/shared/Message";
 import { parsePage } from "@/components/shared/PageField";
 import type { Book } from "@/types/book";
 import type { Insight } from "@/types/insight";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { themeColors } from "@/utils/colors";
+import { canSaveIdea } from "@/utils/helpers";
 import { IconButton } from "@/components/shared/IconButton";
 
 type EditInsightParams = {
@@ -20,31 +18,10 @@ type EditInsightParams = {
   insightId: string;
 };
 
-type MessageProps = { title: string; text: string };
-
-const Message = ({ title, text }: MessageProps) => (
-  <View className="flex-1 items-center justify-center bg-surface px-2">
-    <Text className="text-base font-sansMedium text-text">{title}</Text>
-    <Text className="mt-2 text-sm font-sans text-text-muted">{text}</Text>
-    <Pressable
-      onPress={() => router.back()}
-      className="mt-6 rounded-control bg-brand px-card py-button"
-      accessibilityRole="button"
-      accessibilityLabel="Close"
-    >
-      <Text className="text-center text-base font-sansSemibold text-text-inverse">
-        Close
-      </Text>
-    </Pressable>
-  </View>
-);
-
 type EditInsightProps = { book: Book; insight: Insight };
 
 const EditInsight = ({ book, insight }: EditInsightProps) => {
   const { updateInsight, restartReview } = useInsightsStore();
-  const formRef = useRef<InsightFormHandle>(null);
-  const [canSubmit, setCanSubmit] = useState(false);
   const [draft, setDraft] = useState<InsightDraft>({
     content: insight.content,
     kind: insight.kind,
@@ -52,6 +29,8 @@ const EditInsight = ({ book, insight }: EditInsightProps) => {
     note: insight.note ?? "",
     tags: insight.tags.join(", "),
   });
+
+  const canSave = canSaveIdea(draft.content);
 
   const save = () => {
     updateInsight(book.id, insight.id, {
@@ -72,12 +51,12 @@ const EditInsight = ({ book, insight }: EditInsightProps) => {
           headerRight: ({ tintColor }) => (
             <IconButton
               testID="insight-save-button"
-              onPress={() => formRef.current?.submit()}
-              disabled={!canSubmit}
+              onPress={save}
+              disabled={!canSave}
               accessibilityLabel="Save idea"
-              style={{ opacity: canSubmit ? 1 : 0.4 }}
+              style={{ opacity: canSave ? 1 : 0.4 }}
               tintColor={
-                canSubmit
+                canSave
                   ? (tintColor ?? themeColors.text.DEFAULT)
                   : themeColors.text.muted
               }
@@ -103,13 +82,7 @@ const EditInsight = ({ book, insight }: EditInsightProps) => {
           </Pressable>
         </View>
       ) : null}
-      <InsightForm
-        ref={formRef}
-        draft={draft}
-        onChange={setDraft}
-        onSubmit={save}
-        onCanSubmitChange={setCanSubmit}
-      />
+      <InsightForm draft={draft} onChange={setDraft} />
     </>
   );
 };

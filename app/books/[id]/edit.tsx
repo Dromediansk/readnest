@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { IconButton } from "@/components/shared/IconButton";
+import { Message } from "@/components/shared/Message";
 
 import { BookForm, type BookFormHandle } from "@/components/BookForm";
 import { useBooksStore } from "@/store/booksStore";
@@ -23,26 +23,11 @@ export const EditBookScreen = () => {
 
   if (!bookId || !book) {
     return (
-      <View className="flex-1 bg-surface py-2">
-        <View className="flex-1 items-center justify-center px-2">
-          <Text className="text-base font-sansMedium text-text">
-            Book not found
-          </Text>
-          <Text className="mt-2 text-sm font-sans text-text-muted">
-            The book you’re trying to edit no longer exists.
-          </Text>
-          <Pressable
-            onPress={() => router.back()}
-            className="mt-6 rounded-control bg-brand px-card py-button"
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Text className="text-center text-base font-sansSemibold text-text-inverse">
-              Go back
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      <Message
+        title="Book not found"
+        text="The book you’re trying to edit no longer exists."
+        actionLabel="Go back"
+      />
     );
   }
 

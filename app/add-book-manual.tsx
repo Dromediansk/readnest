@@ -8,8 +8,7 @@ import {
   BookFormValues,
 } from "@/components/BookForm";
 import { useBooksStore } from "@/store/booksStore";
-import type { Book } from "@/types/book";
-import { randomUUID } from "expo-crypto";
+import { createBook } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
 
 export const AddBookManualScreen = () => {
@@ -18,22 +17,16 @@ export const AddBookManualScreen = () => {
   const [canSubmit, setCanSubmit] = useState(false);
 
   const handleSubmit = (values: BookFormValues) => {
-    const nowIso = new Date().toISOString();
-
-    const book: Book = {
-      id: randomUUID(),
-      title: values.title,
-      author: values.author || "Unknown",
+    addBook({
+      ...createBook(
+        { title: values.title, author: values.author },
+        values.status,
+      ),
       genre: values.genre,
-      status: values.status,
       description: values.description.trim() || undefined,
-      createdAt: values.createdAt || nowIso,
-      updatedAt: nowIso,
+      ...(values.createdAt && { createdAt: values.createdAt }),
       finishedAt: values.finishedAt ?? null,
-      insightIds: [],
-    };
-
-    addBook(book);
+    });
     router.back();
   };
 

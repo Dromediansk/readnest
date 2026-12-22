@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
 import { useSettingsStore } from "@/store/settingsStore";
 import { enableReminders } from "@/utils/reminders";
 
@@ -19,16 +20,11 @@ export const ReminderQuestion = () => {
         change it in You.
       </Text>
       <View className="mt-1 flex-row gap-3">
-        <Pressable
+        <PrimaryButton
+          label="Remind me"
           onPress={() => enableReminders()}
-          accessibilityRole="button"
-          accessibilityLabel="Remind me"
-          className="rounded-control bg-brand px-screen py-field"
-        >
-          <Text className="text-base font-sansSemibold text-text-inverse">
-            Remind me
-          </Text>
-        </Pressable>
+          className="px-screen py-field"
+        />
         <Pressable
           onPress={() => updateSettings({ reminderAsked: true })}
           accessibilityRole="button"

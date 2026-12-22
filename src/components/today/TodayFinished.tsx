@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 
 import { BookCard } from "@/components/BookCard";
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
 import type { Book } from "@/types/book";
 
 type TodayFinishedProps = PropsWithChildren<{
@@ -43,16 +44,11 @@ export const TodayFinished = ({
         </Pressable>
       ) : null}
       {hasReviewed ? null : (
-        <Pressable
+        <PrimaryButton
+          label="Add an idea"
           onPress={() => router.push("/capture")}
-          accessibilityRole="button"
-          accessibilityLabel="Add an idea"
-          className="mt-2 rounded-control bg-brand px-screen py-field"
-        >
-          <Text className="text-base font-sansSemibold text-text-inverse">
-            Add an idea
-          </Text>
-        </Pressable>
+          className="mt-2 px-screen py-field"
+        />
       )}
     </View>
 

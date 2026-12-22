@@ -46,6 +46,10 @@ describe("buildSearchQuery", () => {
   });
 });
 
+it("searches for a complete title as it is", () => {
+  expect(buildSearchQuery("Deep Work", true)).toBe("Deep Work");
+});
+
 describe("isBookBarcode", () => {
   it.each([
     ["9780735211292", true],
@@ -145,7 +149,7 @@ describe("searchBooks", () => {
     fetchMock.mockImplementation(hang);
     const controller = new AbortController();
     const search = expect(
-      searchBooks("atomic", controller.signal),
+      searchBooks("atomic", { signal: controller.signal }),
     ).rejects.toThrow();
     controller.abort();
     await search;

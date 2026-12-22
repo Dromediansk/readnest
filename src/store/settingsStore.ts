@@ -5,7 +5,6 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { InsightKind } from "@/types/insight";
 
 type Settings = {
-  captureMode: "scan" | "type";
   typedKind: InsightKind;
   reminderEnabled: boolean;
   /** HH:mm, local time. */
@@ -22,7 +21,6 @@ type SettingsState = Settings & {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      captureMode: "scan",
       typedKind: "quote",
       reminderEnabled: false,
       reminderTime: "08:00",

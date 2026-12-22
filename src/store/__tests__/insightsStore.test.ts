@@ -2,7 +2,11 @@ import { randomUUID } from "expo-crypto";
 
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import { makeBook, makeInsight, resetFactoryCounter } from "@/test-utils/factories";
+import {
+  makeBook,
+  makeInsight,
+  resetFactoryCounter,
+} from "@/test-utils/factories";
 import type { Insight } from "@/types/insight";
 
 const getInsight = (id: string): Insight =>
@@ -28,9 +32,10 @@ describe("insightsStore", () => {
       const book = makeBook({ id: "bk-1" });
       useBooksStore.setState({ books: [book], hasHydrated: true });
 
-      useInsightsStore
-        .getState()
-        .addInsight("bk-1", { content: "  Great book  ", tags: "Sci-Fi, space" });
+      useInsightsStore.getState().addInsight("bk-1", {
+        content: "  Great book  ",
+        tags: "Sci-Fi, space",
+      });
 
       const insights = useInsightsStore.getState().insights;
       expect(insights).toHaveLength(1);
@@ -199,9 +204,7 @@ describe("insightsStore", () => {
         .getState()
         .updateInsight("bk-1", "ins-1", { content: "" });
 
-      expect(useInsightsStore.getState().insights[0].content).toBe(
-        "Keep this",
-      );
+      expect(useInsightsStore.getState().insights[0].content).toBe("Keep this");
     });
 
     it("preserves existing tags if updates.tags is undefined", () => {
@@ -248,7 +251,11 @@ describe("insightsStore", () => {
       });
       const { updateInsight } = useInsightsStore.getState();
 
-      updateInsight("bk-1", "ins-1", { kind: "quote", page: 5, note: " Mine " });
+      updateInsight("bk-1", "ins-1", {
+        kind: "quote",
+        page: 5,
+        note: " Mine ",
+      });
       expect(getInsight("ins-1")).toMatchObject({
         kind: "quote",
         page: 5,
@@ -281,10 +288,7 @@ describe("insightsStore", () => {
       "%s never changes the text",
       (outcome) => {
         seed();
-        store().reviewInsight("ins-1", outcome, {
-          note: "Mine",
-          experiment: "Try it",
-        });
+        store().reviewInsight("ins-1", outcome, "Mine");
         expect(getInsight("ins-1").content).toBe("Original");
         expect(getInsight("ins-1").review?.lastOutcome).toBe(outcome);
       },
@@ -303,7 +307,7 @@ describe("insightsStore", () => {
 
     it("sharpen saves the reader's own words", () => {
       seed({ note: "Old" });
-      store().reviewInsight("ins-1", "sharpen", { note: " Mine " });
+      store().reviewInsight("ins-1", "sharpen", " Mine ");
       expect(getInsight("ins-1").note).toBe("Mine");
     });
 
@@ -316,7 +320,7 @@ describe("insightsStore", () => {
           result: "worked",
         },
       });
-      store().reviewInsight("ins-1", "apply", { experiment: " Try it " });
+      store().reviewInsight("ins-1", "apply", " Try it ");
       expect(getInsight("ins-1").experiment).toEqual({
         note: "Try it",
         startedAt: "2026-01-15T12:00:00.000Z",
@@ -369,7 +373,7 @@ describe("insightsStore", () => {
 
     it("restores the exact state for undo", () => {
       const before = seed();
-      store().reviewInsight("ins-1", "apply", { experiment: "Try it" });
+      store().reviewInsight("ins-1", "apply", "Try it");
       store().restoreInsight(before);
       expect(getInsight("ins-1")).toEqual(before);
     });

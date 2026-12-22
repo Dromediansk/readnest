@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
+import { AppState, type AppStateStatus } from "react-native";
 import { usePathname } from "expo-router";
 import * as Notifications from "expo-notifications";
 
@@ -43,5 +44,28 @@ describe("useReminders", () => {
     });
     await wait();
     expect(syncReminders).toHaveBeenCalledTimes(2);
+  });
+
+  it("syncs on opening, but on leaving only when something changed", async () => {
+    const listen = jest.spyOn(AppState, "addEventListener");
+    await renderHook(() => useReminders());
+    const [, onChange] = listen.mock.calls[0];
+    const goTo = (state: AppStateStatus) => act(() => onChange(state));
+    await wait();
+    expect(syncReminders).toHaveBeenCalledTimes(1);
+
+    await goTo("background");
+    expect(syncReminders).toHaveBeenCalledTimes(1);
+    await goTo("active");
+    expect(syncReminders).toHaveBeenCalledTimes(2);
+
+    await act(() => {
+      useInsightsStore.setState({ insights: [makeInsight()] });
+    });
+    await goTo("background");
+    expect(syncReminders).toHaveBeenCalledTimes(3);
+    await wait();
+    expect(syncReminders).toHaveBeenCalledTimes(3);
+    listen.mockRestore();
   });
 });

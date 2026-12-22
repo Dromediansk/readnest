@@ -40,14 +40,17 @@ export const isBookBarcode = (code: string): boolean =>
  * Open Library only matches whole words, so a half-typed last word needs a
  * wildcard. Very short ones time out there and are left out instead.
  */
-export const buildSearchQuery = (text: string): string | null => {
+export const buildSearchQuery = (
+  text: string,
+  isComplete = /\s$/.test(text),
+): string | null => {
   const words = text
     .replace(/[^\p{L}\p{M}\p{N}'’\s-]/gu, " ")
     .split(/\s+/)
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
   if (words.join(" ").length < MIN_WORD_CHARS) return null;
 
-  if (/\s$/.test(text)) return words.join(" ");
+  if (isComplete) return words.join(" ");
 
   const last = words[words.length - 1];
   const rest = words.slice(0, -1);
@@ -93,11 +96,17 @@ const toResult = (doc: SearchDoc): BookResult => ({
 const isCompanion = ({ title }: BookResult) =>
   /^(summary|workbook)\b|companion workbook/i.test(title);
 
+type SearchOptions = {
+  signal?: AbortSignal;
+  /** The text is a whole title, not something still being typed. */
+  isComplete?: boolean;
+};
+
 export const searchBooks = async (
   text: string,
-  signal?: AbortSignal,
+  { signal, isComplete }: SearchOptions = {},
 ): Promise<BookResult[]> => {
-  const query = buildSearchQuery(text);
+  const query = buildSearchQuery(text, isComplete);
   if (!query) return [];
 
   const params = new URLSearchParams({
@@ -156,7 +165,10 @@ export const lookupIsbn = async (
   if (author && cover) return result;
 
   try {
-    const matches = await searchBooks(`${record.title} `, signal);
+    const matches = await searchBooks(record.title, {
+      signal,
+      isComplete: true,
+    });
     const match = matches.find(
       ({ title }) => normalize(title) === normalize(record.title),
     );

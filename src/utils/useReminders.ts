@@ -19,10 +19,15 @@ export const useReminders = () => {
   }, [pathname]);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const syncNow = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      void syncReminders();
+    };
     const syncSoon = () => {
       clearTimeout(timer);
-      timer = setTimeout(syncReminders, SYNC_DELAY_MS);
+      timer = setTimeout(syncNow, SYNC_DELAY_MS);
     };
 
     syncSoon();
@@ -45,10 +50,10 @@ export const useReminders = () => {
         }
       },
     );
-    // On the way out too, because timers may not run in the background.
-    const appState = AppState.addEventListener("change", () => {
-      clearTimeout(timer);
-      void syncReminders();
+    // On the way out, a waiting sync runs now, because timers may not run in
+    // the background.
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active" || timer !== undefined) syncNow();
     });
 
     return () => {

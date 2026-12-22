@@ -1,7 +1,6 @@
 import {
   advanceReview,
   gapForStep,
-  getNextDueDate,
   getTodayReview,
   newReview,
   spreadReviews,
@@ -237,22 +236,26 @@ describe("getTodayReview", () => {
   });
 });
 
-describe("getNextDueDate", () => {
-  it("returns the earliest date after today", () => {
+describe("the next date", () => {
+  const nextDate = (insights: Insight[]) =>
+    getTodayReview({ insights, books: [], today: TODAY }).nextDate;
+
+  it("is the earliest one after today", () => {
     expect(
-      getNextDueDate(
-        [
-          makeDue("a", "2026-02-01"),
-          makeDue("b", TODAY),
-          makeDue("c", "2026-01-15"),
-          makeDue("d", null),
-        ],
-        TODAY,
-      ),
+      nextDate([
+        makeDue("a", "2026-02-01"),
+        makeDue("b", TODAY),
+        makeDue("c", "2026-01-15"),
+        makeDue("d", null),
+      ]),
     ).toBe("2026-01-15");
   });
 
-  it("returns null when nothing is scheduled", () => {
-    expect(getNextDueDate([makeDue("a", null)], TODAY)).toBeNull();
+  it("is tomorrow when ideas are left over", () => {
+    expect(nextDate(makeMany(6))).toBe("2026-01-11");
+  });
+
+  it("is missing when nothing is scheduled", () => {
+    expect(nextDate([makeDue("a", null)])).toBeNull();
   });
 });

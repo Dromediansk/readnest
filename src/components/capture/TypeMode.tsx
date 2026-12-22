@@ -1,5 +1,4 @@
-import { Pressable, Text, TextInput, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CharacterCountHint } from "@/components/shared/CharacterCountHint";
@@ -18,10 +17,9 @@ export type CaptureDraft = {
 type TypeModeProps = {
   draft: CaptureDraft;
   onChange: (draft: CaptureDraft) => void;
-  onScanInstead?: () => void;
 };
 
-export const TypeMode = ({ draft, onChange, onScanInstead }: TypeModeProps) => (
+export const TypeMode = ({ draft, onChange }: TypeModeProps) => (
   <KeyboardAwareScrollView
     bottomOffset={24}
     keyboardShouldPersistTaps="handled"
@@ -58,24 +56,5 @@ export const TypeMode = ({ draft, onChange, onScanInstead }: TypeModeProps) => (
         onChange={(page) => onChange({ ...draft, page })}
       />
     </View>
-
-    {onScanInstead ? (
-      <Pressable
-        onPress={onScanInstead}
-        accessibilityRole="button"
-        accessibilityLabel="Scan instead"
-        hitSlop={10}
-        className="mt-6 flex-row items-center justify-center gap-2"
-      >
-        <Ionicons
-          name="scan-outline"
-          size={18}
-          color={themeColors.brand.DEFAULT}
-        />
-        <Text className="text-base font-sansSemibold text-brand">
-          Scan instead
-        </Text>
-      </Pressable>
-    ) : null}
   </KeyboardAwareScrollView>
 );

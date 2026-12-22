@@ -75,7 +75,7 @@ export const BookPicker = ({
     };
     setOnline(({ results }) => ({ state: "searching", results }));
     const timer = setTimeout(() => {
-      searchBooks(text, controller.signal).then(
+      searchBooks(text, { signal: controller.signal }).then(
         (results) => finish({ state: "done", results }),
         () => finish({ state: "failed", results: [] }),
       );
@@ -107,16 +107,15 @@ export const BookPicker = ({
     else setScan({ isbn });
   };
 
+  const sortedBooks = useMemo(() => sortBooksForList(books), [books]);
   const sections = useMemo(() => {
-    const library: Row[] = searchLibrary(sortBooksForList(books), query).map(
-      (book) => ({
-        key: book.id,
-        title: book.title,
-        author: getKnownAuthor(book),
-        cover: book.cover,
-        onPress: () => pick(book.id),
-      }),
-    );
+    const library: Row[] = searchLibrary(sortedBooks, query).map((book) => ({
+      key: book.id,
+      title: book.title,
+      author: getKnownAuthor(book),
+      cover: book.cover,
+      onPress: () => pick(book.id),
+    }));
     const found: Row[] = online.results.map((result, index) => ({
       key: `online-${index}`,
       title: result.title,
@@ -129,7 +128,7 @@ export const BookPicker = ({
       { title: "Found online", data: found },
     ].filter((section) => section.data.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [books, query, online.results]);
+  }, [sortedBooks, query, online.results]);
 
   if (scan === "camera") {
     return (

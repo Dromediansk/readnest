@@ -78,14 +78,32 @@ export const spreadReviews = (
 const isNewIdea = (insight: Insight) =>
   insight.source !== undefined && insight.review?.step === 0;
 
+const isReviewDue = ({ review }: Insight, today: string) =>
+  !!review?.dueAt && review.dueAt <= today;
+
 const isExperimentDue = ({ experiment }: Insight, today: string) =>
   !!experiment && !experiment.result && experiment.reflectAt <= today;
+
+/** Whether the idea has a card to show by that day. */
+export const isReady = (insight: Insight, day: string): boolean =>
+  isReviewDue(insight, day) || isExperimentDue(insight, day);
+
+const getNextDueDate = (insights: Insight[], today: string): string | null => {
+  let next: string | null = null;
+  for (const { review } of insights) {
+    const dueAt = review?.dueAt;
+    if (dueAt && dueAt > today && (!next || dueAt < next)) next = dueAt;
+  }
+  return next;
+};
 
 export type TodayReview = {
   experiments: Insight[];
   cards: Insight[];
   reviewedToday: number;
   hasMore: boolean;
+  /** When the next cards come, after the ones shown now. */
+  nextDate: string | null;
 };
 
 type TodayReviewInput = {
@@ -105,14 +123,16 @@ export const getTodayReview = ({
     books.filter((book) => book.status === "reading").map((book) => book.id),
   );
 
-  const reviewedToday = insights.filter(
-    ({ review }) =>
-      review?.lastReviewedAt &&
-      toLocalDate(new Date(review.lastReviewedAt)) === today,
-  ).length;
+  const tomorrow = addDays(today, 1);
+  const dayStart = toTime(today);
+  const dayEnd = toTime(tomorrow);
+  const reviewedToday = insights.filter(({ review }) => {
+    const reviewedAt = toTime(review?.lastReviewedAt);
+    return reviewedAt >= dayStart && reviewedAt < dayEnd;
+  }).length;
 
   const due = insights
-    .filter(({ review }) => !!review?.dueAt && review.dueAt <= today)
+    .filter((insight) => isReviewDue(insight, today))
     .sort(
       (a, b) =>
         Number(isNewIdea(b)) - Number(isNewIdea(a)) ||
@@ -125,20 +145,14 @@ export const getTodayReview = ({
     0,
     Math.max(0, CARDS_PER_DAY + extraCards - reviewedToday),
   );
+  const hasMore = due.length > cards.length;
 
   return {
     experiments: insights.filter((insight) => isExperimentDue(insight, today)),
     cards,
     reviewedToday,
-    hasMore: due.length > cards.length,
+    hasMore,
+    // Ideas over the daily limit are still due tomorrow.
+    nextDate: hasMore ? tomorrow : getNextDueDate(insights, today),
   };
 };
-
-export const getNextDueDate = (
-  insights: Insight[],
-  today: string,
-): string | null =>
-  insights
-    .map((insight) => insight.review?.dueAt)
-    .filter((dueAt): dueAt is string => !!dueAt && dueAt > today)
-    .sort()[0] ?? null;

@@ -20,7 +20,7 @@ export const FindCoverScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getBookById, updateBook } = useBooksStore();
   const book = getBookById(id);
-  const query = book ? `${book.title} ${getKnownAuthor(book)} ` : "";
+  const query = book ? `${book.title} ${getKnownAuthor(book)}` : "";
   const [search, setSearch] = useState<Search>({
     state: "searching",
     results: [],
@@ -31,7 +31,7 @@ export const FindCoverScreen = () => {
     const finish = (next: Search) => {
       if (!controller.signal.aborted) setSearch(next);
     };
-    searchBooks(query, controller.signal).then(
+    searchBooks(query, { signal: controller.signal, isComplete: true }).then(
       (results) =>
         finish({ state: "done", results: results.filter((r) => r.cover) }),
       () => finish({ state: "failed", results: [] }),

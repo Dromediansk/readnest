@@ -3,19 +3,17 @@ import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import dayjs from "dayjs";
 
-import {
-  ExperimentCard,
-  type ExperimentAnswer,
-} from "@/components/today/ExperimentCard";
+import { PrimaryButton } from "@/components/shared/PrimaryButton";
+import { ExperimentCard } from "@/components/today/ExperimentCard";
 import { ReminderQuestion } from "@/components/today/ReminderQuestion";
 import { ReviewCard } from "@/components/today/ReviewCard";
 import { TodayFinished } from "@/components/today/TodayFinished";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
-import type { Insight, ReviewOutcome } from "@/types/insight";
+import type { ExperimentAnswer, Insight, ReviewOutcome } from "@/types/insight";
 import { sortBooksForList } from "@/utils/helpers";
-import { addDays, describeDay } from "@/utils/localDate";
-import { getNextDueDate, getTodayReview } from "@/utils/review";
+import { describeDay } from "@/utils/localDate";
+import { getTodayReview } from "@/utils/review";
 import { useToday } from "@/utils/useToday";
 
 /** A second tap this soon was meant for the card that just left. */
@@ -23,9 +21,6 @@ const DOUBLE_TAP_MS = 400;
 
 type Card = { type: "experiment" | "review"; id: string };
 type Undo = { snapshot: Insight; message: string };
-
-const isSameCard = (a: Card, b: Card | null) =>
-  a.type === b?.type && a.id === b.id;
 
 export const TodayScreen = () => {
   const today = useToday();
@@ -63,26 +58,22 @@ export const TodayScreen = () => {
           Save ideas from the books you read, and they come back to you a few at
           a time.
         </Text>
-        <Pressable
+        <PrimaryButton
+          label="Save your first idea"
           onPress={() => router.push("/capture")}
-          accessibilityRole="button"
-          accessibilityLabel="Save your first idea"
-          className="rounded-control bg-brand px-screen py-button"
-        >
-          <Text className="text-base font-sansSemibold text-text-inverse">
-            Save your first idea
-          </Text>
-        </Pressable>
+          className="px-screen py-button"
+        />
       </View>
     );
   }
 
-  const { experiments, cards, reviewedToday, hasMore } = getTodayReview({
-    insights,
-    books,
-    today,
-    extraCards: extra.day === today ? extra.cards : 0,
-  });
+  const { experiments, cards, reviewedToday, hasMore, nextDate } =
+    getTodayReview({
+      insights,
+      books,
+      today,
+      extraCards: extra.day === today ? extra.cards : 0,
+    });
 
   const queue: Card[] = [
     ...experiments.map(({ id }) => ({ type: "experiment" as const, id })),
@@ -111,10 +102,7 @@ export const TodayScreen = () => {
       letgo: "Won’t come back. It’s still in your ideas",
     };
     act(reviewed, messages[outcome], () =>
-      reviewInsight(reviewed.id, outcome, {
-        note: outcome === "sharpen" ? text : undefined,
-        experiment: outcome === "apply" ? text : undefined,
-      }),
+      reviewInsight(reviewed.id, outcome, text),
     );
   };
 
@@ -129,17 +117,10 @@ export const TodayScreen = () => {
       () => answerExperiment(tried.id, result, reflection),
     );
 
-  // Ideas over the daily limit are still due tomorrow.
-  const nextDate = hasMore
-    ? addDays(today, 1)
-    : getNextDueDate(insights, today);
-  const [firstBook] = sortBooksForList(books);
+  const firstBook = card ? undefined : sortBooksForList(books)[0];
 
   const trackWriting = (isWriting: boolean) =>
-    setWritingOn((current) => {
-      if (!isWriting) return null;
-      return card && isSameCard(card, current) ? current : card;
-    });
+    setWritingOn(isWriting ? card : null);
 
   return (
     <View className="flex-1 bg-surface-screen">
