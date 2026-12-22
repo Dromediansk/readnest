@@ -29,6 +29,17 @@ export const TabsLayout = () => {
       <Tabs.Screen
         name="index"
         options={{
+          title: "Today",
+          headerTitleAlign: "left",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="sunny-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="shelf"
+        options={{
           title: !hasHydrated
             ? "Loading…"
             : books.length === 0

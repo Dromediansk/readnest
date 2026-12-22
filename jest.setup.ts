@@ -28,6 +28,8 @@ jest.mock("expo-router", () => ({
     Screen: "Stack.Screen",
   },
   Link: "Link",
+  // Screens stay focused in tests. Call the effect's cleanup to simulate leaving.
+  useFocusEffect: jest.fn(),
 }));
 
 // Mock AsyncStorage (official mock)
