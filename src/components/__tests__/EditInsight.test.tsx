@@ -1,11 +1,11 @@
-import type { ReactElement } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 
 import { EditInsightModal } from "../../../app/books/[id]/insights/[insightId]/edit";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { makeBook, makeInsight } from "@/test-utils/factories";
+import { pressHeaderRight } from "@/test-utils/header";
 import type { Insight } from "@/types/insight";
 
 const seed = async (overrides: Partial<Insight> = {}) => {
@@ -23,15 +23,6 @@ const seed = async (overrides: Partial<Insight> = {}) => {
   await render(<EditInsightModal />);
 };
 
-const save = async () => {
-  const [header] = screen.container.queryAll(
-    ({ type }) => type === "Stack.Screen",
-  );
-  const button = header.props.options.headerRight({}) as ReactElement<{
-    onPress: () => void;
-  }>;
-  await act(() => button.props.onPress());
-};
 const insight = () => useInsightsStore.getState().insights[0];
 
 describe("editing an idea", () => {
@@ -44,7 +35,7 @@ describe("editing an idea", () => {
       "Mine",
     );
     await fireEvent.changeText(screen.getByLabelText("Tags"), "habits");
-    await save();
+    await pressHeaderRight();
     expect(insight()).toMatchObject({
       kind: "quote",
       page: 41,
@@ -57,7 +48,7 @@ describe("editing an idea", () => {
     await seed({ page: 3, note: "Old" });
     await fireEvent.changeText(screen.getByLabelText("Page number"), "");
     await fireEvent.changeText(screen.getByLabelText("In your own words"), "");
-    await save();
+    await pressHeaderRight();
     expect(insight()).not.toHaveProperty("page");
     expect(insight()).not.toHaveProperty("note");
   });
@@ -65,7 +56,7 @@ describe("editing an idea", () => {
   it("doesn't guess the kind of an older idea", async () => {
     await seed();
     await fireEvent.changeText(screen.getByLabelText("Your idea"), "Changed");
-    await save();
+    await pressHeaderRight();
     expect(insight().content).toBe("Changed");
     expect(insight()).not.toHaveProperty("kind");
   });

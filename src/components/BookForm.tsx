@@ -10,12 +10,14 @@ import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { type BookGenre, type BookStatus } from "@/types/book";
+import { fitToLimits, type BookResult } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
 import {
   MAX_BOOK_AUTHOR_CHARS,
   MAX_BOOK_DESCRIPTION_CHARS,
   MAX_BOOK_TITLE_CHARS,
 } from "@/utils/contants";
+import { FindOnline } from "./books/FindOnline";
 import { FormGenresSection } from "./FormGenresSection";
 import { DateField } from "./shared/DateField";
 import { CharacterCountHint } from "./shared/CharacterCountHint";
@@ -29,6 +31,8 @@ export type BookFormValues = {
   status: BookStatus;
   createdAt?: string;
   finishedAt?: string;
+  cover?: string;
+  pageCount?: number;
 };
 
 export type BookFormHandle = {
@@ -37,6 +41,8 @@ export type BookFormHandle = {
 
 type BookFormProps = {
   initialValues?: Partial<BookFormValues>;
+  /** Offers to fill in the details from an online search. */
+  canFindOnline?: boolean;
   onCanSubmitChange?: (canSubmit: boolean) => void;
   onSubmit: (values: BookFormValues) => void;
 };
@@ -48,7 +54,10 @@ const STATUSES: { value: BookStatus; label: string }[] = [
 ];
 
 export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
-  ({ initialValues, onCanSubmitChange, onSubmit }, ref) => {
+  (
+    { initialValues, canFindOnline = false, onCanSubmitChange, onSubmit },
+    ref
+  ) => {
     const [title, setTitle] = useState(initialValues?.title ?? "");
     const [author, setAuthor] = useState(initialValues?.author ?? "");
     const [description, setDescription] = useState(
@@ -68,6 +77,17 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
     const [status, setStatus] = useState<BookStatus>(
       initialValues?.status ?? "to-read"
     );
+
+    const [cover, setCover] = useState(initialValues?.cover);
+    const [pageCount, setPageCount] = useState(initialValues?.pageCount);
+
+    const fillIn = (result: BookResult) => {
+      const fitted = fitToLimits(result);
+      setTitle(fitted.title);
+      if (fitted.author) setAuthor(fitted.author);
+      if (result.cover) setCover(result.cover);
+      if (result.pageCount) setPageCount(result.pageCount);
+    };
 
     const [isBookDetailsExpanded, setIsBookDetailsExpanded] = useState(true);
     const [isAdditionalDetailsExpanded, setIsAdditionalDetailsExpanded] =
@@ -98,15 +118,19 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
         createdAt: createdAt.toISOString(),
         finishedAt:
           status === "finished" ? finishedAt.toISOString() : undefined,
+        cover,
+        pageCount,
       });
     }, [
       author,
       canSave,
+      cover,
       createdAt,
       description,
       finishedAt,
       genre,
       onSubmit,
+      pageCount,
       status,
       title,
     ]);
@@ -189,6 +213,10 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
                   max={MAX_BOOK_AUTHOR_CHARS}
                 />
               </View>
+
+              {canFindOnline && (
+                <FindOnline title={title} author={author} onPick={fillIn} />
+              )}
 
               <View className="mb-6">
                 <Text className="mb-2 text-sm font-sansMedium text-text">

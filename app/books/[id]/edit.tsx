@@ -56,6 +56,7 @@ export const EditBookScreen = () => {
 
       <BookForm
         ref={formRef}
+        canFindOnline
         onCanSubmitChange={setCanSubmit}
         initialValues={{
           title: book.title,
@@ -65,6 +66,8 @@ export const EditBookScreen = () => {
           description: book.description ?? "",
           createdAt: book.createdAt,
           finishedAt: book.finishedAt ?? undefined,
+          cover: book.cover,
+          pageCount: book.pageCount,
         }}
         onSubmit={(values) => {
           updateBook(book.id, {
@@ -75,6 +78,8 @@ export const EditBookScreen = () => {
             description: values.description.trim() || undefined,
             createdAt: values.createdAt,
             finishedAt: values.finishedAt ?? null,
+            cover: values.cover,
+            pageCount: values.pageCount,
           });
           router.back();
         }}

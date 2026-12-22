@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -10,34 +10,19 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { BookCover } from "@/components/books/BookCover";
 import { useBooksStore } from "@/store/booksStore";
-import { searchBooks, type BookResult } from "@/utils/bookLookup";
+import type { BookResult } from "@/utils/bookLookup";
 import { themeColors } from "@/utils/colors";
-import { getKnownAuthor } from "@/utils/helpers";
-
-type Search = { state: "searching" | "done" | "failed"; results: BookResult[] };
+import { getBookQuery, useBookSearch } from "@/utils/useBookSearch";
 
 export const FindCoverScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getBookById, updateBook } = useBooksStore();
   const book = getBookById(id);
-  const query = book ? `${book.title} ${getKnownAuthor(book)}` : "";
-  const [search, setSearch] = useState<Search>({
-    state: "searching",
-    results: [],
-  });
+  const query = book ? getBookQuery(book) : "";
+  const { state, results, run } = useBookSearch();
+  const covers = results.filter((result) => result.cover);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const finish = (next: Search) => {
-      if (!controller.signal.aborted) setSearch(next);
-    };
-    searchBooks(query, { signal: controller.signal, isComplete: true }).then(
-      (results) =>
-        finish({ state: "done", results: results.filter((r) => r.cover) }),
-      () => finish({ state: "failed", results: [] }),
-    );
-    return () => controller.abort();
-  }, [query]);
+  useEffect(() => run(query), [query, run]);
 
   const choose = (result: BookResult) => {
     updateBook(id, {
@@ -47,7 +32,7 @@ export const FindCoverScreen = () => {
     router.back();
   };
 
-  if (search.state === "searching") {
+  if (state === "idle" || state === "searching") {
     return (
       <View className="flex-1 items-center justify-center bg-surface-screen">
         <ActivityIndicator color={themeColors.brand.DEFAULT} />
@@ -57,7 +42,7 @@ export const FindCoverScreen = () => {
 
   return (
     <FlatList
-      data={search.results}
+      data={covers}
       numColumns={3}
       keyExtractor={(result, index) => `${index}-${result.cover}`}
       className="flex-1 bg-surface-screen"
@@ -80,7 +65,7 @@ export const FindCoverScreen = () => {
       )}
       ListEmptyComponent={
         <Text className="mt-10 text-center text-base font-sans text-text-muted">
-          {search.state === "failed"
+          {state === "failed"
             ? "We couldn’t search online. Please try again later."
             : "No covers found for this book."}
         </Text>
