@@ -61,6 +61,9 @@ export const useBooksStore = create<BooksState>()(
     }),
     {
       name: "books-store-v1",
+      // Version 1 only added optional fields, so nothing needs changing.
+      version: 1,
+      migrate: (persisted) => persisted as { books: Book[] },
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ books: state.books }),
       onRehydrateStorage: () => (state, error) => {

@@ -3,6 +3,10 @@ import { randomUUID } from "expo-crypto";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { makeBook, makeInsight, resetFactoryCounter } from "@/test-utils/factories";
+import type { Insight } from "@/types/insight";
+
+const getInsight = (id: string): Insight =>
+  useInsightsStore.getState().insights.find((insight) => insight.id === id)!;
 
 beforeEach(() => {
   resetFactoryCounter();
@@ -36,6 +40,24 @@ describe("insightsStore", () => {
         content: "Great book",
         tags: ["sci-fi", "space"],
         createdAt: "2026-01-15T12:00:00.000Z",
+        source: "typed",
+        review: { step: 0, dueAt: "2026-01-16" },
+      });
+    });
+
+    it("stores how a scanned quote was captured", () => {
+      useInsightsStore.getState().addInsight("bk-1", {
+        content: "A",
+        kind: "quote",
+        source: "scan",
+        page: 27,
+      });
+
+      expect(useInsightsStore.getState().insights[0]).toMatchObject({
+        kind: "quote",
+        source: "scan",
+        page: 27,
+        review: { step: 0, dueAt: "2026-01-16" },
       });
     });
 
@@ -216,6 +238,140 @@ describe("insightsStore", () => {
         .updateInsight("bk-wrong", "ins-1", { content: "Nope" });
 
       expect(useInsightsStore.getState().insights[0].content).toBe("Original");
+    });
+  });
+
+  describe("updateInsight details", () => {
+    it("sets and removes the kind, page and note", () => {
+      useInsightsStore.setState({
+        insights: [makeInsight({ id: "ins-1", bookId: "bk-1" })],
+      });
+      const { updateInsight } = useInsightsStore.getState();
+
+      updateInsight("bk-1", "ins-1", { kind: "quote", page: 5, note: " Mine " });
+      expect(getInsight("ins-1")).toMatchObject({
+        kind: "quote",
+        page: 5,
+        note: "Mine",
+        updatedAt: "2026-01-15T12:00:00.000Z",
+      });
+
+      updateInsight("bk-1", "ins-1", { page: null, note: null });
+      expect(getInsight("ins-1")).not.toHaveProperty("page");
+      expect(getInsight("ins-1")).not.toHaveProperty("note");
+      expect(getInsight("ins-1").kind).toBe("quote");
+    });
+  });
+
+  describe("reviewing", () => {
+    const seed = (overrides: Partial<Insight> = {}) => {
+      const insight = makeInsight({
+        id: "ins-1",
+        bookId: "bk-1",
+        content: "Original",
+        review: { step: 0, dueAt: "2026-01-15" },
+        ...overrides,
+      });
+      useInsightsStore.setState({ insights: [insight] });
+      return insight;
+    };
+    const store = () => useInsightsStore.getState();
+
+    it.each(["keep", "sharpen", "apply", "letgo"] as const)(
+      "%s never changes the text",
+      (outcome) => {
+        seed();
+        store().reviewInsight("ins-1", outcome, {
+          note: "Mine",
+          experiment: "Try it",
+        });
+        expect(getInsight("ins-1").content).toBe("Original");
+        expect(getInsight("ins-1").review?.lastOutcome).toBe(outcome);
+      },
+    );
+
+    it("keep moves to the next step without adding anything", () => {
+      seed();
+      store().reviewInsight("ins-1", "keep");
+      expect(getInsight("ins-1").review).toMatchObject({
+        step: 1,
+        dueAt: "2026-01-17",
+      });
+      expect(getInsight("ins-1")).not.toHaveProperty("note");
+      expect(getInsight("ins-1")).not.toHaveProperty("experiment");
+    });
+
+    it("sharpen saves the reader's own words", () => {
+      seed({ note: "Old" });
+      store().reviewInsight("ins-1", "sharpen", { note: " Mine " });
+      expect(getInsight("ins-1").note).toBe("Mine");
+    });
+
+    it("apply starts an experiment and replaces an earlier one", () => {
+      seed({
+        experiment: {
+          note: "Old",
+          startedAt: "2026-01-01T00:00:00.000Z",
+          reflectAt: "2026-01-08",
+          result: "worked",
+        },
+      });
+      store().reviewInsight("ins-1", "apply", { experiment: " Try it " });
+      expect(getInsight("ins-1").experiment).toEqual({
+        note: "Try it",
+        startedAt: "2026-01-15T12:00:00.000Z",
+        reflectAt: "2026-01-22",
+      });
+    });
+
+    it("let go keeps the idea in the library", () => {
+      seed();
+      store().reviewInsight("ins-1", "letgo");
+      expect(getInsight("ins-1").review?.dueAt).toBeNull();
+    });
+
+    it("closes an experiment with a result and reflection", () => {
+      seed({
+        experiment: {
+          note: "Try it",
+          startedAt: "2026-01-08T00:00:00.000Z",
+          reflectAt: "2026-01-15",
+        },
+      });
+      store().answerExperiment("ins-1", "worked", " Daily now ");
+      expect(getInsight("ins-1").experiment).toMatchObject({
+        result: "worked",
+        reflection: "Daily now",
+      });
+    });
+
+    it("asks again in 7 days when the answer is not yet", () => {
+      seed({
+        experiment: {
+          note: "Try it",
+          startedAt: "2026-01-08T00:00:00.000Z",
+          reflectAt: "2026-01-15",
+        },
+      });
+      store().answerExperiment("ins-1", "notyet");
+      expect(getInsight("ins-1").experiment?.reflectAt).toBe("2026-01-22");
+      expect(getInsight("ins-1").experiment).not.toHaveProperty("result");
+    });
+
+    it("brings back an idea that was let go", () => {
+      seed({ review: { step: 3, dueAt: null } });
+      store().restartReview("ins-1");
+      expect(getInsight("ins-1").review).toEqual({
+        step: 0,
+        dueAt: "2026-01-16",
+      });
+    });
+
+    it("restores the exact state for undo", () => {
+      const before = seed();
+      store().reviewInsight("ins-1", "apply", { experiment: "Try it" });
+      store().restoreInsight(before);
+      expect(getInsight("ins-1")).toEqual(before);
     });
   });
 
