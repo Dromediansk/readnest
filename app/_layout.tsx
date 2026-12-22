@@ -63,12 +63,8 @@ export const RootLayout = () => {
                   }}
                 />
                 <Stack.Screen
-                  name="books/[id]/insights/new"
-                  options={{ presentation: "modal" }}
-                />
-                <Stack.Screen
-                  name="insights/new"
-                  options={{ title: "New Insight", presentation: "modal" }}
+                  name="capture"
+                  options={{ presentation: "modal", headerShown: false }}
                 />
                 <Stack.Screen
                   name="books/[id]/insights/[insightId]/edit"

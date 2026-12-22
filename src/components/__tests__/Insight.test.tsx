@@ -56,4 +56,24 @@ describe("Insight", () => {
 
     expect(screen.getByLabelText("Delete insight")).toBeTruthy();
   });
+
+  it("shows a quote in quotation marks, with its page and note", () => {
+    const insight = makeInsight({
+      content: "Systems, not goals",
+      kind: "quote",
+      page: 27,
+      note: "Build the routine",
+    });
+    render(<Insight bookId="bk-1" insight={insight} />);
+
+    expect(screen.getByText("“Systems, not goals”")).toBeTruthy();
+    expect(screen.getByText("p. 27")).toBeTruthy();
+    expect(screen.getByText("Build the routine")).toBeTruthy();
+  });
+
+  it("doesn't double quotation marks the reader typed", () => {
+    const insight = makeInsight({ content: '"Already"', kind: "quote" });
+    render(<Insight bookId="bk-1" insight={insight} />);
+    expect(screen.getByText("“Already”")).toBeTruthy();
+  });
 });

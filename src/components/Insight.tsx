@@ -1,3 +1,4 @@
+import { IdeaText } from "@/components/IdeaText";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { Insight as InsightType } from "@/types/insight";
@@ -23,9 +24,9 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
   const content = (
     <View className={hasHydrated ? undefined : "opacity-60"}>
       <View className="flex-row items-start justify-between gap-3">
-        <Text className="flex-1 text-md font-sans text-text">
-          {insight.content}
-        </Text>
+        <View className="flex-1">
+          <IdeaText insight={insight} />
+        </View>
       </View>
 
       <View className="mt-4 flex-row items-start justify-between gap-3">
@@ -87,11 +88,12 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
         </Pressable>
       </View>
 
-      {dateLabel ? (
-        <Text className="mt-2 self-end text-xs font-sans text-text-subtle">
-          {dateLabel}
+      <View className="mt-2 flex-row justify-between">
+        <Text className="text-xs font-sans text-text-subtle">
+          {insight.page ? `p. ${insight.page}` : ""}
         </Text>
-      ) : null}
+        <Text className="text-xs font-sans text-text-subtle">{dateLabel}</Text>
+      </View>
     </View>
   );
 

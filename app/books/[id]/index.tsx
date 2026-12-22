@@ -193,8 +193,8 @@ export const BookDetailScreen = () => {
               testID="add-insight-fab"
               onPress={() =>
                 router.push({
-                  pathname: "/books/[id]/insights/new",
-                  params: { id },
+                  pathname: "/capture",
+                  params: { bookId: id },
                 })
               }
               disabled={!hasHydrated}

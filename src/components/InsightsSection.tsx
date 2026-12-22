@@ -55,8 +55,8 @@ export const InsightsSection: FC<InsightsSectionProps> = ({ book }) => {
           <Pressable
             onPress={() =>
               router.push({
-                pathname: "/books/[id]/insights/new",
-                params: { id },
+                pathname: "/capture",
+                params: { bookId: id },
               })
             }
             disabled={!hasHydrated}

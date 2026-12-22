@@ -38,6 +38,3 @@ export type Insight = {
   review?: InsightReview;
   experiment?: InsightExperiment;
 };
-
-export const INSIGHT_MODES = ["none", "add", "edit"] as const;
-export type InsightMode = (typeof INSIGHT_MODES)[number];
