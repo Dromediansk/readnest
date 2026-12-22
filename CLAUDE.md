@@ -2,7 +2,18 @@
 
 ## Project Overview
 
-Readnest is a React Native + Expo book tracking app with a local-first architecture. All data is stored on-device using Zustand + AsyncStorage — there is no backend API. TypeScript strict mode is enabled.
+Readnest is a React Native + Expo app for remembering and applying what you read. TypeScript strict mode is enabled.
+
+**Today:** save ideas from books quickly, and get a few of them back each day to review. All data is stored on-device using Zustand + AsyncStorage — there is no backend, account system, or analytics. The only outside service is Open Library, for finding books.
+
+**Naming:** the interface says "idea". Code, storage keys and `testID`s keep the name `Insight`.
+
+**Direction:** `docs/development-plan.md` is the source of truth for new work: milestones, data model changes, and what not to build yet. Read it before planning or building a feature.
+
+- Work on the current milestone only (now **MVP step 1**, designed in `docs/superpowers/specs/2026-12-22-readnest-mvp-design.md`; where it differs from the plan, it wins. Update this line when it changes). Don't add a backend, accounts, or sync before the milestone that introduces them.
+- The app must always work offline and without an account.
+- `docs/guidelines.md` and `docs/roadmap.md` describe the previous direction. Where they conflict with the plan, the plan wins.
+- `docs/product-direction.html` holds the reasoning and mockups. It is large; open it only when the plan isn't enough.
 
 ## Tech Stack
 
@@ -15,6 +26,9 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 - **Dates:** dayjs
 - **E2E:** Maestro (YAML flows in `e2e/`)
 - **File I/O:** `expo-document-picker`, `expo-file-system`, `expo-sharing` (used by backup/restore)
+- **Camera:** `expo-camera` (barcodes)
+- **Covers:** `expo-image`, cached on disk
+- **Reminders:** `expo-notifications`, local notifications only
 
 ## Commands
 
@@ -37,22 +51,28 @@ Readnest is a React Native + Expo book tracking app with a local-first architect
 ```
 app/                  # Expo Router screens and layouts
   index.tsx           # Root redirect → (tabs)
-  (tabs)/             # 4 tabs: Library (index), Insights, Timeline, More
-  books/[id]/         # Book details, edit, and nested insight routes
-  insights/           # Global insight creation (modal)
-  add-book.tsx        # Add book screen
+  (tabs)/             # Today (index), Shelf, ＋ (add, opens /capture), Ideas, You
+  capture.tsx         # Save an idea (modal, optional bookId)
+  books/[id]/         # Book details, edit, find cover, and insight editing
+  add-book.tsx        # Find a book by title or barcode
+  add-book-manual.tsx # Add a book by hand
+  recent-activity.tsx # Opened from You
   privacy-policy.tsx  # Privacy policy (modal)
 src/
   components/         # Feature components (BookCard, InsightForm, etc.)
+    books/            # Book picker, covers, barcode scanner
+    capture/          # Capture modes
+    today/            # Daily review cards
     shared/           # Generic reusable components (Toast, IconButton, DateField, etc.)
-  store/              # Zustand stores (booksStore.ts, insightsStore.ts)
+  store/              # Zustand stores (booksStore.ts, insightsStore.ts, settingsStore.ts)
   types/              # TypeScript type definitions (book.ts, insight.ts, backup.ts)
-  utils/              # helpers, colors, constants (contants.ts), tags, navigation, backup
+  utils/              # helpers, colors, constants (contants.ts), tags, navigation, backup,
+                      # review (schedule), localDate, bookLookup (Open Library), reminders
   test-utils/         # Shared testing helpers
 mocks/                # Mock data for development
 assets/               # App icons and splash screen images
 e2e/                  # Maestro E2E tests (flows/, helpers/, config.yaml, TESTING_STRATEGY.md)
-docs/                 # Product guidelines and roadmap
+docs/                 # Development plan, product direction, older guidelines and roadmap
 ```
 
 ## Code Conventions
@@ -112,16 +132,25 @@ docs/                 # Product guidelines and roadmap
 - Stores expose a `hasHydrated` flag — check it before rendering data-dependent UI
 - Cross-store coordination: deleting a book cascades to removing its insights
 - IDs are generated with `expo-crypto` (`randomUUID()`)
+- Changing the shape of `Book` or `Insight` takes four things together: the type, a store migration for existing users, a backup format bump (see Key Patterns), and a test that imports an old backup. Add new fields as optional
 
 ## Key Patterns
 
 - `forwardRef` + `useImperativeHandle` for triggering form submission from a parent component
 - No form library — forms use local state with `useMemo` for validation (`canSave`)
 - `Record` types for status/genre style mappings
+- The review schedule is pure functions in `src/utils/review.ts` that take the date as input. Due dates are local calendar dates (`YYYY-MM-DD`), never timestamps
+- A review never changes an idea's `content`. The reader's own words go in `note`
 - Tag normalization utilities in `src/utils/tags.ts`
 - Data constraints (max chars) defined in `src/utils/contants.ts`
 - Export/Import (backup) lives in `src/utils/backup.ts` using a versioned JSON schema (`BackupData` in `src/types/backup.ts`). Bump `CURRENT_FORMAT_VERSION` and update `validateBackup` when changing the shape.
 - Root layout (`app/_layout.tsx`) wraps the app in `KeyboardProvider`, `SafeAreaProvider`, `ActionSheetProvider`, and a custom `ToastProvider` (`@/components/shared/Toast`) — use these instead of installing alternatives
+
+## Releases and Privacy
+
+- Adding or upgrading a native module needs a new store build **and** a higher `version` in `app.json`. `runtimeVersion` follows the app version, so without the bump an OTA update can reach builds that lack the module
+- Any change to what data leaves the device must update the privacy policy in the same release, in both `app/privacy-policy.tsx` and `docs/privacy.html`. Use the `check-privacy-policy` skill
+- Never send book titles, authors, tags, or insight content to analytics
 
 ## Testing
 
@@ -129,9 +158,9 @@ docs/                 # Product guidelines and roadmap
 
 After completing a feature:
 
-- use the **guidelines-verifier** subagent to check changes against product guidelines (`docs/guidelines.md`)
+- check the changes against the principles and the milestone's "Done when" list in `docs/development-plan.md`
 - make sure that formatting and linting is fixed
-- use the **test-writer** subagent to run related tests and write new tests for the feature
+- write tests for the feature and run the related ones
 
 ### Stack
 
@@ -139,7 +168,7 @@ After completing a feature:
 - **Component testing:** `@testing-library/react-native` v14 (`render`, `fireEvent`, `act`, `renderHook` are async — always `await` them)
 - **Config:** Jest config in `package.json`, setup file at `jest.setup.ts`
 - NativeWind JSX transform is disabled in test env (see `babel.config.js`)
-- Test patterns, conventions, and examples are documented in `.claude/agents/test-writer.md`
+- Tests live in `__tests__/` next to the code they cover; follow the existing ones and use the factories in `src/test-utils/factories.ts`
 
 ### E2E (Maestro)
 

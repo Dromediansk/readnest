@@ -3,7 +3,9 @@ env:
   BOOK_TITLE: ${BOOK_TITLE || "Second Book"}
   BOOK_AUTHOR: ${BOOK_AUTHOR || "Another Author"}
 ---
+# Starts and ends on Shelf.
 - tapOn: "Add a new book"
+- tapOn: "Enter details by hand"
 - tapOn:
     id: "book-title-input"
 - inputText: ${BOOK_TITLE}

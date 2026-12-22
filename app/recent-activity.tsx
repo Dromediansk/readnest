@@ -13,7 +13,6 @@ import {
 } from "@/utils/helpers";
 import { TIMELINE_DAYS } from "@/utils/contants";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { TimelineHeader } from "@/components/TimelineHeader";
 
 type TimelineEvent = {
   id: string;
@@ -57,7 +56,7 @@ const buildTimelineEvents = (
   );
 };
 
-export const TimelineScreen = () => {
+export const RecentActivityScreen = () => {
   const { books, hasHydrated: booksHydrated } = useBooksStore();
   const { insights, hasHydrated: insightsHydrated } = useInsightsStore();
 
@@ -79,16 +78,14 @@ export const TimelineScreen = () => {
     return (
       <View className="flex-1 items-center justify-center px-screen">
         <Text className="text-sm font-sans text-text-muted">
-          Preparing your timeline…
+          Loading your activity…
         </Text>
       </View>
     );
   }
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-surface-screen">
-      <TimelineHeader />
-
+    <SafeAreaView edges={["bottom"]} className="flex-1 bg-surface-screen">
       <View className="px-4">
         <Text className="mt-5 mb-3 text-base font-sansSemibold text-text">
           Activity in the last {TIMELINE_DAYS} days
@@ -105,7 +102,7 @@ export const TimelineScreen = () => {
 
           const description =
             item.type === "insight"
-              ? `You wrote an insight • ${item.bookTitle}`
+              ? `You saved an idea • ${item.bookTitle}`
               : `You finished a book • ${item.bookTitle}`;
 
           return (
@@ -138,7 +135,7 @@ export const TimelineScreen = () => {
                 No activity yet.
               </Text>
               <Text className="mt-1 text-sm font-sans text-text-subtle">
-                Add a book or write an insight to start your timeline.
+                Add a book or save an idea to see it here.
               </Text>
             </View>
           ) : events.length === 0 ? (
@@ -147,7 +144,7 @@ export const TimelineScreen = () => {
                 No recent activity to show.
               </Text>
               <Text className="mt-1 text-sm font-sans text-text-subtle">
-                Write an insight or finish a book to see updates here.
+                Save an idea or finish a book to see it here.
               </Text>
             </View>
           ) : (
@@ -159,4 +156,4 @@ export const TimelineScreen = () => {
   );
 };
 
-export default TimelineScreen;
+export default RecentActivityScreen;

@@ -4,6 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { cssInterop } from "nativewind";
 
 import type { Book } from "@/types/book";
+import { BookCover } from "@/components/books/BookCover";
+import { getKnownAuthor } from "@/utils/helpers";
 
 const TailwindIonicons = cssInterop(Ionicons, {
   className: "style",
@@ -14,6 +16,7 @@ type BookCardProps = {
 };
 
 export const BookCard = ({ book }: BookCardProps) => {
+  const author = getKnownAuthor(book);
   const insightsCount = book.insightIds?.length ?? 0;
 
   return (
@@ -22,11 +25,12 @@ export const BookCard = ({ book }: BookCardProps) => {
       onPress={() =>
         router.push({ pathname: "/books/[id]", params: { id: book.id } })
       }
-      className="rounded-card border border-border bg-surface px-card py-card"
+      className="rounded-card border border-border bg-surface p-3"
       accessibilityRole="button"
       accessibilityLabel={`View details for ${book.title}`}
     >
-      <View className="flex-row items-start justify-between gap-3">
+      <View className="flex-row items-center gap-4">
+        <BookCover book={book} size="small" />
         <View className="flex-1">
           <Text
             className="text-base font-sansSemibold text-text"
@@ -34,34 +38,27 @@ export const BookCard = ({ book }: BookCardProps) => {
           >
             {book.title}
           </Text>
-          <Text
-            className="mt-2 text-sm font-sans text-text-muted"
-            numberOfLines={1}
-          >
-            {book.author}
-          </Text>
+          {author ? (
+            <Text
+              className="mt-1 text-sm font-sans text-text-muted"
+              numberOfLines={1}
+            >
+              {author}
+            </Text>
+          ) : null}
         </View>
 
-        <View className="items-end justify-center">
-          <Text
-            className="text-md font-sans text-text-subtle"
-            numberOfLines={1}
-          >
-            {book.genre}
+        <View className="flex-row items-center gap-1">
+          <TailwindIonicons
+            name="bulb-outline"
+            size={14}
+            className="text-text-subtle"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
+          <Text className="text-sm font-sans text-text-muted">
+            {insightsCount}
           </Text>
-
-          <View className="mt-2 flex-row items-center gap-1">
-            <TailwindIonicons
-              name="bulb-outline"
-              size={14}
-              className="text-text-subtle"
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
-            <Text className="text-sm font-sans text-text-muted">
-              {insightsCount}
-            </Text>
-          </View>
         </View>
       </View>
     </Pressable>

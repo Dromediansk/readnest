@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "app": "readnest",
+    "formatVersion": 1,
+    "exportedAt": "2025-12-01T00:00:00.000Z",
+    "appVersion": "1.0.0",
+    "bookCount": 2,
+    "insightCount": 7
+  },
+  "books": [
+    {
+      "id": "book-1",
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "genre": "Self-Help",
+      "status": "finished",
+      "createdAt": "2025-01-01T08:00:00.000Z",
+      "updatedAt": "2025-06-01T08:00:00.000Z",
+      "finishedAt": "2025-06-01T08:00:00.000Z",
+      "insightIds": ["insight-1", "insight-2", "insight-3", "insight-4"]
+    },
+    {
+      "id": "book-2",
+      "title": "Deep Work",
+      "author": "Cal Newport",
+      "genre": "Self-Help",
+      "status": "reading",
+      "createdAt": "2025-01-01T08:00:00.000Z",
+      "updatedAt": "2025-06-01T08:00:00.000Z",
+      "finishedAt": null,
+      "insightIds": ["insight-5", "insight-6", "insight-7"]
+    }
+  ],
+  "insights": [
+    {
+      "id": "insight-7",
+      "bookId": "book-2",
+      "content": "Idea number 7",
+      "tags": ["habits"],
+      "createdAt": "2025-02-07T10:00:00.000Z"
+    },
+    {
+      "id": "insight-6",
+      "bookId": "book-2",
+      "content": "Idea number 6",
+      "tags": [],
+      "createdAt": "2025-02-06T10:00:00.000Z"
+    },
+    {
+      "id": "insight-5",
+      "bookId": "book-2",
+      "content": "Idea number 5",
+      "tags": ["habits"],
+      "createdAt": "2025-02-05T10:00:00.000Z"
+    },
+    {
+      "id": "insight-4",
+      "bookId": "book-1",
+      "content": "Idea number 4",
+      "tags": [],
+      "createdAt": "2025-02-04T10:00:00.000Z"
+    },
+    {
+      "id": "insight-3",
+      "bookId": "book-1",
+      "content": "Idea number 3",
+      "tags": ["habits"],
+      "createdAt": "2025-02-03T10:00:00.000Z"
+    },
+    {
+      "id": "insight-2",
+      "bookId": "book-1",
+      "content": "Idea number 2",
+      "tags": [],
+      "createdAt": "2025-02-02T10:00:00.000Z"
+    },
+    {
+      "id": "insight-1",
+      "bookId": "book-1",
+      "content": "Idea number 1",
+      "tags": ["habits"],
+      "createdAt": "2025-02-01T10:00:00.000Z"
+    }
+  ]
+}

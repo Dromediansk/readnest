@@ -49,7 +49,8 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const DEFAULT_DURATION_MS = 5500;
 const ANIMATION_MS = 180;
-const TOP_OFFSET = 8;
+// Clears the tab bar and the add button on a book page, so neither is covered.
+const BOTTOM_OFFSET = 96;
 
 export const useToast = (): ToastContextValue => {
   const value = useContext(ToastContext);
@@ -62,7 +63,7 @@ export const useToast = (): ToastContextValue => {
 const Toast = ({ toast, onDismiss }: ToastProps) => {
   const insets = useSafeAreaInsets();
 
-  const [translateY] = useState(() => new Animated.Value(-16));
+  const [translateY] = useState(() => new Animated.Value(16));
   const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -92,7 +93,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
           useNativeDriver: true,
         }),
         Animated.timing(translateY, {
-          toValue: -16,
+          toValue: 16,
           duration: ANIMATION_MS,
           easing: Easing.in(Easing.cubic),
           useNativeDriver: true,
@@ -120,7 +121,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
     position: "absolute",
     left: 16,
     right: 16,
-    top: (insets.top ?? 0) + TOP_OFFSET,
+    bottom: (insets.bottom ?? 0) + BOTTOM_OFFSET,
     transform: [{ translateY }],
     opacity,
   };
@@ -144,7 +145,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
       pointerEvents="box-none"
       className="absolute left-0 right-0 top-0 bottom-0"
     >
-      <Animated.View style={containerStyle}>
+      <Animated.View testID="toast-container" style={containerStyle}>
         <Pressable
           onPress={handlePress}
           className="rounded-card px-card py-4"

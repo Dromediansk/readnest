@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Readnest Product Direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --line: #e2e8f0;
+    --brand: #059669;
+    --brand-ink: #065f46;
+    --brand-soft: #ecfdf5;
+    --accent: #b45309;
+    --accent-soft: #fef3c7;
+    --danger: #be123c;
+    --danger-soft: #ffe4e6;
+    --info-soft: #e0f2fe;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f0e;
+      --paper: #121816;
+      --ink: #e7ece9;
+      --muted: #a3b1ab;
+      --subtle: #7f8d87;
+      --line: #23302b;
+      --brand: #34d399;
+      --brand-ink: #a7f3d0;
+      --brand-soft: #0f2a21;
+      --accent: #fbbf24;
+      --accent-soft: #2a2110;
+      --danger: #fb7185;
+      --danger-soft: #2b1219;
+      --info-soft: #0c2230;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f0e; --paper: #121816; --ink: #e7ece9; --muted: #a3b1ab; --subtle: #7f8d87;
+    --line: #23302b; --brand: #34d399; --brand-ink: #a7f3d0; --brand-soft: #0f2a21;
+    --accent: #fbbf24; --accent-soft: #2a2110; --danger: #fb7185; --danger-soft: #2b1219;
+    --info-soft: #0c2230; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 "Montserrat", system-ui, sans-serif;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; }
+  h3 { font-size: 21px; font-weight: 600; }
+  p { margin: 0 0 14px; }
+  a { color: var(--brand); }
+  strong { font-weight: 600; }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+
+  /* Hero */
+  header.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brand); font-weight: 600; margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 700; max-width: 14ch; }
+  .hero h1 em { font-style: italic; font-weight: 400; color: var(--brand); }
+  .hero .lede { font-size: 19px; color: var(--muted); max-width: 62ch; margin-top: 24px; }
+  .meta { margin-top: 28px; display: flex; gap: 10px 22px; flex-wrap: wrap; font-size: 13px; color: var(--subtle); }
+
+  /* TOC */
+  nav.toc { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 24px; counter-reset: ch; }
+  nav.toc li { counter-increment: ch; margin: 0; }
+  nav.toc a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav.toc a::before { content: counter(ch, upper-roman) "."; display: inline-block; width: 34px; color: var(--brand); font-family: "Fraunces", serif; }
+  nav.toc a:hover { color: var(--ink); }
+
+  section.chapter { padding: 64px 0; border-bottom: 1px solid var(--line); }
+  .ch-num { font-family: "Fraunces", serif; font-style: italic; color: var(--brand); font-size: 15px; margin-bottom: 8px; }
+  .ch-intro { font-size: 18px; color: var(--muted); max-width: 66ch; margin: 16px 0 32px; }
+
+  .callout {
+    background: var(--brand-soft); border-left: 3px solid var(--brand);
+    padding: 18px 22px; border-radius: 0 12px 12px 0; margin: 24px 0;
+  }
+  .callout.warn { background: var(--accent-soft); border-color: var(--accent); }
+  .callout p:last-child { margin: 0; }
+
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .card h3 { margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .card p:last-child { margin: 0; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); margin-bottom: 10px; }
+  .tag.amber { background: var(--accent-soft); color: var(--accent); }
+  .tag.rose { background: var(--danger-soft); color: var(--danger); }
+
+  /* Loop diagram */
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 32px 0 8px; position: relative; }
+  .loop .step { padding: 20px 16px; text-align: center; position: relative; }
+  .loop .step + .step::before {
+    content: "→"; position: absolute; left: -8px; top: 34px; color: var(--brand); font-size: 20px;
+  }
+  .loop .dot { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; background: var(--brand-soft); color: var(--brand); font-family: "Fraunces", serif; font-size: 22px; font-weight: 700; border: 1px solid var(--brand); }
+  .loop h4 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .loop p { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .loop-return { text-align: center; font-size: 13px; color: var(--subtle); font-style: italic; }
+  @media (max-width: 680px) {
+    .loop { grid-template-columns: 1fr 1fr; }
+    .loop .step + .step::before { display: none; }
+  }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); font-weight: 600; background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  td.us { background: var(--brand-soft); font-weight: 500; }
+  .yes { color: var(--brand); font-weight: 600; }
+  .no { color: var(--subtle); }
+
+  /* Phone mockups */
+  .phones { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; margin: 36px 0 12px; }
+  .phone {
+    width: 260px; border-radius: 38px; padding: 12px; background: #0f172a;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+  }
+  .screen { border-radius: 28px; background: #f3f4f6; overflow: hidden; height: 520px; display: flex; flex-direction: column; color: #0f172a; font-family: "Montserrat", sans-serif; }
+  .sbar { height: 30px; font-size: 11px; display: flex; justify-content: space-between; padding: 8px 20px 0; font-weight: 600; }
+  .scontent { flex: 1; padding: 6px 14px; overflow: hidden; }
+  .s-h { font-size: 11px; color: #64748b; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .s-title { font-family: "Fraunces", serif; font-size: 22px; font-weight: 700; margin: 2px 0 12px; }
+  .s-card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+  .s-quote { font-family: "Fraunces", serif; font-size: 14.5px; line-height: 1.45; font-style: italic; }
+  .s-src { font-size: 10.5px; color: #64748b; margin-top: 8px; }
+  .s-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .s-pill { white-space: nowrap; font-size: 10px; font-weight: 600; padding: 5px 9px; border-radius: 999px; background: #ecfdf5; color: #047857; }
+  .s-pill.ghost { background: #f1f5f9; color: #475569; }
+  .s-prog { height: 6px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .s-prog i { display: block; height: 100%; width: 62%; background: #059669; }
+  .s-row { display: flex; gap: 10px; align-items: center; }
+  .s-cover { width: 34px; height: 50px; border-radius: 4px; background: linear-gradient(135deg, #065f46, #10b981); flex: none; }
+  .s-cover.b { background: linear-gradient(135deg, #7c2d12, #f59e0b); }
+  .s-small { font-size: 11px; color: #64748b; }
+  .s-bold { font-size: 13px; font-weight: 700; }
+  .tabbar { height: 62px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-around; font-size: 9.5px; color: #94a3b8; font-weight: 600; }
+  .tabbar span.on { color: #059669; }
+  .fab { width: 46px; height: 46px; border-radius: 50%; background: #059669; color: #fff; display: grid; place-items: center; font-size: 26px; margin-top: -26px; box-shadow: 0 6px 16px rgba(5,150,105,.4); }
+  .ask { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; font-size: 12px; color: #64748b; margin-bottom: 12px; }
+  .bubble { background: #fff; border-radius: 14px; padding: 12px; font-size: 12px; line-height: 1.5; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+  .bubble.me { background: #059669; color: #fff; border: 0; margin-left: 40px; }
+  .cite { display: inline-block; font-size: 9.5px; background: #ecfdf5; color: #047857; padding: 2px 6px; border-radius: 6px; margin: 4px 4px 0 0; font-weight: 600; }
+  .caption { text-align: center; font-size: 13px; color: var(--subtle); margin-top: 10px; }
+
+  /* Roadmap */
+  .road { position: relative; margin-top: 24px; }
+  .road::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .ms { position: relative; padding-left: 48px; margin-bottom: 30px; }
+  .ms::before { content: ""; position: absolute; left: 5px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 3px solid var(--brand); }
+  .ms .when { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+  .ms h3 { margin: 4px 0 6px; }
+  .ms .goal { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+  .ms ul { font-size: 15px; }
+
+  /* Kill list */
+  .kill li { list-style: none; margin-left: -20px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .kill li:last-child { border: 0; }
+  .kill s { color: var(--subtle); }
+  .kill b { color: var(--brand); font-weight: 600; }
+
+  /* KPI */
+  .kpi { text-align: left; }
+  .kpi .v { font-family: "Fraunces", serif; font-size: 34px; font-weight: 700; color: var(--brand); line-height: 1.1; }
+  .kpi .l { font-size: 13px; font-weight: 600; margin: 4px 0 6px; }
+  .kpi p { font-size: 13.5px; }
+
+  .bet { counter-increment: bet; }
+  .bets { counter-reset: bet; }
+  .bet .n::before { content: counter(bet, decimal-leading-zero); font-family: "Fraunces", serif; font-size: 40px; font-weight: 700; color: var(--brand); opacity: .35; display: block; line-height: 1; margin-bottom: 6px; }
+
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  pre { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+
+  /* Small phones & flow strips */
+  .phone.sm { width: 188px; border-radius: 30px; padding: 9px; }
+  .phone.sm .screen { height: 380px; border-radius: 22px; }
+  .phone.sm .s-title { font-size: 16px; }
+  .phone.sm .tabbar { height: 48px; font-size: 8px; }
+  .phone.sm .fab { width: 36px; height: 36px; font-size: 20px; margin-top: -18px; }
+  .flow-strip { display: flex; align-items: center; gap: 12px; overflow-x: auto; padding: 12px 4px 20px; margin: 20px 0 4px; }
+  .flow-strip > div { flex: none; }
+  .flow-arrow { color: var(--brand); font-size: 24px; font-weight: 700; }
+  .step-no { text-align: center; font-size: 12px; font-weight: 700; color: var(--brand); margin-top: 10px; }
+  .step-no span { display: block; font-weight: 500; color: var(--subtle); }
+
+  /* Before/after compare */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; }
+  @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 14px; }
+  .chip { font-size: 12.5px; padding: 6px 11px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
+  .chip.hot { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+  .chip.bad { background: var(--danger-soft); border-color: transparent; color: var(--danger); font-weight: 600; }
+  .steps .arr { color: var(--subtle); font-size: 13px; }
+  .big { font-family: "Fraunces", serif; font-size: 40px; font-weight: 700; line-height: 1; }
+  .big small { font-family: "Montserrat", sans-serif; font-size: 13px; font-weight: 500; color: var(--subtle); margin-left: 6px; }
+  .big.bad { color: var(--danger); }
+  .big.good { color: var(--brand); }
+
+  /* SVG diagrams */
+  .figure { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 28px 0; box-shadow: var(--shadow); }
+  .figure figcaption { font-size: 13px; color: var(--subtle); margin-top: 10px; }
+  .figure h4 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+  .dg { width: 100%; height: auto; display: block; }
+  .dg text { fill: var(--subtle); font: 500 12px "Montserrat", sans-serif; }
+  .dg .t-ink { fill: var(--ink); font-weight: 700; font-size: 13px; }
+  .dg .t-sm { font-size: 11px; }
+  .dg .t-brand { fill: var(--brand); font-weight: 700; }
+  .dg .t-amber { fill: var(--accent); font-weight: 700; }
+  .dg .t-bad { fill: var(--danger); font-weight: 700; }
+  .dg .ax { stroke: var(--line); stroke-width: 1; }
+  .dg .c-bad { stroke: var(--danger); fill: none; stroke-width: 2.5; stroke-dasharray: 6 5; }
+  .dg .c-good { stroke: var(--brand); fill: none; stroke-width: 3; stroke-linejoin: round; }
+  .dg .c-fill { fill: var(--brand-soft); stroke: none; }
+  .dg .dot-b { fill: var(--brand); }
+  .dg .box { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+  .dg .box-brand { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 1.5; }
+  .dg .box-amber { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .dg .box-bad { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .dg .device { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 8 6; }
+  .dg .ln { stroke: var(--subtle); stroke-width: 1.6; fill: none; }
+  .dg .ln-b { stroke: var(--brand); stroke-width: 1.8; fill: none; }
+  .dg .ln-a { stroke: var(--accent); stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; }
+  .dg .ah { fill: var(--subtle); }
+  .dg .ah-b { fill: var(--brand); }
+  .dg .ah-a { fill: var(--accent); }
+
+  /* Nav compare */
+  .navbars { display: grid; gap: 14px; margin: 8px 0 28px; }
+  .navbar { display: flex; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+  .navbar .lbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); width: 80px; flex: none; }
+  .navbar .it { flex: 1; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 8px 4px; border-radius: 10px; }
+  .navbar .it.on { background: var(--brand-soft); color: var(--brand-ink); }
+  .navbar .it.plus { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 22px; padding: 0; }
+
+  /* Gantt */
+  /* Stages */
+  .stages { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; margin-top: 20px; }
+  .stage { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .stage.hot { border: 2px solid var(--brand); }
+  .stage .when { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+  .stage h3 { margin: 6px 0 8px; }
+  .stage p { color: var(--muted); font-size: 14.5px; flex: 1; }
+  .gate { font-size: 12.5px; background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+  .gate b { color: var(--accent); display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .stage-arrow { align-self: center; color: var(--brand); font-size: 24px; font-weight: 700; }
+  .fallback { margin-top: 14px; padding: 14px 18px; border: 1.5px dashed var(--danger); border-radius: 12px; color: var(--muted); font-size: 14.5px; }
+  .fallback b { color: var(--danger); }
+  @media (max-width: 820px) { .stages { grid-template-columns: 1fr; } .stage-arrow { justify-self: center; transform: rotate(90deg); } }
+
+  .gantt { display: grid; grid-template-columns: 150px repeat(13, minmax(38px, 1fr)); min-width: 720px; font-size: 12px; }
+  .gantt .mh { padding: 10px 4px; text-align: center; color: var(--subtle); font-weight: 600; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .gantt .rl { padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .gantt .rl small { display: block; font-weight: 500; color: var(--subtle); }
+  .gantt .bar { margin: 12px 3px; border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 600; color: #fff; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gantt .b1 { background: #64748b; } .gantt .b2 { background: #0d9488; } .gantt .b3 { background: #059669; } .gantt .b4 { background: #b45309; } .gantt .b5 { background: #7c3aed; } .gantt .b6 { background: #db2777; opacity: .85; }
+  .gantt .stg { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand); }
+  .gantt .stg.hot { background: var(--brand); color: #fff; }
+  .gantt .ms-dot { align-self: center; justify-self: center; width: 16px; height: 16px; background: #b45309; transform: rotate(45deg); border-radius: 3px; }
+  .gantt .gl { border-bottom: 1px solid var(--line); }
+
+  footer { padding: 48px 0 72px; color: var(--subtle); font-size: 13px; }
+  .theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 10; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: 600 12px "Montserrat", sans-serif; cursor: pointer; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">◐ Theme</button>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Readnest · Product direction · November 2026</div>
+    <h1>Remember <em>what you read.</em></h1>
+    <p class="lede">
+      Readnest today is a well-built book tracker with a notes field. That market is taken.
+      This document proposes a sharper bet: turn Readnest into an <strong>AI-native memory for everything you read</strong>. Capture
+      takes seconds, ideas come back at the right moment, you can ask questions of your own
+      reading, and you can see which ideas from a book thousands of other readers actually used.
+    </p>
+    <div class="callout" style="max-width:720px;margin-top:28px">
+      <p><strong>Why not just use ChatGPT?</strong> ChatGPT waits to be asked. Readnest captures from
+      a paper book in 5 seconds and brings your ideas back on its own. Honestly, that can be copied, so
+      <a href="#moat">Chapter IV</a> sets out how we'd earn a real moat, and when to stop if we don't.</p>
+    </div>
+    <div class="meta">
+      <span>Author: Product</span>
+      <span>Status: Proposal for discussion</span>
+      <span>Horizon: 12–18 months</span>
+      <span>Supersedes: <code>docs/roadmap.md</code> phases 2–4</span>
+      <span>Revision 3: cloud AI, staged plan, open source</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="wrap">
+    <ol>
+      <li><a href="#diagnosis">The honest diagnosis</a></li>
+      <li><a href="#thesis">The new thesis</a></li>
+      <li><a href="#landscape">Competitive landscape</a></li>
+      <li><a href="#moat">No moat at launch: how we earn one</a></li>
+      <li><a href="#bets">Six big bets</a></li>
+      <li><a href="#experience">The new experience</a></li>
+      <li><a href="#ai">AI architecture & trust</a></li>
+      <li><a href="#kill">What we kill</a></li>
+      <li><a href="#business">Business model</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#metrics">Metrics that matter</a></li>
+      <li><a href="#risks">Risks & open questions</a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- I -->
+<section class="chapter" id="diagnosis">
+  <div class="wrap">
+    <div class="ch-num">Chapter I</div>
+    <h2>The honest diagnosis</h2>
+    <p class="ch-intro">
+      The engineering is strong: strict TypeScript, a versioned backup schema, accessibility,
+      no data leaving the phone. The product, though, is a generic book tracker with a text box
+      attached. Nobody switches apps for that.
+    </p>
+
+    <div class="grid g2">
+      <div class="card">
+        <span class="tag rose">Problem</span>
+        <h3>Typing is where the habit dies</h3>
+        <p>Every book is entered by hand: title, author, and a genre picked from a list of 32. Every insight is
+        typed on a phone while the reader holds a physical book. The app's best feature is
+        stuck behind its slowest step.</p>
+      </div>
+      <div class="card">
+        <span class="tag rose">Problem</span>
+        <h3>Nothing ever comes back</h3>
+        <p>Insights go in and stay there. The vision says "revisit later for growth", but nothing
+        brings an idea back to the reader. A note that never comes back might as well not have been written.</p>
+      </div>
+      <div class="card">
+        <span class="tag rose">Problem</span>
+        <h3>Data dies with the phone</h3>
+        <p>Years of reflections sit in AsyncStorage. Backup is a manual JSON export that most people
+        will never run. The users who value their notes most are the ones most exposed to losing them.</p>
+      </div>
+      <div class="card">
+        <span class="tag rose">Problem</span>
+        <h3>Weaker than both neighbours</h3>
+        <p>StoryGraph does tracking better. Readwise does recall better. Readnest sits between them
+        and wins neither. "Private" is a good reason to trust an app, but it doesn't give anyone
+        a reason to open it.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="card">
+        <span class="tag rose">Today</span>
+        <h3>Saving one quote from a paper book</h3>
+        <div class="steps">
+          <span class="chip">Open app</span><span class="arr">→</span>
+          <span class="chip">Find book</span><span class="arr">→</span>
+          <span class="chip">Open detail</span><span class="arr">→</span>
+          <span class="chip">Add insight</span><span class="arr">→</span>
+          <span class="chip bad">Type 3 lines on phone keyboard</span><span class="arr">→</span>
+          <span class="chip">Type tags</span><span class="arr">→</span>
+          <span class="chip">Save</span>
+        </div>
+        <div class="big bad">~90 s<small>7 steps · both hands · put the book down</small></div>
+      </div>
+      <div class="card" style="border:2px solid var(--brand)">
+        <span class="tag">Proposed</span>
+        <h3>The same quote, done the new way</h3>
+        <div class="steps">
+          <span class="chip hot">Tap ＋ / widget / Siri</span><span class="arr">→</span>
+          <span class="chip hot">Swipe finger over the passage</span><span class="arr">→</span>
+          <span class="chip">Saved ✓</span>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted)">The current book is chosen automatically and themes are suggested. The page number is read from the photo.</p>
+        <div class="big good">~5 s<small>2 steps · one hand · keep reading</small></div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>The core insight:</strong> people don't want to <em>track</em> books. They want to
+      <em>be changed</em> by them, and most of what they read is forgotten within weeks.
+      Readnest should fight forgetting, not just keep a list of books.</p>
+    </div>
+  </div>
+</section>
+
+<!-- II -->
+<section class="chapter" id="thesis">
+  <div class="wrap">
+    <div class="ch-num">Chapter II</div>
+    <h2>The new thesis</h2>
+    <p class="ch-intro">
+      <strong>Readnest is the memory for your reading.</strong> It catches ideas as fast as
+      you can point a camera or say a sentence. It brings them back before you forget. It links them
+      across books, lets you talk to everything you've read, and shows what other readers actually
+      did with the same book.
+    </p>
+
+    <div class="loop" role="img" aria-label="Product loop: Capture, Connect, Resurface, Apply">
+      <div class="step"><div class="dot">1</div><h4>Capture</h4><p>Scan a page, speak a thought, import highlights. Under 5 seconds.</p></div>
+      <div class="step"><div class="dot">2</div><h4>Connect</h4><p>AI finds themes and links ideas across your books and other readers'.</p></div>
+      <div class="step"><div class="dot">3</div><h4>Resurface</h4><p>A daily review, widgets and a weekly digest bring ideas back on a schedule.</p></div>
+      <div class="step"><div class="dot">4</div><h4>Apply</h4><p>Turn an idea into an experiment, a question, or a decision, then reflect on it.</p></div>
+    </div>
+    <p class="loop-return">↺ Ideas you apply become new captures. The library gets more useful the longer you use it.</p>
+
+    <figure class="figure" style="margin-top:36px">
+      <h4>Why resurfacing is the core of the product: the forgetting curve</h4>
+      <svg class="dg" viewBox="0 0 660 290" role="img" aria-label="Chart: without review, recall of an idea falls to about 20 percent within a month. With four short reviews on days 1, 3, 7 and 16, recall stays above 80 percent.">
+        <!-- grid -->
+        <line class="ax" x1="50" y1="20" x2="620" y2="20" />
+        <line class="ax" x1="50" y1="120" x2="620" y2="120" />
+        <line class="ax" x1="50" y1="220" x2="620" y2="220" />
+        <text x="40" y="24" text-anchor="end">100%</text>
+        <text x="40" y="124" text-anchor="end">50%</text>
+        <text x="40" y="224" text-anchor="end">0%</text>
+        <text x="50" y="242" text-anchor="middle">Day 0</text>
+        <text x="183" y="242" text-anchor="middle">7</text>
+        <text x="316" y="242" text-anchor="middle">14</text>
+        <text x="449" y="242" text-anchor="middle">21</text>
+        <text x="620" y="242" text-anchor="middle">30</text>
+        <!-- with review -->
+        <path class="c-fill" d="M50 20 Q58 40 69 49 L69 20 Q88 38 107 50 L107 20 Q145 36 183 44 L183 20 Q270 32 354 40 L354 20 Q490 28 620 36 L620 220 L50 220 Z" opacity=".55" />
+        <path class="c-good" d="M50 20 Q58 40 69 49 L69 20 Q88 38 107 50 L107 20 Q145 36 183 44 L183 20 Q270 32 354 40 L354 20 Q490 28 620 36" />
+        <circle class="dot-b" cx="69" cy="20" r="4.5" /><circle class="dot-b" cx="107" cy="20" r="4.5" />
+        <circle class="dot-b" cx="183" cy="20" r="4.5" /><circle class="dot-b" cx="354" cy="20" r="4.5" />
+        <!-- no review -->
+        <polyline class="c-bad" points="50,20 69,49 88,73 107,92 145,121 183,141 240,158 335,172 430,177 620,180" />
+        <!-- labels -->
+        <text class="t-bad" x="470" y="200">Without Readnest · ~20%</text>
+        <text class="t-brand" x="400" y="64">With Daily Nest · &gt;80%</text>
+        <text class="t-sm" x="190" y="12">● 30-second review (day 1, 3, 7, 16)</text>
+        <text x="50" y="272" class="t-sm">Illustrative, based on the Ebbinghaus forgetting curve and spaced-repetition research. Not Readnest data.</text>
+      </svg>
+      <figcaption>Each review takes about 30 seconds and pushes the next one further out. Four reviews in a month can make the difference between keeping an idea and losing it.</figcaption>
+    </figure>
+
+    <div class="grid g3" style="margin-top:32px">
+      <div class="card"><span class="tag">Who</span><h3>The deliberate reader</h3><p>Reads 10–40 non-fiction books a year, often on paper, underlines, and wishes they remembered more. Already pays for one or two productivity apps.</p></div>
+      <div class="card"><span class="tag">Positioning</span><h3>Readwise for paper books, built for acting on ideas</h3><p>Readwise is built around Kindle highlights. Readnest works with any book and goes past remembering to applying, backed by what readers actually did with each book.</p></div>
+      <div class="card"><span class="tag">Promise</span><h3>"Remember what you read."</h3><p>Four words for the store, the icon caption and the onboarding. Every feature has to make that promise more true.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- III -->
+<section class="chapter" id="landscape">
+  <div class="wrap">
+    <div class="ch-num">Chapter III</div>
+    <h2>Competitive landscape</h2>
+    <p class="ch-intro">No one combines fast capture from paper books, active recall and a loop for acting on ideas.
+    That gap is where Readnest should sit. (Competitor features are as of late 2026 to our best
+    knowledge; verify before marketing claims.)</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>Goodreads</th><th>StoryGraph</th><th>Readwise</th><th>Notion / Obsidian</th><th>ChatGPT / Claude</th><th>Readnest (target)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Core job</strong></td><td>Social shelf</td><td>Tracking + recs</td><td>Highlight recall</td><td>General notes</td><td>Answer anything</td><td class="us">Reading memory</td></tr>
+          <tr><td>Paper-book capture</td><td class="no">—</td><td class="no">—</td><td>OCR (secondary)</td><td class="no">Manual</td><td>Photo, unstructured</td><td class="us">Scan · voice · first-class</td></tr>
+          <tr><td>Resurfacing</td><td class="no">—</td><td class="no">—</td><td class="yes">Daily review</td><td class="no">—</td><td class="no">— (waits to be asked)</td><td class="us">Daily review + apply loop</td></tr>
+          <tr><td>Ask your library (AI)</td><td class="no">—</td><td class="no">Limited</td><td>Cloud AI</td><td>Plugins / cloud</td><td class="yes">Strong, uncited</td><td class="us">Best models, cited to your notes</td></tr>
+          <tr><td>What other readers did</td><td>Ratings</td><td>Moods, ratings</td><td>Popular highlights</td><td class="no">—</td><td class="no">—</td><td class="us">Ideas readers applied (Idea Map)</td></tr>
+          <tr><td>Setup effort</td><td>Low</td><td>Low</td><td>Medium</td><td>High</td><td>Low, but you organise it</td><td class="us">Near zero</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><strong>Strategic choice:</strong> we stop competing with StoryGraph on tracking.
+      Tracking becomes background plumbing that powers the memory features. We go straight at
+      Readwise's job, done better for paper books, and add what nobody has: data on which ideas readers act on.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MOAT -->
+<section class="chapter" id="moat">
+  <div class="wrap">
+    <div class="ch-num">Chapter IV</div>
+    <h2>No moat at launch: how we earn one</h2>
+    <p class="ch-intro">Readnest has no moat today, and no new app does. Every defence worth having
+    (network data, a daily habit, personal history) needs users first. Everything we ship can
+    be copied from day one, and a paywall before the app is clearly better than the free
+    alternative just sends people to that alternative. So year one isn't about defensibility.
+    It's about winning a small group of loyal readers before anyone bothers to copy us.</p>
+
+    <h3>Who would actually copy us?</h3>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card">
+        <span class="tag amber">Our real price competitor</span>
+        <h3>The reader's own routine</h3>
+        <p>Very few readers will build and maintain an app, even with AI. What they <em>will</em> do
+        is use ChatGPT plus a notes app. It's free, so it's what our app has to beat before we
+        can charge anything.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Low–medium threat</span>
+        <h3>An indie clone</h3>
+        <p>Another developer can rebuild the app in weeks, but they also start with zero users.
+        A clone only matters if it reaches readers faster than we do. That makes this a race
+        to reach readers, not a code problem.</p>
+      </div>
+      <div class="card">
+        <span class="tag rose">High threat, at every stage</span>
+        <h3>An incumbent</h3>
+        <p>Readwise improving its paper-book capture, or a general AI assistant adding reminders.
+        They already have users. Our only answer is to be clearly better for one specific
+        reader before they notice.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:40px">Three stages, each with a gate</h3>
+    <p style="color:var(--muted);margin-top:8px">We move to the next stage only when the gate is met.
+    If the first gate isn't met within about 12 months, we take the fallback, and finding that out
+    cheaply counts as a good outcome.</p>
+
+    <div class="stages">
+      <div class="stage">
+        <div class="when">Stage 1 · months 0–6</div>
+        <h3>Useful alone</h3>
+        <p>Beat the free ChatGPT-plus-notes routine for a single reader: 5-second capture from a
+        paper book, and ideas that come back on their own. No network, no Idea Map, no paywall. The app is open-source from launch.</p>
+        <div class="gate"><b>Gate 1</b> ~500 early readers · D30 retention ≥ 25% · 40% of weekly actives use the Daily Nest 3+ days a week</div>
+      </div>
+      <div class="stage-arrow">→</div>
+      <div class="stage">
+        <div class="when">Stage 2 · months 6–12</div>
+        <h3>Concentrate</h3>
+        <p>Pick 30–50 non-fiction titles and one or two communities. Partner with 2–3 authors or book
+        creators on official companions for their books, which brings readers we couldn't reach
+        alone. Start collecting opt-in Idea Map signals.</p>
+        <div class="gate"><b>Gate 2</b> 30 books with ≥ 20 contributing readers · opt-in ≥ 50% · new installs arriving through share cards without paid promotion</div>
+      </div>
+      <div class="stage-arrow">→</div>
+      <div class="stage hot">
+        <div class="when">Stage 3 · month 12+</div>
+        <h3>Network effect</h3>
+        <p>Turn on the Idea Map for those books and expand title by title. This is when real defences
+        start to build, and when charging for Plus makes sense.</p>
+        <div class="gate"><b>Gate 3</b> Idea Map books keep growing without a push · 4–6% of engaged readers convert to Plus</div>
+      </div>
+    </div>
+    <div class="fallback">
+      <b>Fallback if Gate 1 is missed:</b> stop investing in the backend and keep Readnest as a lean,
+      local-first indie app or portfolio piece. That's a legitimate result, not a failure.
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Pricing follows the gates.</strong> Everything stays free until Gate 1, with AI paid
+      from a fixed monthly budget. At ~1,000 active readers and ~$0.20 of AI each, that's about $200
+      a month. Plus launches no earlier than Gate 2, and only for things that get better with more
+      readers or cost us real money. Charging earlier would mean competing with a free routine on
+      price, and we would lose.</p>
+    </div>
+
+    <h3 style="margin-top:40px">The defences we're trying to earn</h3>
+    <p style="color:var(--muted);margin-top:8px">These are goals, not things we have. The last column
+    is the honest part: most of them can't exist before Stage 3.</p>
+    <div class="tbl-wrap" style="margin-top:14px">
+      <table>
+        <thead><tr><th>Defence</th><th>What it needs</th><th>Earliest it can exist</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. The Idea Map</strong>: which ideas from a book readers save, keep and actually apply</td><td>≥ 20 contributing readers per book</td><td>Stage 3</td></tr>
+          <tr><td><strong>2. Owning the morning</strong>: the Daily Nest as a habit on the lock screen</td><td>Readers who stay past 30 days</td><td>End of Stage 1</td></tr>
+          <tr><td><strong>3. Know-how from outcomes</strong>: review timing tuned on which ideas get applied</td><td>Thousands of review outcomes</td><td>Stage 3</td></tr>
+          <tr><td><strong>4. Partnerships & a named method</strong>: official companions with authors and creators</td><td>A good product and some persistence, <em>not users</em></td><td class="us"><strong>Stage 2, the only one we can start early</strong></td></tr>
+          <tr><td><strong>5. Personal history</strong>: months of insights and experiments</td><td>Time; we keep full export, so it stays weak</td><td>Stage 2+</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="figure">
+      <h4>How the Idea Map would compound in Stage 3</h4>
+      <svg class="dg" viewBox="0 0 900 330" role="img" aria-label="Flywheel diagram. Readers capture and apply ideas; anonymised signals are aggregated per book, only once at least 20 readers contribute; this produces the Idea Map; the Idea Map makes capture faster and recommendations better; that attracts more readers, which feeds the loop again.">
+        <defs>
+          <marker id="fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-b" d="M0 0L10 5L0 10z" /></marker>
+        </defs>
+        <rect class="box" x="20" y="40" width="200" height="90" rx="14" />
+        <text class="t-ink" x="120" y="74" text-anchor="middle">👥 Readers</text>
+        <text x="120" y="96" text-anchor="middle" class="t-sm">capture, review, apply</text>
+        <text x="120" y="112" text-anchor="middle" class="t-sm">(opt-in to contribute)</text>
+
+        <rect class="box" x="350" y="40" width="200" height="90" rx="14" />
+        <text class="t-ink" x="450" y="74" text-anchor="middle">🧮 Aggregate</text>
+        <text x="450" y="96" text-anchor="middle" class="t-sm">anonymise · cluster ideas</text>
+        <text x="450" y="112" text-anchor="middle" class="t-sm">publish only with ≥ 20 readers</text>
+
+        <rect class="box-brand" x="680" y="40" width="200" height="90" rx="14" />
+        <text class="t-ink" x="780" y="74" text-anchor="middle">🗺 Idea Map</text>
+        <text x="780" y="96" text-anchor="middle" class="t-sm">ideas per book, ranked by</text>
+        <text x="780" y="112" text-anchor="middle" class="t-sm">"saved → kept → applied"</text>
+
+        <rect class="box-amber" x="350" y="210" width="200" height="90" rx="14" />
+        <text class="t-ink" x="450" y="244" text-anchor="middle">✨ Better product</text>
+        <text x="450" y="266" text-anchor="middle" class="t-sm">1-tap capture of known ideas</text>
+        <text x="450" y="282" text-anchor="middle" class="t-sm">smarter recs · better coach</text>
+
+        <path class="ln-b" d="M220 85H346" marker-end="url(#fm)" />
+        <path class="ln-b" d="M550 85H676" marker-end="url(#fm)" />
+        <path class="ln-b" d="M780 130V255H554" marker-end="url(#fm)" />
+        <path class="ln-b" d="M350 255H120V134" marker-end="url(#fm)" />
+        <text x="680" y="248" class="t-sm t-brand">powers</text>
+        <text x="140" y="248" class="t-sm t-brand">attracts more readers</text>
+        <text x="236" y="76" class="t-sm">signals, never raw notes</text>
+      </svg>
+      <figcaption>The loop only starts turning once a book has 20 contributing readers. Until then the map is empty for us just as it is for a copy, which is why Stage 2 concentrates on a few titles.</figcaption>
+    </figure>
+
+    <div class="phones" style="margin-top:8px">
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>20:30</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-row"><div class="s-cover"></div><div><div class="s-bold">Atomic Habits</div><div class="s-small">Idea Map · 4,812 readers</div></div></div>
+            <div class="s-h" style="margin-top:14px">What readers actually apply</div>
+            <div class="s-card" style="padding:12px;margin-top:6px">
+              <div style="font-size:12px;font-weight:700">2-minute rule</div>
+              <div class="s-small" style="font-size:10px">saved 64% · applied <b style="color:#047857">44%</b></div>
+              <div class="s-prog"><i style="width:44%"></i></div>
+            </div>
+            <div class="s-card" style="padding:12px">
+              <div style="font-size:12px;font-weight:700">Habit stacking</div>
+              <div class="s-small" style="font-size:10px">saved 41% · applied <b style="color:#047857">38%</b></div>
+              <div class="s-prog"><i style="width:38%"></i></div>
+            </div>
+            <div class="s-card" style="padding:12px">
+              <div style="font-size:12px;font-weight:700">Systems beat goals</div>
+              <div class="s-small" style="font-size:10px">saved 72% · applied <b style="color:#047857">31%</b></div>
+              <div class="s-prog"><i style="width:31%"></i></div>
+            </div>
+            <div class="s-small" style="font-size:10px">Readers who applied these next read <b>Tiny Habits</b>.</div>
+          </div>
+          <div class="tabbar"><span>Today</span><span class="on">Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Stage 3, if we get there: Idea Map on a book page (numbers illustrative)</div>
+      </div>
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-h">Official companion · Stage 2</div>
+            <div class="s-title" style="font-size:18px">Reading <i>Deep Work</i> with the author</div>
+            <div class="s-card" style="padding:12px">
+              <div style="font-size:11px;color:#047857;font-weight:700">FROM THE AUTHOR · CHAPTER 3</div>
+              <div class="s-quote" style="font-size:13px;margin-top:6px">"Before you read on: what's one hour this week you could protect completely?"</div>
+            </div>
+            <div class="s-card" style="padding:11px"><div style="font-size:12px;font-weight:600">🎙 Answer in 10 seconds</div></div>
+            <div class="s-card" style="padding:11px"><div style="font-size:12px;font-weight:600">📷 Capture a passage</div></div>
+            <div class="s-small" style="font-size:10px">You're one of 312 readers in this companion.</div>
+          </div>
+          <div class="tabbar"><span>Today</span><span class="on">Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Stage 2: partnerships bring readers before we have a network</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:32px;border:2px solid var(--brand)">
+      <span class="tag">Recommendation</span>
+      <h3>Open-source the app from launch</h3>
+      <p>The app can be copied anyway, so we give that part away on purpose and sell what can't be
+      copied: the hosted service (sync, the AI gateway and the Idea Map), which builds up over time
+      and depends on many users. Bitwarden and Ghost work this way.</p>
+      <div class="grid g2" style="margin-top:14px">
+        <div>
+          <p style="color:var(--ink);font-weight:600;margin-bottom:6px">Why it helps at zero users</p>
+          <ul style="color:var(--muted);font-size:14.5px">
+            <li><strong>Turns copying into reach:</strong> a public repo, a launch post and developer interest are distribution we can't otherwise afford.</li>
+            <li><strong>Earns trust:</strong> privacy-minded readers can see exactly what the app sends. That softens the move away from "no account".</li>
+            <li><strong>Guest mode stays a real promise:</strong> anyone can run the local-only app forever, even if Readnest the company stops.</li>
+            <li><strong>Contributors:</strong> imports, translations and accessibility fixes from people who care about reading.</li>
+          </ul>
+        </div>
+        <div>
+          <p style="color:var(--ink);font-weight:600;margin-bottom:6px">How we keep it a business</p>
+          <ul style="color:var(--muted);font-size:14.5px">
+            <li><strong>Open:</strong> the mobile app. <strong>Closed:</strong> the backend, AI gateway, prompts and Idea Map data.</li>
+            <li><strong>Copyleft licence</strong> (GPL-3.0 or AGPL-3.0): a closed commercial clone can't take the code. We own the copyright, so we can still publish to the app stores. Confirm with a lawyer.</li>
+            <li><strong>Trademark the name and icon</strong>, so a fork can't call itself Readnest.</li>
+            <li><strong>Cost:</strong> issue triage and community management take time. Keep a short contribution guide and a narrow roadmap.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px">
+      <p><strong>"Why not just use ChatGPT?"</strong> At launch: because capturing from a paper book
+      takes 5 seconds and your ideas come back to you on their own, while ChatGPT waits to be asked.
+      Later, if we earn it: because Readnest also knows which ideas from that book other readers
+      actually put to use.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IV -->
+<section class="chapter" id="bets">
+  <div class="wrap">
+    <div class="ch-num">Chapter V</div>
+    <h2>Six big bets</h2>
+    <p class="ch-intro">Each bet is meant to change the product, not just add to it. They are
+    roughly in priority order.</p>
+
+    <div class="grid g2 bets">
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Capture</span>
+        <h3>Point, tap, done</h3>
+        <ul>
+          <li><strong>Page scan:</strong> photograph a page, swipe a finger over the passage, and it becomes a quote. Uses on-device OCR (Apple Vision / ML Kit).</li>
+          <li><strong>Voice thought:</strong> hold to talk; on-device speech-to-text and an LLM clean up the ramble into a tidy insight. The raw audio is optional.</li>
+          <li><strong>Barcode → book:</strong> scan the ISBN to get title, author, cover, page count and subjects. This is the end of the manual book form.</li>
+          <li><strong>Imports:</strong> Kindle <code>My Clippings.txt</code>, Apple Books, Readwise CSV, Goodreads/StoryGraph CSV. Let people bring their history in on day one.</li>
+          <li><strong>Share sheet:</strong> send text from any app straight into a book.</li>
+        </ul>
+      </div>
+
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Resurface</span>
+        <h3>The Daily Nest</h3>
+        <p>A new home screen with 3–5 cards a day, picked by spaced repetition and weighted by
+        what you're reading now. On each card you can <em>Keep</em>, <em>Sharpen</em> (rewrite it in
+        your own words), <em>Apply</em>, or <em>Let go</em>. It takes about 90 seconds, shows up in
+        home and lock-screen widgets, and sends an opt-in morning nudge.</p>
+        <p>Add a <strong>weekly letter</strong>: a short digest of this week's ideas and how
+        they connect to things you read years ago.</p>
+      </div>
+
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Connect</span>
+        <h3>Ask your library</h3>
+        <p>A chat box over everything you've read, built on search over your insights plus the
+        best available model. Example: <em>"What have my books said about dealing with procrastination?"</em> The
+        answer is a synthesis with citations back to your own insights. It never invents a quote,
+        and every claim links to a card.</p>
+        <p>Themes replace hand-made tags: the AI suggests concepts, you confirm, and they appear
+        across books on their own.</p>
+      </div>
+
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Reflect</span>
+        <h3>The reading coach</h3>
+        <p>When you finish a book or a reading session, Readnest asks <em>one</em> good question
+        based on your own notes: "You flagged three ideas about habit loops. Which one will you test
+        this week?" Your answer becomes an insight.</p>
+        <p>Every finished book gets an auto-drafted <strong>Book Memo</strong>: a one-page summary
+        in your own words, made from your insights. You can edit it, export it or share it.</p>
+      </div>
+
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Trust</span>
+        <h3>Never lose a thought</h3>
+        <ul>
+          <li>Optional account (Sign in with Apple / Google) with cloud sync. Lose the phone, keep everything.</li>
+          <li>Guest mode stays fully on the phone for people who want it.</li>
+          <li>One-tap export to Markdown, JSON or an Obsidian vault. Your notes stay in a format you own.</li>
+          <li>Move storage from AsyncStorage to SQLite (<code>expo-sqlite</code>) as an offline cache that syncs.</li>
+        </ul>
+      </div>
+
+      <div class="card bet">
+        <div class="n"></div>
+        <span class="tag">Growth</span>
+        <h3>Beautiful by choice, viral by design</h3>
+        <p>Any quote or Book Memo can become a
+        designed <strong>share card</strong> for Instagram stories or Threads, with a small Readnest
+        mark. It's free marketing, and sharing is always the reader's choice.</p>
+        <p>We also offer a year-end <strong>Reading Wrapped</strong>, built
+        around the ideas that stuck with you, not page counts.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <h4>How one insight moves through the new product</h4>
+      <div class="steps" style="margin:0">
+        <span class="chip hot">📷 Captured from page 27</span><span class="arr">→</span>
+        <span class="chip">🏷 Themes: habits, systems</span><span class="arr">→</span>
+        <span class="chip">🔗 Linked to 2 ideas in other books</span><span class="arr">→</span>
+        <span class="chip">Day 1 · Keep</span><span class="arr">→</span>
+        <span class="chip">Day 3 · Sharpen</span><span class="arr">→</span>
+        <span class="chip hot">Day 7 · Apply → "2-min rule for running"</span><span class="arr">→</span>
+        <span class="chip">Day 14 · "Did it work?"</span><span class="arr">→</span>
+        <span class="chip hot">📝 In the Book Memo + Wrapped</span>
+      </div>
+      <figcaption>Today an insight is saved and never seen again. In the new product the same insight is reviewed, linked to other books, tested in real life, and ends up in the Book Memo.</figcaption>
+    </div>
+  </div>
+</section>
+
+<!-- V -->
+<section class="chapter" id="experience">
+  <div class="wrap">
+    <div class="ch-num">Chapter VI</div>
+    <h2>The new experience</h2>
+    <p class="ch-intro">The navigation changes to match the product loop. The app opens on today's
+    ideas, not on a list of books. Capture lives in a single big button in the middle of the tab bar.</p>
+
+    <div class="tbl-wrap" style="margin-bottom:28px">
+      <table>
+        <thead><tr><th>Today</th><th>Proposed</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Library (home)</td><td class="us"><strong>Today</strong>: Daily Nest, current book, quick resume</td><td>Open the app to see value, not admin</td></tr>
+          <tr><td>Insights</td><td class="us"><strong>Mind</strong>: ask, themes, all insights</td><td>Turns a list of notes into knowledge you can query</td></tr>
+          <tr><td>—</td><td class="us"><strong>＋ Capture</strong> (center): scan · voice · type</td><td>The core action is one tap from anywhere</td></tr>
+          <tr><td>Library tab (implicit)</td><td class="us"><strong>Shelf</strong>: books, progress, covers</td><td>Tracking moves into the background</td></tr>
+          <tr><td>Timeline + More</td><td class="us"><strong>You</strong>: stats, Wrapped, backup, settings</td><td>Merges two thin tabs into one</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="navbars" aria-label="Tab bar before and after">
+      <div class="navbar"><span class="lbl">Today</span><span class="it on">Library</span><span class="it">Insights</span><span class="it">Timeline</span><span class="it">More</span></div>
+      <div class="navbar" style="border-color:var(--brand)"><span class="lbl" style="color:var(--brand)">Proposed</span><span class="it on">Today</span><span class="it">Shelf</span><span class="it plus">＋</span><span class="it">Mind</span><span class="it">You</span></div>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>8:12</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-h">Sunday · Daily Nest</div>
+            <div class="s-title">3 ideas for today</div>
+            <div class="s-card">
+              <div class="s-quote">"You do not rise to the level of your goals. You fall to the level of your systems."</div>
+              <div class="s-src">Atomic Habits · p. 27 · captured 4 months ago</div>
+              <div class="s-actions"><span class="s-pill">Keep</span><span class="s-pill">Apply</span><span class="s-pill ghost">Sharpen</span><span class="s-pill ghost">Let go</span></div>
+            </div>
+            <div class="s-card">
+              <div class="s-row">
+                <div class="s-cover"></div>
+                <div style="flex:1">
+                  <div class="s-small">Continue reading</div>
+                  <div class="s-bold">Thinking in Systems</div>
+                  <div class="s-prog"><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="s-card" style="background:#ecfdf5;border-color:#a7f3d0">
+              <div class="s-small" style="color:#047857;font-weight:600">Connection found</div>
+              <div style="font-size:12px;margin-top:4px">Your note on <b>feedback loops</b> echoes 2 ideas from <i>Atomic Habits</i>.</div>
+            </div>
+          </div>
+          <div class="tabbar"><span class="on">Today</span><span>Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Today: the daily review</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>21:40</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-h">Mind</div>
+            <div class="s-title">Ask your library</div>
+            <div class="bubble me">What do my books say about procrastination?</div>
+            <div class="bubble">
+              Three threads run through your notes: <b>shrink the first step</b> (2-minute rule), <b>design the environment</b> instead of relying on willpower, and <b>self-compassion</b> beats self-criticism.
+              <div><span class="cite">Atomic Habits · 3</span><span class="cite">Solve for Happy · 1</span><span class="cite">Four Thousand Weeks · 2</span></div>
+            </div>
+            <div class="ask">✦ Based on 6 of your insights · never used for training</div>
+          </div>
+          <div class="tabbar"><span>Today</span><span>Shelf</span><div class="fab">＋</div><span class="on">Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Mind: cited answers from your own notes</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>14:03</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-h">Capture</div>
+            <div class="s-title">Into: Four Thousand Weeks</div>
+            <div class="s-card" style="height:170px;background:linear-gradient(#fff, #f8fafc);position:relative">
+              <div style="font-size:9.5px;line-height:1.6;color:#94a3b8">…the real problem isn't our limited time. It's that we've unwittingly inherited <span style="background:#fde68a;color:#0f172a">a troublesome set of ideas about how to use it</span> — ideas that have made…</div>
+              <div class="s-small" style="position:absolute;bottom:10px;left:14px">📷 Swipe over the text to highlight</div>
+            </div>
+            <div class="s-row" style="gap:8px">
+              <div class="s-card" style="flex:1;text-align:center;font-size:11px;font-weight:600">📷 Scan</div>
+              <div class="s-card" style="flex:1;text-align:center;font-size:11px;font-weight:600;background:#059669;color:#fff;border:0">🎙 Speak</div>
+              <div class="s-card" style="flex:1;text-align:center;font-size:11px;font-weight:600">⌨︎ Type</div>
+            </div>
+            <div class="s-small">Suggested themes: <b>time</b> · <b>finitude</b> · <b>productivity</b></div>
+          </div>
+          <div class="tabbar"><span>Today</span><span>Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Capture: scan, speak, or type</div>
+      </div>
+    </div>
+
+    <div class="phones">
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>19:05</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-row" style="justify-content:space-between">
+              <div><div class="s-h">Shelf</div><div class="s-title" style="margin-bottom:8px">Your books</div></div>
+              <span class="s-pill">▥ Scan ISBN</span>
+            </div>
+            <div class="s-row" style="gap:6px;margin-bottom:12px">
+              <span class="s-pill">Reading · 2</span><span class="s-pill ghost">To read · 9</span><span class="s-pill ghost">Finished · 31</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+              <div><div style="height:92px;border-radius:6px;background:linear-gradient(160deg,#065f46,#10b981);color:#fff;font:700 9px Fraunces,serif;padding:8px">Thinking in Systems</div><div class="s-prog"><i></i></div><div class="s-small" style="font-size:9px;margin-top:3px">62% · 14 ideas</div></div>
+              <div><div style="height:92px;border-radius:6px;background:linear-gradient(160deg,#7c2d12,#f59e0b);color:#fff;font:700 9px Fraunces,serif;padding:8px">Four Thousand Weeks</div><div class="s-prog"><i style="width:28%"></i></div><div class="s-small" style="font-size:9px;margin-top:3px">28% · 5 ideas</div></div>
+              <div><div style="height:92px;border-radius:6px;background:linear-gradient(160deg,#1e3a8a,#60a5fa);color:#fff;font:700 9px Fraunces,serif;padding:8px">Deep Work</div><div class="s-prog"><i style="width:100%"></i></div><div class="s-small" style="font-size:9px;margin-top:3px">✓ Memo ready</div></div>
+              <div><div style="height:92px;border-radius:6px;background:linear-gradient(160deg,#581c87,#c084fc);color:#fff;font:700 9px Fraunces,serif;padding:8px">Range</div><div class="s-small" style="font-size:9px;margin-top:6px">To read</div></div>
+              <div><div style="height:92px;border-radius:6px;background:linear-gradient(160deg,#0f172a,#475569);color:#fff;font:700 9px Fraunces,serif;padding:8px">Meditations</div><div class="s-small" style="font-size:9px;margin-top:6px">✓ 22 ideas</div></div>
+              <div><div style="height:92px;border-radius:6px;border:1.5px dashed #cbd5e1;display:grid;place-items:center;color:#94a3b8;font-size:22px">＋</div></div>
+            </div>
+          </div>
+          <div class="tabbar"><span>Today</span><span class="on">Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Shelf: covers, progress and idea counts</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>22:18</span><span>●●●</span></div>
+          <div class="scontent">
+            <div class="s-h">Finished · 12 Nov · Book Memo</div>
+            <div class="s-title" style="font-size:18px">Four Thousand Weeks</div>
+            <div class="s-card" style="font-size:11.5px;line-height:1.5">
+              <div class="s-bold" style="font-size:11px;color:#047857">THE BIG IDEA</div>
+              <div style="margin:4px 0 10px">Life is ~4,000 weeks. You'll never get everything done, so choose deliberately what to neglect.</div>
+              <div class="s-bold" style="font-size:11px;color:#047857">WHAT I'M TAKING WITH ME</div>
+              <div style="margin-top:4px">• Pay yourself first with time<br>• Limit work in progress to 3<br>• Accept "enough" as a strategy</div>
+              <div class="s-bold" style="font-size:11px;color:#047857;margin-top:10px">MY EXPERIMENT</div>
+              <div style="margin-top:4px">No-meeting mornings for 2 weeks.</div>
+            </div>
+            <div class="s-small">✨ Drafted from 14 of your insights · tap to edit</div>
+            <div class="s-actions"><span class="s-pill">Share card</span><span class="s-pill ghost">Export .md</span><span class="s-pill ghost">Obsidian</span></div>
+          </div>
+          <div class="tabbar"><span>Today</span><span class="on">Shelf</span><div class="fab">＋</div><span>Mind</span><span>You</span></div>
+        </div></div>
+        <div class="caption">Book Memo: written from your own notes</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="screen" style="background:linear-gradient(170deg,#064e3b 0%,#065f46 55%,#047857 100%);color:#ecfdf5;justify-content:space-between;padding:42px 26px 28px">
+          <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75">An idea worth keeping</div>
+          <div>
+            <div style="font:400 64px/0.6 Fraunces,serif;opacity:.4">“</div>
+            <div style="font:italic 400 22px/1.3 Fraunces,serif">The real measure of any time management technique is whether it helps you neglect the right things.</div>
+            <div style="margin-top:18px;font-size:12px;font-weight:600">Four Thousand Weeks</div>
+            <div style="font-size:11px;opacity:.75">Oliver Burkeman</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:.8;white-space:nowrap"><span>📚 readnest</span><span>remember what you read</span></div>
+        </div></div>
+        <div class="caption">Share card: the only growth loop, entirely opt-in</div>
+      </div>
+
+      <div>
+        <div class="phone"><div class="screen" style="background:linear-gradient(180deg,#1e293b,#0f172a 60%,#064e3b);color:#fff;align-items:center;padding-top:40px">
+          <div style="font-size:13px;font-weight:600;opacity:.8">Monday, 23 November</div>
+          <div style="font:700 66px/1 Fraunces,serif;margin:4px 0 14px">8:12</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px">
+            <div style="width:56px;height:56px;border-radius:50%;border:4px solid #34d399;border-right-color:rgba(255,255,255,.2);display:grid;place-items:center;font-size:11px;font-weight:700">62%</div>
+            <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:10px;font-weight:700;text-align:center;line-height:1.2">🔥<br>12 d</div>
+          </div>
+          <div style="width:88%;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:18px;padding:12px 14px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.06em;opacity:.8">📚 DAILY NEST · 3 IDEAS</div>
+            <div style="font:italic 13px/1.4 Fraunces,serif;margin-top:6px">"Systems, not goals."</div>
+            <div style="font-size:10px;opacity:.7;margin-top:4px">Atomic Habits · tap to review</div>
+          </div>
+          <div style="width:88%;background:rgba(255,255,255,.14);border-radius:18px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:10px;opacity:.8">Reading now</div><div style="font-size:12px;font-weight:700">Thinking in Systems</div></div>
+            <div style="font-size:18px">🎙</div>
+          </div>
+        </div></div>
+        <div class="caption">Lock screen widgets: review and capture without unlocking</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:48px">Onboarding: show value in the first two minutes</h3>
+    <p style="color:var(--muted);margin-top:10px">Today a new user lands on an empty library. Instead:</p>
+
+    <div class="flow-strip" aria-label="Onboarding flow, four screens">
+      <div>
+        <div class="phone sm"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>●●</span></div>
+          <div class="scontent" style="padding-top:14px">
+            <div style="font:700 17px/1.25 Fraunces,serif">What's a book that changed how you think?</div>
+            <div style="margin:16px 0;height:120px;border-radius:14px;background:#0f172a;display:grid;place-items:center;position:relative">
+              <div style="width:110px;height:56px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 5px,#fff 5px 6px,transparent 6px 9px);opacity:.9"></div>
+              <div style="position:absolute;inset:18px;border:2px solid #34d399;border-radius:10px"></div>
+            </div>
+            <div class="s-card" style="text-align:center;font-size:11px;font-weight:700;background:#059669;color:#fff;border:0;padding:10px">▥ Scan barcode</div>
+            <div style="text-align:center;font-size:10.5px;color:#64748b">or search by title</div>
+          </div>
+        </div></div>
+        <div class="step-no">1 · Pick a book<span>~10 s</span></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="phone sm"><div class="screen">
+          <div class="sbar"><span>9:41</span><span>●●</span></div>
+          <div class="scontent" style="padding-top:12px">
+            <div class="s-row"><div class="s-cover"></div><div><div class="s-bold" style="font-size:12px">Atomic Habits</div><div class="s-small" style="font-size:10px">James Clear · 320 p.</div><div style="font-size:10px;color:#047857;font-weight:700">✓ Added</div></div></div>
+            <div style="font:700 15px/1.3 Fraunces,serif;margin:18px 0 6px">What's one idea you still remember?</div>
+            <div class="s-small" style="font-size:10px">Just say it. We'll tidy it up.</div>
+            <div style="margin:26px auto 8px;width:72px;height:72px;border-radius:50%;background:#059669;display:grid;place-items:center;color:#fff;font-size:28px;box-shadow:0 0 0 10px #d1fae5">🎙</div>
+            <div style="text-align:center;font-size:10px;color:#64748b">Hold to talk</div>
+          </div>
+        </div></div>
+        <div class="step-no">2 · Say one idea<span>~20 s</span></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="phone sm"><div class="screen">
+          <div class="sbar"><span>9:42</span><span>●●</span></div>
+          <div class="scontent" style="padding-top:12px">
+            <div class="s-small" style="font-size:10px">You said</div>
+            <div style="font-size:10.5px;color:#94a3b8;font-style:italic;margin:4px 0 10px;line-height:1.4">"uh so basically like tiny habits, they kind of add up over time, like one percent…"</div>
+            <div style="text-align:center;color:#059669;font-weight:700">↓ ✨</div>
+            <div class="s-card" style="margin-top:8px">
+              <div class="s-quote" style="font-size:13px">Small habits compound: 1% better each day adds up to a different person.</div>
+              <div class="s-actions"><span class="s-pill">habits</span><span class="s-pill">compounding</span></div>
+            </div>
+            <div style="font-size:9.5px;color:#64748b">✨ Cleaned up by AI · edit anytime</div>
+          </div>
+        </div></div>
+        <div class="step-no">3 · AI tidies it<span>instant</span></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div>
+        <div class="phone sm"><div class="screen">
+          <div class="sbar"><span>9:42</span><span>●●</span></div>
+          <div class="scontent" style="padding-top:18px;text-align:center">
+            <div style="font-size:34px">🪺</div>
+            <div style="font:700 16px/1.3 Fraunces,serif;margin:8px 0">Your first idea is in the nest.</div>
+            <div class="s-small" style="font-size:10.5px">We'll bring it back on <b>Thursday</b>, just before you'd forget it.</div>
+            <div style="display:flex;justify-content:center;gap:6px;margin:14px 0">
+              <span style="width:22px;height:22px;border-radius:6px;background:#059669"></span><span style="width:22px;height:22px;border-radius:6px;background:#e2e8f0"></span><span style="width:22px;height:22px;border-radius:6px;background:#e2e8f0"></span><span style="width:22px;height:22px;border-radius:6px;background:#a7f3d0"></span>
+            </div>
+            <div class="s-card" style="font-size:10.5px;font-weight:700;padding:9px">⬇ Import Kindle highlights</div>
+            <div class="s-card" style="font-size:10.5px;font-weight:700;padding:9px;background:#059669;color:#fff;border:0">Start reading</div>
+          </div>
+        </div></div>
+        <div class="step-no">4 · Hook + import<span>&lt; 2 min total</span></div>
+      </div>
+    </div>
+    <p style="color:var(--muted)">By the end the user has their first idea saved and a reason to come back. No account, no tutorial screens.</p>
+
+    <h3 style="margin-top:32px">Table stakes we're currently missing</h3>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>Dark mode</h3><p>The app is locked to light (<code>userInterfaceStyle: "light"</code>). Readers read at night, so this is overdue.</p></div>
+      <div class="card"><h3>Covers & progress</h3><p><code>Book.cover</code> exists in the type but isn't shown. Add covers, page progress, reading sessions and a Live Activity while reading.</p></div>
+      <div class="card"><h3>System integration</h3><p>Siri / App Intents and Android shortcuts ("Add a thought to my current book"), home and lock-screen widgets, and the share extension.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VI -->
+<section class="chapter" id="ai">
+  <div class="wrap">
+    <div class="ch-num">Chapter VII</div>
+    <h2>AI architecture & trust</h2>
+    <p class="ch-intro">Answer quality is the product, so we use the best cloud models for anything that
+    needs reasoning. The phone does only what it does better than a server: <strong>seeing and
+    hearing</strong>. Capture stays instant and works offline; thinking happens in the cloud.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <span class="tag">On the phone: perception</span>
+        <h3>Fast, free, offline</h3>
+        <ul style="color:var(--muted);font-size:15px">
+          <li>Text recognition from page photos (Apple Vision / ML Kit)</li>
+          <li>Barcode scanning and speech-to-text</li>
+          <li>SQLite cache: the library is readable and capture works without a connection; changes sync later</li>
+          <li>Mature, reliable platform APIs. No model downloads, no device lottery.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag amber">In the cloud: reasoning & memory</span>
+        <h3>Best model for each job</h3>
+        <ul style="color:var(--muted);font-size:15px">
+          <li><strong>AI gateway</strong> that doesn't depend on one provider: routes each task to the right model (Claude, GPT, Gemini) by quality and cost, with fallback if one is down</li>
+          <li>Search over each user's own insights for Ask your library</li>
+          <li>Account, sync and backup: lose the phone, keep everything</li>
+          <li>Idea Map aggregation (Chapter IV)</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="figure">
+      <h4>Where data lives and where it goes</h4>
+      <svg class="dg" viewBox="0 0 900 450" role="img" aria-label="Architecture diagram. On the phone: camera, microphone and share/import feed text and speech recognition, which write to a local SQLite cache. The cache syncs with the Readnest cloud, which holds the account and sync database, a per-user search index, and an AI gateway that routes to several model providers. Opt-in anonymised signals flow from the sync database into the Idea Map aggregate.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z" /></marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-b" d="M0 0L10 5L0 10z" /></marker>
+          <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-a" d="M0 0L10 5L0 10z" /></marker>
+        </defs>
+
+        <!-- phone -->
+        <rect class="device" x="20" y="20" width="380" height="410" rx="22" />
+        <text class="t-brand" x="44" y="46">📱 PHONE: perception + offline cache</text>
+        <rect class="box" x="44" y="70" width="140" height="54" rx="10" />
+        <text class="t-ink" x="114" y="94" text-anchor="middle">📷 Camera</text><text x="114" y="112" text-anchor="middle" class="t-sm">page · barcode</text>
+        <rect class="box" x="44" y="140" width="140" height="54" rx="10" />
+        <text class="t-ink" x="114" y="164" text-anchor="middle">🎙 Microphone</text><text x="114" y="182" text-anchor="middle" class="t-sm">voice thoughts</text>
+        <rect class="box" x="44" y="210" width="140" height="54" rx="10" />
+        <text class="t-ink" x="114" y="234" text-anchor="middle">↗ Share & import</text><text x="114" y="252" text-anchor="middle" class="t-sm">Kindle · CSV · apps</text>
+
+        <rect class="box-brand" x="224" y="70" width="152" height="124" rx="10" />
+        <text class="t-ink" x="300" y="118" text-anchor="middle">Text & speech</text>
+        <text x="300" y="138" text-anchor="middle" class="t-sm">Vision · ML Kit</text>
+        <text x="300" y="154" text-anchor="middle" class="t-sm">on-device Speech</text>
+
+        <rect class="box" x="224" y="226" width="152" height="70" rx="10" />
+        <text class="t-ink" x="300" y="256" text-anchor="middle">🗄 SQLite cache</text>
+        <text x="300" y="276" text-anchor="middle" class="t-sm">works offline</text>
+
+        <path class="ln" d="M184 97H220" marker-end="url(#a)" />
+        <path class="ln" d="M184 167H220" marker-end="url(#a)" />
+        <path class="ln" d="M184 237H220" marker-end="url(#a)" />
+        <path class="ln" d="M300 194V222" marker-end="url(#a)" />
+
+        <rect class="box" x="44" y="330" width="332" height="70" rx="12" />
+        <text class="t-ink" x="210" y="360" text-anchor="middle">Today · Shelf · Capture · Mind · You</text>
+        <text x="210" y="380" text-anchor="middle" class="t-sm">UI reads from the cache, so it's instant</text>
+        <path class="ln" d="M300 296V326" marker-end="url(#a)" />
+
+        <!-- sync -->
+        <path class="ln-b" d="M376 261H496" marker-end="url(#ab)" marker-start="url(#ab)" />
+        <text x="436" y="252" text-anchor="middle" class="t-sm t-brand">sync</text>
+
+        <!-- cloud -->
+        <rect class="box-amber" x="500" y="20" width="380" height="410" rx="22" style="fill-opacity:.35" />
+        <text class="t-amber" x="524" y="46">☁️ READNEST CLOUD: reasoning + memory</text>
+
+        <rect class="box" x="524" y="226" width="160" height="70" rx="10" />
+        <text class="t-ink" x="604" y="256" text-anchor="middle">Account & sync</text>
+        <text x="604" y="276" text-anchor="middle" class="t-sm">encrypted at rest</text>
+
+        <rect class="box" x="524" y="70" width="160" height="70" rx="10" />
+        <text class="t-ink" x="604" y="100" text-anchor="middle">Search index</text>
+        <text x="604" y="120" text-anchor="middle" class="t-sm">per user, private</text>
+
+        <rect class="box-brand" x="710" y="70" width="150" height="124" rx="10" />
+        <text class="t-ink" x="785" y="108" text-anchor="middle">AI gateway</text>
+        <text x="785" y="130" text-anchor="middle" class="t-sm">route · cache · fallback</text>
+        <text x="785" y="152" text-anchor="middle" class="t-sm">Claude · GPT · Gemini</text>
+        <text x="785" y="172" text-anchor="middle" class="t-sm">no-training terms</text>
+
+        <rect class="box-brand" x="710" y="330" width="150" height="70" rx="10" />
+        <text class="t-ink" x="785" y="360" text-anchor="middle">🗺 Idea Map</text>
+        <text x="785" y="380" text-anchor="middle" class="t-sm">aggregate, ≥ 20 readers</text>
+
+        <path class="ln" d="M604 226V144" marker-end="url(#a)" />
+        <path class="ln" d="M684 105H706" marker-end="url(#a)" />
+        <path class="ln-a" d="M684 270Q785 270 785 326" marker-end="url(#aa)" />
+        <text x="604" y="318" text-anchor="middle" class="t-sm t-amber">opt-in signals →</text>
+      </svg>
+      <figcaption>Capture never waits for the network. Anything that needs real intelligence goes through one gateway, so we can swap models as they improve without touching the app.</figcaption>
+    </figure>
+
+    <h3 style="margin-top:28px">The Trust Standard (replaces "zero-network")</h3>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>No training</h3><p>User content is never used to train models, ours or a provider's. Providers are contracted on no-retention or no-training terms.</p></div>
+      <div class="card"><h3>Yours to take</h3><p>One-tap export of everything to Markdown, JSON or Obsidian. Deleting the account deletes the data, and we say how long that takes.</p></div>
+      <div class="card"><h3>Guest mode</h3><p>No account needed to start. Guest mode keeps the library on the phone only, so the current privacy-first users have a home.</p></div>
+      <div class="card"><h3>Contribution is a choice</h3><p>Idea Map signals are opt-in, anonymised, and published only for books with at least 20 contributors. Personal reflections are never included.</p></div>
+      <div class="card"><h3>Visible AI</h3><p>Every AI result shows which of your insights it used. A "what gets sent" note is one tap away.</p></div>
+      <div class="card"><h3>Encrypted</h3><p>Data is encrypted in transit and at rest. Security basics are in place from day one, not added later.</p></div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Rules for the AI:</strong> (1) It never makes up content attributed to a book.
+      Every generated sentence cites the user's own insights or the Idea Map. (2) The AI suggests
+      and the user decides. Themes, memos and cleanups are drafts until confirmed. (3) No connection
+      means no AI, but capture, review and reading still work.</p>
+    </div>
+
+    <h3 style="margin-top:28px">Data model evolution</h3>
+    <p style="color:var(--muted);margin-top:8px">A schema change (bump <code>CURRENT_FORMAT_VERSION</code>) to support capture sources, spaced repetition, sync and the Idea Map:</p>
+<pre><code>type Insight = {
+  id, bookId, content, createdAt, updatedAt,
+  kind: "quote" | "idea" | "question" | "action",
+  source: "typed" | "scan" | "voice" | "import" | "share" | "ideamap",
+  location?: { page?: number; chapter?: string },
+  themes: string[],                 // AI-suggested, user-confirmed (replaces free tags)
+  review: { due: string; interval: number; ease: number; lastOutcome?: "keep" | "sharpen" | "apply" | "letgo" },
+  appliedAs?: { note: string; reflectedAt?: string },
+  linkedInsightIds: string[],
+  ideaClusterId?: string,           // link to the shared Idea Map cluster for this book
+  syncedAt?: string,
+};
+
+type Book = {
+  ...existing,
+  isbn?: string, coverUri?: string, pageCount?: number,
+  currentPage?: number, subjects: string[],   // replaces fixed genre enum
+  sessions: { startedAt: string; minutes: number; pagesRead?: number }[],
+  memo?: { content: string; generatedAt: string; edited: boolean },
+};
+
+type Account = { id: string; contributeToIdeaMap: boolean; plan: "free" | "plus" } | null; // null = guest</code></pre>
+  </div>
+</section>
+
+<!-- VII -->
+<section class="chapter" id="kill">
+  <div class="wrap">
+    <div class="ch-num">Chapter VIII</div>
+    <h2>What we kill</h2>
+    <p class="ch-intro">To be brave we have to drop things as well as add them, including some of
+    the beliefs the app was founded on.</p>
+    <ul class="kill">
+      <li><s>"Privacy" as the headline</s> → <b>"Remember what you read" is the pitch; trust is a standard we meet, not the pitch</b></li>
+      <li><s>On-device-only AI rule</s> → <b>Cloud models for reasoning; the phone does seeing and hearing</b></li>
+      <li><s>"No account, no servers" identity</s> → <b>Optional account (Sign in with Apple / Google) with sync; guest mode stays local</b></li>
+      <li><s>Account-less E2E sync and the encrypted-backup scheme</s> → <b>Ordinary cloud sync, which also fixes data loss</b></li>
+      <li><s>A closed-source app</s> → <b>Open-source app from launch; the hosted service (sync, AI, Idea Map) stays closed</b></li>
+      <li><s>Charging from launch</s> → <b>Free until Gate 2; then Plus for features that improve with more readers or cost us money</b></li>
+      <li><s>32-item genre picker with "Unknown" default</s> → <b>Subjects pulled from ISBN metadata, plus AI themes</b></li>
+      <li><s>Manual book form as the primary path</s> → <b>Barcode / search first; the form is the fallback</b></li>
+      <li><s>Free-text tags typed by hand</s> → <b>Suggested themes, confirmed with one tap</b></li>
+      <li><s>7-day Timeline tab</s> → <b>Folded into "You" as stats and Wrapped</b></li>
+      <li><s>Book-count cap as the paywall</s> → <b>Never limit someone's own library</b></li>
+      <li><s>Buy Me a Coffee as the business model</s> → <b>Plus from Stage 3 (Chapter IX); until then, open-source sponsorships at most</b></li>
+      <li><s>"No complex gamification" as a reason to have no motivation features</s> → <b>Gentle, honest motivation: a review streak that forgives missed days, no badges</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- VIII -->
+<section class="chapter" id="business">
+  <div class="wrap">
+    <div class="ch-num">Chapter IX</div>
+    <h2>Business model</h2>
+    <p class="ch-intro">Pricing follows the gates in Chapter IV. We don't charge until Readnest offers
+    something that neither a free ChatGPT-plus-notes routine nor a clone can: Idea Map data built
+    from real readers. Until then we pay for AI from a fixed budget, and treat it as the cost of
+    finding out whether this works.</p>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="tag">Stages 1–2 · free</span>
+        <h3>Everything free</h3>
+        <p>All features, including AI within fair use, paid from a capped monthly budget. The app is
+        open source, and guest mode is free forever. Optional sponsorships through GitHub Sponsors or
+        similar, but no paywall.</p>
+      </div>
+      <div class="card" style="border:2px solid var(--brand)">
+        <span class="tag">Stage 3 · ~$5.99/mo · ~$44.99/yr</span>
+        <h3>Readnest Plus</h3>
+        <p>Only after Gate 2. Paid for what improves with more readers or costs us money: Idea Map
+        features (what readers applied, one-tap capture of known ideas, recommendations), unlimited
+        Ask your library, the coach and Book Memos, and the weekly letter.</p>
+      </div>
+      <div class="card">
+        <span class="tag amber">Early readers</span>
+        <h3>Founding members</h3>
+        <p>Everyone who joins in Stages 1–2 gets 6 months of Plus free when it launches, then ~$29.99/yr
+        locked for life. Early users aren't suddenly made to pay, and they're rewarded for helping
+        build the Idea Map.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">What stays free forever</h3>
+    <p style="color:var(--muted);margin-top:8px">Unlimited books and insights, barcode add, page scan and voice capture, the
+    Daily Nest, sync across devices, export, guest mode, browsing the Idea Map, and a small monthly
+    allowance of AI actions. The open-source app never needs Plus to work.</p>
+
+    <div class="grid g2" style="margin-top:24px">
+      <div class="tbl-wrap">
+        <table style="min-width:0">
+          <thead><tr><th>Stages 1–2: cost of the experiment / month</th><th>1,000 readers</th><th>5,000 readers</th></tr></thead>
+          <tbody>
+            <tr><td>AI (~$0.20 per active reader)</td><td>~$200</td><td>~$1,000</td></tr>
+            <tr><td>Sync, storage, search</td><td>~$50</td><td>~$250</td></tr>
+            <tr><td><strong>Total, no revenue</strong></td><td class="us">~$250</td><td class="us">~$1,250</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <table style="min-width:0">
+          <thead><tr><th>Stage 3: per Plus user / month</th><th>Light</th><th>Heavy</th></tr></thead>
+          <tbody>
+            <tr><td>AI actions</td><td>~40</td><td>~250</td></tr>
+            <tr><td>AI + infrastructure cost</td><td>~$0.21</td><td>~$1.65</td></tr>
+            <tr><td>Net revenue after 15% store fee</td><td>~$5.09</td><td>~$5.09</td></tr>
+            <tr><td><strong>Gross margin</strong></td><td class="us">~96%</td><td class="us">~68%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="color:var(--muted);margin-top:14px">All figures are planning estimates to check against real usage. Set a hard
+    monthly AI cap before launch. If usage outgrows it before Gate 2, tighten fair-use limits rather than adding a paywall early.
+    Purchases go through RevenueCat, linked to the account.</p>
+  </div>
+</section>
+
+<!-- IX -->
+<section class="chapter" id="roadmap">
+  <div class="wrap">
+    <div class="ch-num">Chapter X</div>
+    <h2>Roadmap</h2>
+    <p class="ch-intro">The roadmap follows the stages in Chapter IV. Stage 1 builds everything a
+    single reader needs and ends with Gate 1 in June 2027. Nothing in Stage 2 starts until that gate
+    is met, and Plus can't launch before Gate 2.</p>
+
+    <div class="tbl-wrap" style="margin-bottom:36px">
+      <div class="gantt" role="img" aria-label="Roadmap chart from December 2026 to December 2027. Stage 1 runs December to May: Foundation in December and January with the open-source launch in January, Capture in February and March, Resurface in April and May. Gate 1 is checked in June. Stage 2 runs June to November: author companions, AI features and collecting Idea Map signals. Gate 2 is checked in December, when Stage 3 starts with Idea Map v1, the Plus launch and Reading Wrapped.">
+        <div class="mh" style="grid-row:1;grid-column:1;text-align:left;padding-left:14px">Stream</div>
+        <div class="mh" style="grid-row:1;grid-column:2">Dec</div><div class="mh" style="grid-row:1;grid-column:3">Jan</div>
+        <div class="mh" style="grid-row:1;grid-column:4">Feb</div><div class="mh" style="grid-row:1;grid-column:5">Mar</div>
+        <div class="mh" style="grid-row:1;grid-column:6">Apr</div><div class="mh" style="grid-row:1;grid-column:7">May</div>
+        <div class="mh" style="grid-row:1;grid-column:8">Jun</div><div class="mh" style="grid-row:1;grid-column:9">Jul</div>
+        <div class="mh" style="grid-row:1;grid-column:10">Aug</div><div class="mh" style="grid-row:1;grid-column:11">Sep</div>
+        <div class="mh" style="grid-row:1;grid-column:12">Oct</div><div class="mh" style="grid-row:1;grid-column:13">Nov</div>
+        <div class="mh" style="grid-row:1;grid-column:14">Dec</div>
+
+        <div class="gl" style="grid-row:2;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:2;grid-column:1">Stage<small>from Chapter IV</small></div>
+        <div class="bar stg" style="grid-row:2;grid-column:2/8">Stage 1 · Useful alone</div>
+        <div class="bar stg" style="grid-row:2;grid-column:8/14">Stage 2 · Concentrate</div>
+        <div class="bar stg hot" style="grid-row:2;grid-column:14/15;text-align:center">3</div>
+
+        <div class="gl" style="grid-row:3;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:3;grid-column:1">Foundation<small>accounts · sync · ISBN</small></div>
+        <div class="bar b1" style="grid-row:3;grid-column:2/4">Never lose</div>
+
+        <div class="gl" style="grid-row:4;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:4;grid-column:1">Open source<small>app public · licence</small></div>
+        <div class="ms-dot" style="grid-row:4;grid-column:3;background:#64748b"></div>
+
+        <div class="gl" style="grid-row:5;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:5;grid-column:1">Capture<small>scan · voice · import</small></div>
+        <div class="bar b2" style="grid-row:5;grid-column:4/6">5-second capture</div>
+
+        <div class="gl" style="grid-row:6;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:6;grid-column:1">Resurface<small>Daily Nest · widgets</small></div>
+        <div class="bar b3" style="grid-row:6;grid-column:6/8">Ideas come back</div>
+
+        <div class="gl" style="grid-row:7;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:7;grid-column:1">Gates<small>go / no-go</small></div>
+        <div class="ms-dot" style="grid-row:7;grid-column:8"></div>
+        <div class="ms-dot" style="grid-row:7;grid-column:14"></div>
+
+        <div class="gl" style="grid-row:8;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:8;grid-column:1">Concentrate<small>titles · companions</small></div>
+        <div class="bar b2" style="grid-row:8;grid-column:8/14">30–50 titles · 2–3 author companions</div>
+
+        <div class="gl" style="grid-row:9;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:9;grid-column:1">Mind<small>Ask · coach · memos</small></div>
+        <div class="bar b5" style="grid-row:9;grid-column:9/14">Talk to your library</div>
+
+        <div class="gl" style="grid-row:10;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:10;grid-column:1">Idea Map<small>the moat to earn</small></div>
+        <div class="bar b6" style="grid-row:10;grid-column:8/14">Collect opt-in signals</div>
+        <div class="bar b6" style="grid-row:10;grid-column:14/15;text-align:center">v1</div>
+
+        <div class="gl" style="grid-row:11;grid-column:1/15"></div>
+        <div class="rl" style="grid-row:11;grid-column:1">Monetize<small>only if Gate 2 met</small></div>
+        <div class="ms-dot" style="grid-row:11;grid-column:14"></div>
+
+        <div class="rl" style="grid-row:12;grid-column:1;border:0">Reading Wrapped<small>year-end moment</small></div>
+        <div class="bar b4" style="grid-row:12;grid-column:14/15;text-align:center">★</div>
+      </div>
+    </div>
+
+    <div class="road">
+      <div class="ms">
+        <div class="when">Stage 1 · Dec 2026 – Jan 2027</div>
+        <h3>Foundation: "Never lose, never type a title"</h3>
+        <div class="goal">Goal: remove the two biggest objections to the app.</div>
+        <ul>
+          <li>Migrate storage to SQLite as an offline cache; new schema version and backup migration</li>
+          <li>ISBN barcode scan and search (Open Library / Google Books); covers</li>
+          <li>Optional account (Sign in with Apple / Google) and cloud sync; guest mode stays local</li>
+          <li>AI gateway with a hard monthly budget cap</li>
+          <li>Dark mode; first-run onboarding flow</li>
+          <li>Product analytics: event counts only, disclosed, with an off switch</li>
+          <li><strong>Publish the app as open source</strong> (GPL-3.0 or AGPL-3.0) and register the trademark</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">Stage 1 · Feb – Mar 2027</div>
+        <h3>Capture: "Five seconds from thought to saved"</h3>
+        <div class="goal">Goal: make capture faster than taking a photo.</div>
+        <ul>
+          <li>Page scan with OCR and swipe-to-highlight</li>
+          <li>Voice capture (on-device transcription, AI cleanup)</li>
+          <li>Insight kinds (quote / idea / question / action) and page numbers</li>
+          <li>Kindle clippings, Goodreads and StoryGraph CSV imports; share extension</li>
+          <li>New navigation: Today · Shelf · ＋ · Mind · You</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">Stage 1 · Apr – May 2027</div>
+        <h3>Resurface: "Ideas come back to you"</h3>
+        <div class="goal">Goal: give a single reader a daily reason to open the app.</div>
+        <ul>
+          <li>Daily Nest with spaced repetition; Keep / Sharpen / Apply / Let go</li>
+          <li>Home and lock-screen widgets; opt-in morning notification</li>
+          <li>Reading sessions, progress and Live Activity</li>
+          <li>Share cards for quotes</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">June 2027 · Gate 1</div>
+        <h3>Go / no-go: is it useful alone?</h3>
+        <div class="goal">~500 early readers · D30 retention ≥ 25% · 40% of weekly actives use the Daily Nest 3+ days a week.</div>
+        <ul>
+          <li><strong>Met:</strong> start Stage 2.</li>
+          <li><strong>Not met:</strong> iterate on Stage 1 until about month 12. If it's still not met, take the fallback: shut down the backend and keep a lean, local-first open-source app.</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">Stage 2 · Jun – Nov 2027</div>
+        <h3>Concentrate: "Win a few books completely"</h3>
+        <div class="goal">Goal: reach 20+ contributing readers on 30 books, mostly through partners, not paid ads.</div>
+        <ul>
+          <li>Choose 30–50 non-fiction titles and one or two reading communities</li>
+          <li>Official companions with 2–3 authors or book creators</li>
+          <li>Collect opt-in Idea Map signals (not shown yet)</li>
+          <li>Ask your library with citations; reading coach; Book Memos; weekly letter (free, within budget)</li>
+          <li>Siri / App Intents</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">Dec 2027 · Gate 2 → Stage 3</div>
+        <h3>Network effect: "What readers actually apply"</h3>
+        <div class="goal">Gate 2: 30 books with ≥ 20 contributing readers · opt-in ≥ 50% · installs arriving through share cards and companions without paid promotion.</div>
+        <ul>
+          <li>Idea Map v1 on books past the threshold; one-tap capture of known ideas</li>
+          <li><strong>Launch Readnest Plus</strong>; founding members get 6 months free and a locked price</li>
+          <li>Reading Wrapped (December)</li>
+          <li>Expand the Idea Map title by title</li>
+        </ul>
+      </div>
+      <div class="ms">
+        <div class="when">Exploratory · 2028+</div>
+        <h3>Beyond the phone</h3>
+        <div class="goal">Ideas only, and only after Stage 3 is working.</div>
+        <ul>
+          <li>iPad layout and a web app (cheap now that sync exists)</li>
+          <li>More author and publisher companions, built on the Idea Map</li>
+          <li>Live Obsidian / Markdown vault sync for power users</li>
+          <li>Small reading circles (2–8 people) for book clubs, <em>if</em> users ask for it</li>
+          <li>Articles and podcasts as sources, so it covers more than books</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- X -->
+<section class="chapter" id="metrics">
+  <div class="wrap">
+    <div class="ch-num">Chapter XI</div>
+    <h2>Metrics that matter</h2>
+    <p class="ch-intro">At the moment we have no data on how the app is used, so every decision is a
+    guess. With accounts we add standard product analytics: event counts only, never note content,
+    disclosed in the privacy policy, with an off switch. The metrics are grouped by the stage whose
+    gate they decide.</p>
+
+    <div class="card kpi" style="margin-bottom:24px;border:2px solid var(--brand)"><div class="v">North star</div><div class="l">Ideas revisited per active reader / week</div><p>This measures whether we beat forgetting, at every stage. Book counts don't tell us that.</p></div>
+
+    <h3>Stage 1: useful alone (decides Gate 1)</h3>
+    <div class="grid g3" style="margin:14px 0 28px">
+      <div class="card kpi"><div class="v">≥ 25%</div><div class="l">D30 retention · gate</div><p>Among ~500 early readers. Target 35% once the Daily Nest matures. Defence 2: do we own the morning?</p></div>
+      <div class="card kpi"><div class="v">40%</div><div class="l">Daily Nest 3+ days / week · gate</div><p>Share of weekly actives. This shows a habit, not just installs.</p></div>
+      <div class="card kpi"><div class="v">&lt; 5 s</div><div class="l">Median capture time</div><p>From tapping ＋ to saved. This shows whether the friction is really gone.</p></div>
+      <div class="card kpi"><div class="v">&lt; 2 min</div><div class="l">Time to first insight</div><p>Activation: an insight saved in the first session. Target ≥ 60% of installs.</p></div>
+      <div class="card kpi"><div class="v">≤ cap</div><div class="l">AI spend vs. budget</div><p>Monthly AI cost stays under the hard cap, about $0.20 per active reader.</p></div>
+    </div>
+
+    <h3>Stage 2: concentrate (decides Gate 2)</h3>
+    <div class="grid g3" style="margin:14px 0 28px">
+      <div class="card kpi"><div class="v">30</div><div class="l">Books with ≥ 20 contributors · gate</div><p>Defence 1 starts here. Out of the 30–50 titles we focus on.</p></div>
+      <div class="card kpi"><div class="v">≥ 50%</div><div class="l">Idea Map opt-in rate · gate</div><p>Below this, the map fills too slowly and the onboarding prompt needs work.</p></div>
+      <div class="card kpi"><div class="v">Organic</div><div class="l">Installs without paid promotion · gate</div><p>Share of new readers arriving through share cards, companions and the open-source repo.</p></div>
+      <div class="card kpi"><div class="v">20%</div><div class="l">Review → Apply rate</div><p>The share of resurfaced ideas a reader acts on. This feeds the Idea Map's "applied" signal.</p></div>
+    </div>
+
+    <h3>Stage 3: network effect (decides Gate 3)</h3>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card kpi"><div class="v">Growing</div><div class="l">Idea Map books, unpushed</div><p>New books crossing 20 contributors each month without our effort. That's the flywheel turning.</p></div>
+      <div class="card kpi"><div class="v">4–6%</div><div class="l">Engaged readers → Plus</div><p>Measured among readers with 20 or more insights, after the founding-member free period.</p></div>
+      <div class="card kpi"><div class="v">&lt; $1.50</div><div class="l">AI cost per Plus user / month</div><p>Keeps gross margin above ~70% even for heavy users.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- XI -->
+<section class="chapter" id="risks">
+  <div class="wrap">
+    <div class="ch-num">Chapter XII</div>
+    <h2>Risks & open questions</h2>
+
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card"><span class="tag rose">Biggest risk</span><h3>Replaced by a general AI assistant</h3><p>ChatGPT or Claude with memory and a camera can already "remember this page". <strong>Mitigation:</strong> Stage 1 has to beat that free routine for one reader, through 5-second capture and ideas that come back on their own. Gate 1 tells us whether it does.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>A year of costs with no revenue</h3><p>Stages 1–2 are free, so AI and infrastructure cost about $250–1,250 a month with nothing coming in. <strong>Mitigation:</strong> a hard monthly cap, fair-use limits, and the Gate 1 fallback, which shuts down the backend if the product doesn't hold readers.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>Open source helps competitors</h3><p>A clone gets our code for free. <strong>Mitigation:</strong> a copyleft licence blocks closed commercial clones, the trademark blocks forks using our name, and what matters (hosted service, Idea Map data, partnerships) is never in the repo.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>Idea Map cold start</h3><p>A network effect is worthless until it's dense. <strong>Mitigation:</strong> Stage 2 focuses on 30–50 titles and author companions; seed from imported Kindle highlights; show a book's map only above the 20-reader threshold.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>AI cost and provider dependency</h3><p>Prices, quality and terms change under us. <strong>Mitigation:</strong> one gateway with several providers, routing simple tasks to cheap models, and caching.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>Copyright of aggregated quotes</h3><p>Showing popular passages at scale needs care. <strong>Mitigation:</strong> show ideas as paraphrased clusters plus short quotes only; get a legal review before Idea Map v1; work with publishers through companions rather than surprise them.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>Losing the privacy-first early users</h3><p>Some current users chose Readnest because it had no account. <strong>Mitigation:</strong> guest mode stays fully local, the app's code is public, and the Trust Standard is specific.</p></div>
+      <div class="card"><span class="tag rose">Risk</span><h3>Scope explosion</h3><p>We now run a backend, an open-source project and partnerships. <strong>Mitigation:</strong> use managed services (auth, database, queues), and keep each stage to what its gate needs.</p></div>
+    </div>
+
+    <h3 style="margin-top:36px">Decisions needed</h3>
+    <ol style="color:var(--muted);margin-top:10px">
+      <li><strong>Agree the gates and the fallback now.</strong> The gates in Chapter IV decide whether this becomes a business or stays a passion project. Commit to them before launch so the answer isn't bent after the fact.</li>
+      <li><strong>The pre-revenue AI budget:</strong> the hard monthly cap for Stages 1–2, and who pays it.</li>
+      <li><strong>Licence and what's open:</strong> GPL-3.0 or AGPL-3.0, and confirming that the backend, prompts and Idea Map stay closed. Needs a lawyer's view on app-store publishing.</li>
+      <li><strong>Account: optional or required?</strong> Recommendation: optional, with guest mode, and a prompt to sign in once the library is worth protecting (around 10 insights).</li>
+      <li><strong>Idea Map contribution: opt-in or opt-out?</strong> Opt-out fills the map faster; opt-in fits the Trust Standard. Recommendation: a clear opt-in at onboarding that explains what readers get back.</li>
+      <li><strong>Stage 2 focus:</strong> which 30–50 titles, which communities, and which authors or creators to approach first. The outreach can start during Stage 1.</li>
+      <li><strong>Backend stack and model providers.</strong></li>
+      <li><strong>Rename / rebrand?</strong> "Readnest" works for the memory concept. Keep it, and lead with "Remember what you read."</li>
+    </ol>
+
+    <div class="callout" style="margin-top:32px">
+      <p><strong>In one sentence:</strong> build the best way for one reader to remember and apply what
+      they read, give the app away as open source, and charge only once thousands of readers have
+      built something a copy can't have.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Readnest · Product direction proposal · Prepared November 2026 · Revision 3 after review: cloud AI, staged plan with gates, open source. Builds on
+    <code>docs/guidelines.md</code>, <code>docs/roadmap.md</code> and <code>docs/roast-product-critique.md</code>.
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    try {
+      var saved = localStorage.getItem("rn-theme");
+      if (saved) root.setAttribute("data-theme", saved);
+    } catch (e) {}
+    btn.addEventListener("click", function () {
+      var cur = root.getAttribute("data-theme");
+      var isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var next = isDark ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("rn-theme", next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

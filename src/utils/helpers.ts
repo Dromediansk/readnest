@@ -2,7 +2,11 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 import type { Book } from "@/types/book";
-import { BOOK_STATUS_PRIORITY, LAST_N_DAYS } from "./contants";
+import {
+  BOOK_STATUS_PRIORITY,
+  LAST_N_DAYS,
+  MAX_INSIGHT_CONTENT_CHARS,
+} from "./contants";
 
 dayjs.extend(relativeTime);
 
@@ -27,7 +31,7 @@ export const toTime = (value: string | undefined) => {
 export const isWithinLastNDays = (
   value: string | undefined,
   days: number,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
 ) => {
   if (days <= 0) return false;
   if (!value) return false;
@@ -43,14 +47,14 @@ export const isWithinLastNDays = (
 
 export const sortByDateDesc = <T>(
   items: T[],
-  getDate: (item: T) => string | undefined
+  getDate: (item: T) => string | undefined,
 ) => {
   return [...items].sort((a, b) => toTime(getDate(b)) - toTime(getDate(a)));
 };
 
 export const formatRelativeTime = (
   value: string | undefined,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
 ) => {
   if (!value) return "";
 
@@ -64,7 +68,7 @@ export const formatRelativeTime = (
 
 export const formatDate = (
   createdAt: string | undefined,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
 ) => {
   if (!createdAt) return "";
 
@@ -99,7 +103,7 @@ const toValidTime = (value: string | undefined | null): number | null => {
 
 const stableSort = <T>(
   items: readonly T[],
-  compare: (a: T, b: T) => number
+  compare: (a: T, b: T) => number,
 ) => {
   return items
     .map((item, index) => ({ item, index }))
@@ -140,6 +144,15 @@ export const sortBooksForList = (books: readonly Book[]): Book[] => {
     return bTime - aTime;
   });
 };
+
+/** Books added by title alone are stored with the author "Unknown". */
+export const getKnownAuthor = (book: Pick<Book, "author">): string => {
+  const author = book.author?.trim() ?? "";
+  return author === "Unknown" ? "" : author;
+};
+
+export const canSaveIdea = (content: string): boolean =>
+  content.trim().length > 0 && content.length <= MAX_INSIGHT_CONTENT_CHARS;
 
 export const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;

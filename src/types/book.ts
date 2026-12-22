@@ -15,5 +15,7 @@ export type Book = {
   finishedAt: string | null;
   description?: string;
   cover?: string;
+  isbn?: string;
+  pageCount?: number;
   insightIds: string[];
 };

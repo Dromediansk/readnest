@@ -1,131 +1,101 @@
-import { InsightMode } from "@/types/insight";
-import {
-  forwardRef,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-} from "react";
 import { Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+
+import { CharacterCountHint } from "@/components/shared/CharacterCountHint";
+import { KindSwitch } from "@/components/shared/KindSwitch";
+import { PageField } from "@/components/shared/PageField";
+import type { InsightKind } from "@/types/insight";
 import { themeColors } from "@/utils/colors";
 import {
   MAX_INSIGHT_CONTENT_CHARS,
   MAX_INSIGHT_TAGS_CHARS,
 } from "@/utils/contants";
-import { CharacterCountHint } from "@/components/shared/CharacterCountHint";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-export type InsightFormHandle = {
-  submit: () => void;
+export type InsightDraft = {
+  content: string;
+  /** Undefined for ideas saved before 1.2.0. */
+  kind?: InsightKind;
+  page: string;
+  note: string;
+  tags: string;
 };
 
 type InsightFormProps = {
-  insightMode: InsightMode;
-  isReady?: boolean;
-  draftContent: string;
-  setDraftContent: (value: string) => void;
-  draftTags: string;
-  setDraftTags: (value: string) => void;
-  submitInsight: () => void;
-  bookPicker?: ReactNode | null;
-  onCanSubmitChange?: (canSubmit: boolean) => void;
+  draft: InsightDraft;
+  onChange: (draft: InsightDraft) => void;
 };
 
-export const InsightForm = forwardRef<InsightFormHandle, InsightFormProps>(
-  (
-    {
-      insightMode,
-      isReady = true,
-      draftContent,
-      setDraftContent,
-      draftTags,
-      setDraftTags,
-      submitInsight,
-      bookPicker,
-      onCanSubmitChange,
-    },
-    ref,
-  ) => {
-    const canSubmit =
-      isReady &&
-      draftContent.trim().length > 0 &&
-      draftContent.length <= MAX_INSIGHT_CONTENT_CHARS &&
-      draftTags.length <= MAX_INSIGHT_TAGS_CHARS;
+const FIELD_CLASS =
+  "rounded-control border border-border bg-surface px-card py-field text-base font-sans text-text";
 
-    useEffect(() => {
-      onCanSubmitChange?.(canSubmit);
-    }, [canSubmit, onCanSubmitChange]);
+export const InsightForm = ({ draft, onChange }: InsightFormProps) => (
+  <KeyboardAwareScrollView
+    bottomOffset={62}
+    contentContainerStyle={{ flexGrow: 1, padding: 16, gap: 16 }}
+    keyboardShouldPersistTaps="handled"
+    className="flex-1 bg-surface-muted"
+  >
+    <View>
+      <TextInput
+        testID="insight-content-input"
+        value={draft.content}
+        onChangeText={(content) => onChange({ ...draft, content })}
+        accessibilityLabel="Your idea"
+        className={`min-h-40 ${FIELD_CLASS}`}
+        multiline
+        textAlignVertical="top"
+      />
+      <CharacterCountHint
+        current={draft.content.length}
+        max={MAX_INSIGHT_CONTENT_CHARS}
+      />
+    </View>
 
-    const handleSubmit = useCallback(() => {
-      if (!canSubmit) return;
-      submitInsight();
-    }, [canSubmit, submitInsight]);
+    <View className="flex-row flex-wrap items-center justify-between gap-3">
+      <KindSwitch
+        value={draft.kind}
+        onChange={(kind) => onChange({ ...draft, kind })}
+      />
+      <PageField
+        value={draft.page}
+        onChange={(page) => onChange({ ...draft, page })}
+      />
+    </View>
 
-    useImperativeHandle(
-      ref,
-      () => ({
-        submit: handleSubmit,
-      }),
-      [handleSubmit],
-    );
+    <View>
+      <Text className="mb-2 text-sm font-sansMedium text-text">
+        In your own words
+      </Text>
+      <TextInput
+        testID="insight-note-input"
+        value={draft.note}
+        onChangeText={(note) => onChange({ ...draft, note })}
+        accessibilityLabel="In your own words"
+        placeholder="What does it mean to you?"
+        placeholderTextColor={themeColors.text.placeholder}
+        className={`min-h-20 ${FIELD_CLASS}`}
+        multiline
+        textAlignVertical="top"
+        maxLength={MAX_INSIGHT_CONTENT_CHARS}
+      />
+    </View>
 
-    return (
-      <KeyboardAwareScrollView
-        bottomOffset={62}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
-        keyboardShouldPersistTaps="handled"
-        className="flex-1 border border-border bg-surface-muted px-card py-card"
-      >
-        {bookPicker}
-
-        <View>
-          <Text className="text-sm font-sansSemibold text-brand">
-            {insightMode === "add" ? "New insight" : "Edit insight"}
-          </Text>
-
-          <View className="mt-4">
-            <TextInput
-              testID="insight-content-input"
-              value={draftContent}
-              onChangeText={setDraftContent}
-              placeholder="What stood out to you in the book? What ideas do you want to remember or act on?"
-              placeholderTextColor={themeColors.text.placeholder}
-              className="rounded-control border border-border bg-surface px-card py-field text-base font-sans text-text h-48"
-              multiline
-              textAlignVertical="top"
-              autoFocus
-              maxLength={MAX_INSIGHT_CONTENT_CHARS}
-            />
-            <CharacterCountHint
-              current={draftContent.length}
-              max={MAX_INSIGHT_CONTENT_CHARS}
-            />
-          </View>
-
-          <View className="mt-4">
-            <Text className="mb-2 text-sm font-sansMedium text-text">Tags</Text>
-            <TextInput
-              testID="insight-tags-input"
-              value={draftTags}
-              onChangeText={setDraftTags}
-              placeholder="e.g. inspiring, focus, habits"
-              placeholderTextColor={themeColors.text.placeholder}
-              className="rounded-control border border-border bg-surface px-card py-field text-base font-sans text-text"
-              autoCapitalize="none"
-              maxLength={MAX_INSIGHT_TAGS_CHARS}
-            />
-            <CharacterCountHint
-              current={draftTags.length}
-              max={MAX_INSIGHT_TAGS_CHARS}
-            />
-            <Text className="mt-2 text-xs font-sans text-text-subtle">
-              Separate tags with commas.
-            </Text>
-          </View>
-        </View>
-      </KeyboardAwareScrollView>
-    );
-  },
+    <View>
+      <Text className="mb-2 text-sm font-sansMedium text-text">Tags</Text>
+      <TextInput
+        testID="insight-tags-input"
+        value={draft.tags}
+        onChangeText={(tags) => onChange({ ...draft, tags })}
+        accessibilityLabel="Tags"
+        placeholder="e.g. inspiring, focus, habits"
+        placeholderTextColor={themeColors.text.placeholder}
+        className={FIELD_CLASS}
+        autoCapitalize="none"
+        maxLength={MAX_INSIGHT_TAGS_CHARS}
+      />
+      <Text className="mt-2 text-xs font-sans text-text-subtle">
+        Separate tags with commas.
+      </Text>
+    </View>
+  </KeyboardAwareScrollView>
 );
-
-InsightForm.displayName = "InsightForm";

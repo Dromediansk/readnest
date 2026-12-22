@@ -9,6 +9,8 @@ import { router } from "expo-router";
 import { themeColors } from "@/utils/colors";
 import { ContactModal } from "@/components/ContactModal";
 import { AboutModal } from "@/components/AboutModal";
+import { ReadingSummary } from "@/components/ReadingSummary";
+import { ReminderSettings } from "@/components/ReminderSettings";
 import { useToast } from "@/components/shared/Toast";
 import { exportData, importData } from "@/utils/backup";
 import { getErrorMessage } from "@/utils/helpers";
@@ -73,7 +75,7 @@ const MenuRow = ({
   </Pressable>
 );
 
-export const MoreTabScreen = () => {
+export const YouTabScreen = () => {
   const [aboutVisible, setAboutVisible] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -108,11 +110,11 @@ export const MoreTabScreen = () => {
       }
       if (result.mode === "replace") {
         show({
-          message: `Imported ${result.bookCount} books and ${result.insightCount} insights.`,
+          message: `Imported ${result.bookCount} books and ${result.insightCount} ideas.`,
         });
       } else {
         show({
-          message: `Merged ${result.booksAdded} new books and ${result.insightsAdded} new insights.`,
+          message: `Merged ${result.booksAdded} new books and ${result.insightsAdded} new ideas.`,
         });
       }
     } catch (error) {
@@ -173,6 +175,26 @@ export const MoreTabScreen = () => {
             {versionLabel}
           </Text>
         ) : null}
+      </View>
+
+      <View className="mb-6 overflow-hidden rounded-card border border-border bg-surface">
+        <ReadingSummary />
+        <View className="border-t border-border">
+          <MenuRow
+            icon="time-outline"
+            title="Recent activity"
+            onPress={() => router.push("/recent-activity")}
+            accessibilityLabel="Recent activity"
+            isLast
+          />
+        </View>
+      </View>
+
+      <Text className="mb-2 ml-1 text-xs font-sansSemibold uppercase text-text-muted">
+        Reminder
+      </Text>
+      <View className="mb-6">
+        <ReminderSettings />
       </View>
 
       <Text className="mb-2 ml-1 text-xs font-sansSemibold uppercase text-text-muted">
@@ -244,4 +266,4 @@ export const MoreTabScreen = () => {
   );
 };
 
-export default MoreTabScreen;
+export default YouTabScreen;

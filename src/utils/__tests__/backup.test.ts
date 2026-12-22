@@ -5,17 +5,20 @@ import {
 } from "@/test-utils/factories";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
+import * as DocumentPicker from "expo-document-picker";
 import * as Sharing from "expo-sharing";
 import { File } from "expo-file-system";
-
 import {
   validateBackup,
   buildBackupData,
   exportData,
+  importData,
   mergeData,
   replaceData,
 } from "../backup";
 import type { BackupData } from "@/types/backup";
+import type { Insight } from "@/types/insight";
+import backupV1 from "@/test-utils/fixtures/backup-v1.json";
 
 jest.mock("expo-application", () => ({
   nativeApplicationVersion: "1.0.0",
@@ -125,7 +128,7 @@ describe("validateBackup", () => {
     const result = validateBackup(backup);
     expect(result.valid).toBe(false);
     if (!result.valid) {
-      expect(result.error).toContain("Insight count does not match");
+      expect(result.error).toContain("Idea count does not match");
     }
   });
 
@@ -240,7 +243,7 @@ describe("buildBackupData", () => {
     const backup = buildBackupData();
 
     expect(backup.meta.app).toBe("readnest");
-    expect(backup.meta.formatVersion).toBe(1);
+    expect(backup.meta.formatVersion).toBe(2);
     expect(backup.meta.appVersion).toBe("1.0.0");
     expect(backup.meta.bookCount).toBe(1);
     expect(backup.meta.insightCount).toBe(1);
@@ -441,6 +444,195 @@ describe("mergeData", () => {
 
     expect(result.insightsAdded).toBe(0);
     expect(useInsightsStore.getState().insights[0].content).toBe("local edit");
+  });
+});
+
+describe("backups from 1.0.0", () => {
+  const NOW = new Date(2026, 0, 15, 12);
+  const readV1 = () => {
+    const result = validateBackup(JSON.parse(JSON.stringify(backupV1)), NOW);
+    if (!result.valid) throw new Error(result.error);
+    return result.backup;
+  };
+
+  it("get a review schedule that doesn't pile up", () => {
+    const dueDates = readV1()
+      .insights.map((i) => i.review?.dueAt)
+      .sort();
+    expect(dueDates).toEqual([
+      ...Array(5).fill("2026-01-15"),
+      ...Array(2).fill("2026-01-16"),
+    ]);
+  });
+
+  it.each([
+    ["replace", replaceData],
+    ["merge", mergeData],
+  ])("import completely with %s", (_mode, importBackup) => {
+    importBackup(readV1());
+    expect(useBooksStore.getState().books).toHaveLength(2);
+    expect(useInsightsStore.getState().insights).toHaveLength(7);
+  });
+});
+
+describe("review state in backups", () => {
+  const reviewed: Partial<Insight> = {
+    kind: "quote",
+    source: "scan",
+    page: 27,
+    note: "Mine",
+    updatedAt: "2026-01-10T00:00:00.000Z",
+    review: {
+      step: 2,
+      dueAt: "2026-02-01",
+      lastReviewedAt: "2026-01-10T00:00:00.000Z",
+      lastOutcome: "apply",
+    },
+    experiment: {
+      note: "Try it",
+      startedAt: "2026-01-10T00:00:00.000Z",
+      reflectAt: "2026-01-17",
+    },
+  };
+
+  it("survives an export and import unchanged", () => {
+    const books = [
+      makeBook({
+        id: "b1",
+        insightIds: ["i1", "i2"],
+        isbn: "9780735211292",
+        pageCount: 320,
+        cover: "https://covers.openlibrary.org/b/id/5-M.jpg",
+      }),
+    ];
+    const insights = [
+      makeInsight({ id: "i1", bookId: "b1", ...reviewed }),
+      makeInsight({
+        id: "i2",
+        bookId: "b1",
+        review: { step: 1, dueAt: null },
+      }),
+    ];
+    useBooksStore.setState({ books });
+    useInsightsStore.setState({ insights });
+
+    const result = validateBackup(
+      JSON.parse(JSON.stringify(buildBackupData())),
+    );
+    if (!result.valid) throw new Error(result.error);
+    replaceData({ meta: result.backup.meta, books: [], insights: [] });
+    replaceData(result.backup);
+
+    expect(useBooksStore.getState().books).toEqual(books);
+    expect(useInsightsStore.getState().insights).toEqual(insights);
+  });
+
+  it("merge keeps the phone's schedule for an idea in both", () => {
+    const local = makeInsight({ id: "i1", bookId: "b1", ...reviewed });
+    useInsightsStore.setState({ insights: [local] });
+    useBooksStore.setState({ books: [makeBook({ id: "b1" })] });
+
+    mergeData(
+      buildValidBackup({
+        insights: [
+          makeInsight({
+            id: "i1",
+            bookId: "b1",
+            review: { step: 0, dueAt: "2026-01-01" },
+          }),
+        ],
+      }),
+    );
+
+    expect(useInsightsStore.getState().insights).toEqual([local]);
+  });
+
+  it("merge shows ideas from both sides on the book", () => {
+    useBooksStore.setState({
+      books: [makeBook({ id: "b1", insightIds: ["local"] })],
+    });
+    useInsightsStore.setState({
+      insights: [makeInsight({ id: "local", bookId: "b1" })],
+    });
+
+    mergeData(buildValidBackup());
+
+    expect(useBooksStore.getState().books[0].insightIds.sort()).toEqual([
+      "i1",
+      "local",
+    ]);
+  });
+
+  it.each([
+    ["a negative step", { review: { step: -1, dueAt: null } }],
+    ["an unreadable due date", { review: { step: 0, dueAt: "soon" } }],
+    ["an unknown kind", { kind: "poem" }],
+    ["an unknown source", { source: "fax" }],
+    ["a page that isn't a number", { page: "27" }],
+    ["a note that isn't text", { note: 5 }],
+    [
+      "an experiment without a date",
+      { experiment: { note: "Try", startedAt: "2026-01-10T00:00:00.000Z" } },
+    ],
+  ])("rejects an idea with %s", (_name, fields) => {
+    const insight = { ...makeInsight({ id: "bad", bookId: "b1" }), ...fields };
+    const result = validateBackup(
+      buildValidBackup({ insights: [insight as unknown as Insight] }),
+    );
+    expect(result).toMatchObject({
+      valid: false,
+      error: expect.stringContaining('"bad"'),
+    });
+  });
+
+  it.each([{ pageCount: "many" }, { isbn: 978 }, { cover: 5 }])(
+    "rejects a book with %j",
+    (fields) => {
+      const book = { ...makeBook({ id: "b1", title: "Bad" }), ...fields };
+      const result = validateBackup(
+        buildValidBackup({ books: [book as never], insights: [] }),
+      );
+      expect(result).toMatchObject({
+        valid: false,
+        error: expect.stringContaining('"Bad"'),
+      });
+    },
+  );
+});
+
+describe("books edited in 1.0.0", () => {
+  it("import even when finishedAt was dropped by an edit", () => {
+    const { finishedAt, ...book } = makeBook({ id: "b1" });
+    expect(finishedAt).toBeNull();
+
+    const result = validateBackup(
+      buildValidBackup({ books: [book as never], insights: [] }),
+    );
+
+    if (!result.valid) throw new Error(result.error);
+    expect(result.backup.books[0].finishedAt).toBeNull();
+  });
+});
+
+describe("before the library has loaded", () => {
+  const NOT_LOADED = /hasn’t loaded/;
+
+  it.each([
+    ["books", () => useBooksStore.setState({ hasHydrated: false })],
+    ["ideas", () => useInsightsStore.setState({ hasHydrated: false })],
+  ])("doesn't import while %s are missing", async (_name, unload) => {
+    unload();
+    const result = await importData();
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringMatching(NOT_LOADED),
+    });
+    expect(DocumentPicker.getDocumentAsync).not.toHaveBeenCalled();
+  });
+
+  it("doesn't export an empty backup", async () => {
+    useBooksStore.setState({ hasHydrated: false });
+    await expect(exportData()).rejects.toThrow(NOT_LOADED);
   });
 });
 

@@ -65,7 +65,7 @@ export const AboutModal = ({ visible, onClose }: AboutModalProps) => {
               </Text>
             ) : null}
             <Text className="text-center text-sm font-sans text-text-subtle">
-              Track your books, capture your insights.
+              Track your books, keep the ideas that matter.
             </Text>
           </View>
         </Pressable>

@@ -1,3 +1,4 @@
+import { IdeaText } from "@/components/IdeaText";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { Insight as InsightType } from "@/types/insight";
@@ -23,9 +24,9 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
   const content = (
     <View className={hasHydrated ? undefined : "opacity-60"}>
       <View className="flex-row items-start justify-between gap-3">
-        <Text className="flex-1 text-md font-sans text-text">
-          {insight.content}
-        </Text>
+        <View className="flex-1">
+          <IdeaText insight={insight} />
+        </View>
       </View>
 
       <View className="mt-4 flex-row items-start justify-between gap-3">
@@ -40,7 +41,7 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
                 }}
                 className="rounded-full border border-border bg-surface px-2 py-1"
                 accessibilityRole="button"
-                accessibilityLabel={`Filter insights by tag ${tag}`}
+                accessibilityLabel={`Filter ideas by tag ${tag}`}
                 hitSlop={6}
               >
                 <Text className="text-base font-sansMedium text-text px-2 py-1/2">
@@ -65,7 +66,7 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
             event.stopPropagation?.();
             if (!hasHydrated) return;
 
-            Alert.alert("Delete insight?", "This action can’t be undone.", [
+            Alert.alert("Delete idea?", "This action can’t be undone.", [
               { text: "Cancel", style: "cancel" },
               {
                 text: "Delete",
@@ -81,17 +82,18 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
               : "rounded-control border border-border bg-surface-muted p-2"
           }
           accessibilityRole="button"
-          accessibilityLabel="Delete insight"
+          accessibilityLabel="Delete idea"
         >
           <Ionicons name="trash-outline" size={18} />
         </Pressable>
       </View>
 
-      {dateLabel ? (
-        <Text className="mt-2 self-end text-xs font-sans text-text-subtle">
-          {dateLabel}
+      <View className="mt-2 flex-row justify-between">
+        <Text className="text-xs font-sans text-text-subtle">
+          {insight.page ? `p. ${insight.page}` : ""}
         </Text>
-      ) : null}
+        <Text className="text-xs font-sans text-text-subtle">{dateLabel}</Text>
+      </View>
     </View>
   );
 
@@ -107,7 +109,7 @@ export const Insight: FC<InsightProps> = ({ bookId, insight, onTagPress }) => {
       disabled={!hasHydrated}
       className="rounded-card border border-border bg-surface-muted px-card py-card"
       accessibilityRole="button"
-      accessibilityLabel="Edit insight"
+      accessibilityLabel="Edit idea"
     >
       {content}
     </Pressable>

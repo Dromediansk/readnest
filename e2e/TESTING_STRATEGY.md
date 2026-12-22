@@ -71,19 +71,19 @@ e2e/
   flows/
     01_add_book.yaml         # P0: Add a new book
     02_view_book_details.yaml # P0: Navigate to book details
-    03_add_insight.yaml      # P0: Add insight from book details
+    03_add_insight.yaml      # P0: Add an idea from book details
     04_delete_book.yaml      # P0: Delete book (cascade)
     05_edit_book.yaml        # P1: Edit a book
-    06_edit_insight.yaml     # P1: Edit an insight
+    06_edit_insight.yaml     # P1: Edit an idea
     07_cycle_status.yaml     # P1: Cycle book status
-    08_search_insights.yaml  # P1: Search and filter insights
-    09_global_insight.yaml   # P1: Add insight via global flow
-    10_timeline.yaml         # P2: Timeline activity
+    08_search_insights.yaml  # P1: Search ideas
+    10_recent_activity.yaml  # P2: Recent activity
     11_empty_states.yaml     # P2: Empty states
-    12_more_tab.yaml         # P2: More tab navigation
+    12_you_tab.yaml          # P2: You tab navigation
+    13_capture_typed.yaml    # P0: Save a typed idea with the ＋ button
   helpers/
     add_book.yaml            # Reusable sub-flow: add a book
-    add_insight.yaml         # Reusable sub-flow: add an insight
+    add_insight.yaml         # Reusable sub-flow: add the first idea to a book
 ```
 
 ### Naming Conventions
@@ -106,219 +106,24 @@ appId: com.dromediansk.readnest
 
 ## Critical User Flows
 
-### P0 — Core Flows
+The flow files are short, so read them for the exact steps. "Insight" is the name in code, "idea" is the name in the app.
 
-These flows cover the essential book and insight lifecycle. If any of these break, core app functionality is compromised.
+| Flow                 | Covers                                                                            |
+| -------------------- | --------------------------------------------------------------------------------- |
+| 01 Add a book        | Shelf → Add your first book → Enter details by hand. Doesn't use the online search |
+| 02 Book details      | Title, author and status on the book page                                         |
+| 03 Add an idea       | From a book page, through to the saved message                                    |
+| 04 Delete a book     | Its ideas are deleted too, and the app returns to Shelf                           |
+| 05 Edit a book       | Changed title on the book page                                                    |
+| 06 Edit an idea      | Changed text on the book page                                                     |
+| 07 Status            | To Read → Reading → Finished, on the book page and on Shelf                       |
+| 08 Search            | Finding one of two ideas, then clearing the search                                |
+| 10 Recent activity   | From You                                                                          |
+| 11 Empty states      | Today, Shelf, Ideas and Recent activity                                           |
+| 12 You               | Reminder setting and privacy policy                                               |
+| 13 Typed capture     | ＋ from Shelf, through to the idea on Ideas                                       |
 
-#### 1. Add a New Book
-
-**File:** `01_add_book.yaml`
-
-**Steps:**
-1. Launch app — verify Library tab is visible
-2. Tap "Add a new book" header button
-3. Fill in title ("Test Book")
-4. Select a genre
-5. Tap save button
-6. Verify book appears in Library under "To Read" section
-
-**Example:**
-
-```yaml
-appId: com.dromediansk.readnest
----
-- launchApp:
-    clearState: true
-- assertVisible: "Your reading journey starts here"
-- tapOn:
-    text: "Add a new book"
-- tapOn:
-    id: "book-title-input"
-- inputText: "Test Book"
-- tapOn:
-    id: "book-author-input"
-- inputText: "Test Author"
-- tapOn:
-    text: "Save book"
-- assertVisible: "Test Book"
-- assertVisible: "To Read"
-```
-
-#### 2. View Book Details
-
-**File:** `02_view_book_details.yaml`
-
-**Steps:**
-1. Ensure a book exists (run `helpers/add_book.yaml`)
-2. Tap on book card in Library
-3. Verify book details screen shows title, author, status badge
-4. Verify "About the book" and insights sections are visible
-
-```yaml
-appId: com.dromediansk.readnest
----
-- runFlow: helpers/add_book.yaml
-- tapOn: "View details for Test Book"
-- assertVisible: "Test Book"
-- assertVisible: "Test Author"
-- assertVisible:
-    id: "status-badge"
-```
-
-#### 3. Add an Insight from Book Details
-
-**File:** `03_add_insight.yaml`
-
-**Steps:**
-1. Navigate to a book's details (via sub-flow)
-2. Tap "Add insight" FAB or "Add first insight" button
-3. Enter insight content
-4. Add tags
-5. Tap save
-6. Verify insight appears in book details
-
-```yaml
-appId: com.dromediansk.readnest
----
-- runFlow: helpers/add_book.yaml
-- tapOn: "View details for Test Book"
-- tapOn: "Add first insight"
-- tapOn:
-    id: "insight-content-input"
-- inputText: "This is a test insight about the book."
-- tapOn:
-    id: "insight-tags-input"
-- inputText: "test, e2e"
-- tapOn: "Save insight"
-- assertVisible: "This is a test insight about the book."
-```
-
-#### 4. Delete a Book (Cascade Verification)
-
-**File:** `04_delete_book.yaml`
-
-**Steps:**
-1. Add a book and an insight (via sub-flows)
-2. Navigate to book details
-3. Tap the three-dot menu
-4. Select "Delete"
-5. Confirm deletion in alert
-6. Verify redirected to Library
-7. Verify book is gone from Library
-8. Navigate to Insights tab — verify insight is also removed
-
-```yaml
-appId: com.dromediansk.readnest
----
-- runFlow: helpers/add_book.yaml
-- tapOn: "View details for Test Book"
-- runFlow: helpers/add_insight.yaml
-- tapOn: "Open book menu"
-- tapOn: "Delete"
-- tapOn: "Delete"  # Confirm alert
-- assertVisible: "Your reading journey starts here"
-- tapOn: "Insights"
-- assertVisible: "No insights yet"
-```
-
----
-
-### P1 — Important Flows
-
-These flows cover editing, status management, and search — key for daily usage but not blocking core data creation.
-
-#### 5. Edit a Book
-
-**File:** `05_edit_book.yaml`
-
-**Steps:**
-1. Add a book, navigate to details
-2. Open menu, tap "Edit"
-3. Change the title
-4. Save
-5. Verify updated title on details screen
-
-#### 6. Edit an Insight
-
-**File:** `06_edit_insight.yaml`
-
-**Steps:**
-1. Add a book with an insight
-2. Navigate to Insights tab
-3. Tap on the insight to edit
-4. Change content
-5. Save
-6. Verify updated content
-
-#### 7. Cycle Book Status
-
-**File:** `07_cycle_status.yaml`
-
-**Steps:**
-1. Add a book (default status: "To Read")
-2. Navigate to details
-3. Tap status badge — verify it changes to "Reading"
-4. Tap status badge again — verify it changes to "Finished"
-5. Go back to Library — verify book appears under "Finished" section
-
-#### 8. Search & Filter Insights
-
-**File:** `08_search_insights.yaml`
-
-**Steps:**
-1. Add two books with different insights and tags
-2. Navigate to Insights tab
-3. Type a search query matching one insight
-4. Verify only matching insight is shown
-5. Clear search
-6. Verify all insights reappear
-
-#### 9. Add Insight via Global Flow
-
-**File:** `09_global_insight.yaml`
-
-**Steps:**
-1. Add a book
-2. From Library tab, tap "Add a new insight" FAB
-3. Verify book picker is shown with the book pre-selected
-4. Enter content and tags
-5. Save
-6. Verify insight appears in Insights tab
-
----
-
-### P2 — Secondary Flows
-
-Lower-priority flows that verify supporting features.
-
-#### 10. Timeline Activity
-
-**File:** `10_timeline.yaml`
-
-**Steps:**
-1. Add a book, add an insight
-2. Navigate to Timeline tab
-3. Verify insight event appears with correct book title
-
-#### 11. Empty States
-
-**File:** `11_empty_states.yaml`
-
-**Steps:**
-1. Launch with fresh state
-2. Verify Library shows "Your reading journey starts here"
-3. Navigate to Insights tab — verify "No insights yet"
-4. Navigate to Timeline tab — verify empty state message
-
-#### 12. More Tab
-
-**File:** `12_more_tab.yaml`
-
-**Steps:**
-1. Navigate to More tab
-2. Verify app name and version are visible
-3. Tap "Privacy Policy" — verify modal opens
-4. Close modal
+**Not covered:** the daily review, because a new idea is only due the next day. `src/components/today/__tests__/TodayScreen.test.tsx` covers it with a fixed date. Barcodes, page scan and reminders are checked by hand.
 
 ---
 
@@ -331,17 +136,18 @@ The following `testID` props should be added to enable reliable Maestro selector
 | `book-title-input` | Title TextInput | `src/components/BookForm.tsx` |
 | `book-author-input` | Author TextInput | `src/components/BookForm.tsx` |
 | `book-description-input` | Description TextInput | `src/components/BookForm.tsx` |
-| `book-save-button` | Save header button | `app/add-book.tsx` |
+| `book-save-button` | Save header button | `app/add-book-manual.tsx` |
+| `book-search-input` | Book search TextInput | `src/components/books/BookPicker.tsx` |
 | `status-badge` | StatusBadge Pressable | `src/components/StatusBadge.tsx` |
 | `book-menu-button` | Three-dot menu button | `app/books/[id]/index.tsx` |
-| `insight-content-input` | Content TextInput | `src/components/InsightForm.tsx` |
+| `insight-content-input` | Content TextInput | `src/components/capture/TypeMode.tsx`, `src/components/InsightForm.tsx` |
+| `page-input` | Page TextInput | `src/components/shared/PageField.tsx` |
+| `change-book-button` | Book in the capture header | `app/capture.tsx` |
 | `insight-tags-input` | Tags TextInput | `src/components/InsightForm.tsx` |
-| `insight-save-button` | Save header button | `app/books/[id]/insights/new.tsx` |
-| `insights-search-input` | Search TextInput | `app/(tabs)/insights.tsx` |
-| `library-fab` | New insight FAB | `app/(tabs)/index.tsx` |
+| `insight-save-button` | Save header button | `app/books/[id]/insights/[insightId]/edit.tsx` |
+| `insights-search-input` | Search TextInput | `app/(tabs)/ideas.tsx` |
 | `book-card-{id}` | BookCard Pressable | `src/components/BookCard.tsx` |
-| `add-insight-fab` | Add insight FAB | `app/books/[id]/index.tsx` |
-| `book-picker` | Book picker dropdown | `app/insights/new.tsx` |
+| `add-insight-fab` | Add idea FAB | `app/books/[id]/index.tsx` |
 
 ---
 

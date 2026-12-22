@@ -1,11 +1,11 @@
 appId: com.dromediansk.readnest
 ---
-# Create first book with insight
+# Create first book with an idea
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
 - runFlow: ../helpers/add_insight.yaml
 - back
-# Create second book with a different insight
+# Create second book with a different idea
 - runFlow:
     file: ../helpers/add_extra_book.yaml
     env:
@@ -16,16 +16,15 @@ appId: com.dromediansk.readnest
     file: ../helpers/add_insight.yaml
     env:
       INSIGHT_CONTENT: "A completely different thought about reading."
-      INSIGHT_TAGS: "unique-tag"
 - back
-# Navigate to Insights tab and search
-- tapOn: "Insights"
+# Search on Ideas
+- tapOn: "Ideas"
 - tapOn:
     id: "insights-search-input"
-- inputText: "unique-tag"
-- assertVisible: "A completely different thought about reading."
-- assertNotVisible: "This is a test insight about the book."
-# Clear search and verify all insights reappear
+- inputText: "different thought"
+- assertVisible: ".*A completely different thought about reading.*"
+- assertNotVisible: ".*This is a test idea about the book.*"
+# Clear search and verify all ideas reappear
 - tapOn: "Clear search"
-- assertVisible: "This is a test insight about the book."
-- assertVisible: "A completely different thought about reading."
+- assertVisible: ".*This is a test idea about the book.*"
+- assertVisible: ".*A completely different thought about reading.*"

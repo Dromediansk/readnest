@@ -5,17 +5,15 @@ import { BookCard } from "../BookCard";
 import { makeBook } from "@/test-utils/factories";
 
 describe("BookCard", () => {
-  it("renders book title, author, and genre", async () => {
+  it("renders book title and author", async () => {
     const book = makeBook({
       title: "Dune",
       author: "Frank Herbert",
-      genre: "Sci-Fi",
     });
     await render(<BookCard book={book} />);
 
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(screen.getByText("Frank Herbert")).toBeTruthy();
-    expect(screen.getByText("Sci-Fi")).toBeTruthy();
   });
 
   it("renders insight count from insightIds length", async () => {

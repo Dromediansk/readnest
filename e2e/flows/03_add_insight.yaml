@@ -3,4 +3,4 @@ appId: com.dromediansk.readnest
 - runFlow: ../helpers/add_book.yaml
 - tapOn: "View details for Test Book"
 - runFlow: ../helpers/add_insight.yaml
-- assertVisible: "This is a test insight about the book."
+- assertVisible: ".*This is a test idea about the book.*"

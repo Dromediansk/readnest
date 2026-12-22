@@ -1,0 +1,13 @@
+appId: com.dromediansk.readnest
+---
+# The ＋ button, from any tab. The book is the one being read or first on Shelf.
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "Add an idea"
+- assertVisible: "Test Book"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "A typed idea."
+- tapOn: "Save"
+- assertVisible: "Saved. Comes back tomorrow."
+- tapOn: "Ideas"
+- assertVisible: ".*A typed idea.*"

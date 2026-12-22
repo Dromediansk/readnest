@@ -48,19 +48,27 @@ export const RootLayout = () => {
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="add-book" options={{ title: "Add Book" }} />
                 <Stack.Screen
+                  name="add-book-manual"
+                  options={{ title: "Add Book" }}
+                />
+                <Stack.Screen
+                  name="books/[id]/cover"
+                  options={{ title: "Find Cover" }}
+                />
+                <Stack.Screen
                   name="books/[id]/index"
                   options={{
                     title: "Book Details",
-                    headerBackTitle: "Library",
+                    headerBackTitle: "Shelf",
                   }}
                 />
                 <Stack.Screen
-                  name="books/[id]/insights/new"
-                  options={{ presentation: "modal" }}
+                  name="recent-activity"
+                  options={{ title: "Recent activity" }}
                 />
                 <Stack.Screen
-                  name="insights/new"
-                  options={{ title: "New Insight", presentation: "modal" }}
+                  name="capture"
+                  options={{ presentation: "modal", headerShown: false }}
                 />
                 <Stack.Screen
                   name="books/[id]/insights/[insightId]/edit"

@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
+import { BookCover } from "@/components/books/BookCover";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useBooksStore } from "@/store/booksStore";
 import { InsightsSection } from "@/components/InsightsSection";
 import { AboutBookModal } from "@/components/AboutBookModal";
-import { getBookDateLabelByPriority } from "@/utils/helpers";
+import { getBookDateLabelByPriority, getKnownAuthor } from "@/utils/helpers";
 import { BOOK_STATUSES } from "@/utils/contants";
 import type { BookStatus } from "@/types/book";
 import { themeColors } from "@/utils/colors";
 import { HeaderTitle } from "@/components/shared/HeaderTitle";
 import { IconButton } from "@/components/shared/IconButton";
+import { Message } from "@/components/shared/Message";
 
 type BookDetailScreenParams = {
   id: string;
@@ -33,30 +35,15 @@ export const BookDetailScreen = () => {
 
   if (!bookId || !book) {
     return (
-      <View className="flex-1 bg-surface py-2">
-        <View className="flex-1 items-center justify-center px-2">
-          <Text className="text-base font-sansMedium text-text">
-            Book not found
-          </Text>
-          <Text className="mt-2 text-sm font-sans text-text-muted">
-            The book you’re looking for no longer exists.
-          </Text>
-          <Pressable
-            onPress={() => router.back()}
-            className="mt-6 rounded-control bg-brand px-card py-button"
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Text className="text-center text-base font-sansSemibold text-text-inverse">
-              Go back
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      <Message
+        title="Book not found"
+        text="The book you’re looking for no longer exists."
+        actionLabel="Go back"
+      />
     );
   }
 
-  const { id, title, author, genre, status, description } = book;
+  const { id, title, genre, status, description } = book;
 
   const cycleStatus = () => {
     const currentIndex = BOOK_STATUSES.indexOf(status);
@@ -69,6 +56,7 @@ export const BookDetailScreen = () => {
   };
 
   const dateLabel = getBookDateLabelByPriority(book);
+  const knownAuthor = getKnownAuthor(book);
 
   return (
     <View className="flex-1 bg-surface-muted ">
@@ -90,9 +78,9 @@ export const BookDetailScreen = () => {
               onPress={() => {
                 showActionSheetWithOptions(
                   {
-                    options: ["Edit", "Delete", "Cancel"],
-                    cancelButtonIndex: 2,
-                    destructiveButtonIndex: 1,
+                    options: ["Edit", "Find cover", "Delete", "Cancel"],
+                    cancelButtonIndex: 3,
+                    destructiveButtonIndex: 2,
                     title: "Book options",
                   },
                   (selectedIndex) => {
@@ -105,6 +93,14 @@ export const BookDetailScreen = () => {
                     }
 
                     if (selectedIndex === 1) {
+                      router.push({
+                        pathname: "/books/[id]/cover",
+                        params: { id },
+                      });
+                      return;
+                    }
+
+                    if (selectedIndex === 2) {
                       Alert.alert(
                         "Delete book?",
                         "This action can’t be undone.",
@@ -115,7 +111,7 @@ export const BookDetailScreen = () => {
                             style: "destructive",
                             onPress: () => {
                               removeBook(id);
-                              router.replace("/");
+                              router.dismissTo("/shelf");
                             },
                           },
                         ],
@@ -132,12 +128,13 @@ export const BookDetailScreen = () => {
       <View className="flex-1">
         <View className="border border-border bg-brand-subtle px-card py-card">
           <View className="flex-row items-start justify-between gap-3">
+            <BookCover book={book} size="medium" />
             <View className="flex-1">
-              {!!author?.trim() && (
+              {knownAuthor ? (
                 <Text className="mt-2 text-lg font-sans text-text-muted">
-                  Book by {author}
+                  Book by {knownAuthor}
                 </Text>
-              )}
+              ) : null}
             </View>
 
             <View className="flex-row items-center gap-2 mt-2">
@@ -153,13 +150,15 @@ export const BookDetailScreen = () => {
           </View>
 
           <View className="mt-2 flex-row items-center justify-between gap-3">
-            <View className="rounded-full border border-brand bg-surface px-card">
-              <Text className="text-sm font-sansSemibold text-text py-2">
-                {genre === "Unknown" ? "Genre: Not set" : `Genre: ${genre}`}
-              </Text>
-            </View>
+            {genre === "Unknown" ? null : (
+              <View className="rounded-full border border-brand bg-surface px-card">
+                <Text className="text-sm font-sansSemibold text-text py-2">
+                  Genre: {genre}
+                </Text>
+              </View>
+            )}
 
-            <View className="items-end">
+            <View className="flex-1 items-end">
               <Text className="text-sm font-sans text-text-muted">
                 {dateLabel.label} {dateLabel.value}
               </Text>
@@ -171,7 +170,7 @@ export const BookDetailScreen = () => {
           visible={isAboutOpen}
           onClose={() => setIsAboutOpen(false)}
           title={title}
-          author={author}
+          author={knownAuthor}
           description={description}
         />
 
@@ -183,12 +182,12 @@ export const BookDetailScreen = () => {
               testID="add-insight-fab"
               onPress={() =>
                 router.push({
-                  pathname: "/books/[id]/insights/new",
-                  params: { id },
+                  pathname: "/capture",
+                  params: { bookId: id },
                 })
               }
               disabled={!hasHydrated}
-              accessibilityLabel="Add insight"
+              accessibilityLabel="Add an idea"
               icon="bulb"
               iconSize={28}
               tintColor={themeColors.text.inverse}
