@@ -171,6 +171,14 @@ export const findInLibrary = (
       normalize(book.author) === normalize(result.author ?? "Unknown"),
   );
 
+export const searchLibrary = (books: Book[], text: string): Book[] => {
+  const words = normalize(text).split(" ").filter(Boolean);
+  return books.filter((book) => {
+    const haystack = `${normalize(book.title)} ${normalize(book.author)}`;
+    return words.every((word) => haystack.includes(word));
+  });
+};
+
 export const createBook = (result: BookResult, status: BookStatus): Book => {
   const now = new Date().toISOString();
   return {

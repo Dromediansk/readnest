@@ -31,9 +31,8 @@ jest.mock("expo-router", () => ({
 }));
 
 // Mock AsyncStorage (official mock)
-jest.mock(
-  "@react-native-async-storage/async-storage",
-  () => require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 // Mock react-native-safe-area-context
@@ -51,11 +50,8 @@ jest.mock("react-native-reanimated", () =>
 // Mock react-native-keyboard-controller
 jest.mock("react-native-keyboard-controller", () => ({
   KeyboardProvider: ({ children }: { children: React.ReactNode }) => children,
-  KeyboardAwareScrollView: ({
+  KeyboardAwareScrollView: ({ children }: { children: React.ReactNode }) =>
     children,
-  }: {
-    children: React.ReactNode;
-  }) => children,
 }));
 
 // Mock nativewind cssInterop
@@ -86,3 +82,27 @@ jest.mock("@expo/react-native-action-sheet", () => ({
     showActionSheetWithOptions: jest.fn(),
   }),
 }));
+
+// Mock expo-image with a plain Image, so tests can trigger onError
+jest.mock("expo-image", () => {
+  const mockReact = require("react");
+  const { Image } = require("react-native");
+  return {
+    Image: (props: object) =>
+      mockReact.createElement(Image, { testID: "book-cover", ...props }),
+  };
+});
+
+// Mock expo-camera. Tests fire onBarcodeScanned on the "camera" element
+jest.mock("expo-camera", () => {
+  const mockReact = require("react");
+  const { View } = require("react-native");
+  return {
+    CameraView: (props: object) =>
+      mockReact.createElement(View, { testID: "camera", ...props }),
+    useCameraPermissions: jest.fn(() => [
+      { granted: true, canAskAgain: true },
+      jest.fn(),
+    ]),
+  };
+});

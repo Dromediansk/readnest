@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
+import { BookCover } from "@/components/books/BookCover";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useBooksStore } from "@/store/booksStore";
 import { InsightsSection } from "@/components/InsightsSection";
@@ -90,9 +91,9 @@ export const BookDetailScreen = () => {
               onPress={() => {
                 showActionSheetWithOptions(
                   {
-                    options: ["Edit", "Delete", "Cancel"],
-                    cancelButtonIndex: 2,
-                    destructiveButtonIndex: 1,
+                    options: ["Edit", "Find cover", "Delete", "Cancel"],
+                    cancelButtonIndex: 3,
+                    destructiveButtonIndex: 2,
                     title: "Book options",
                   },
                   (selectedIndex) => {
@@ -105,6 +106,14 @@ export const BookDetailScreen = () => {
                     }
 
                     if (selectedIndex === 1) {
+                      router.push({
+                        pathname: "/books/[id]/cover",
+                        params: { id },
+                      });
+                      return;
+                    }
+
+                    if (selectedIndex === 2) {
                       Alert.alert(
                         "Delete book?",
                         "This action can’t be undone.",
@@ -132,6 +141,7 @@ export const BookDetailScreen = () => {
       <View className="flex-1">
         <View className="border border-border bg-brand-subtle px-card py-card">
           <View className="flex-row items-start justify-between gap-3">
+            <BookCover book={book} size="medium" />
             <View className="flex-1">
               {!!author?.trim() && (
                 <Text className="mt-2 text-lg font-sans text-text-muted">
