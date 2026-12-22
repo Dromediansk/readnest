@@ -11,8 +11,10 @@ import type { BackupData, BackupMeta } from "@/types/backup";
 import { useBooksStore } from "@/store/booksStore";
 import { useInsightsStore } from "@/store/insightsStore";
 import { BOOK_GENRES, BOOK_STATUSES } from "@/utils/contants";
+import { toLocalDate } from "@/utils/localDate";
+import { spreadReviews } from "@/utils/review";
 
-const CURRENT_FORMAT_VERSION = 1;
+const CURRENT_FORMAT_VERSION = 2;
 
 const REQUIRED_BOOK_KEYS: (keyof Book)[] = [
   "id",
@@ -37,8 +39,74 @@ const REQUIRED_INSIGHT_KEYS: (keyof Insight)[] = [
   "createdAt",
 ];
 
+const isOptional = (
+  value: unknown,
+  isValid: (value: unknown) => boolean,
+): boolean => value === undefined || isValid(value);
+
+const isString = (value: unknown) => typeof value === "string";
+const isPositiveInteger = (value: unknown) =>
+  Number.isInteger(value) && (value as number) > 0;
+const isLocalDate = (value: unknown) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  dayjs(value).isValid();
+const isOneOf = (options: string[]) => (value: unknown) =>
+  options.includes(value as string);
+
+const isReview = (value: unknown) =>
+  isPlainObject(value) &&
+  Number.isInteger(value.step) &&
+  (value.step as number) >= 0 &&
+  (value.dueAt === null || isLocalDate(value.dueAt)) &&
+  isOptional(value.lastReviewedAt, isString) &&
+  isOptional(value.lastOutcome, isOneOf(["keep", "sharpen", "apply", "letgo"]));
+
+const isExperiment = (value: unknown) =>
+  isPlainObject(value) &&
+  isString(value.note) &&
+  isString(value.startedAt) &&
+  isLocalDate(value.reflectAt) &&
+  isOptional(value.reflection, isString) &&
+  isOptional(value.result, isOneOf(["worked", "didnt"]));
+
+// Fields added in format version 2. Older files don't have them.
+const OPTIONAL_INSIGHT_FIELDS: [keyof Insight, (value: unknown) => boolean][] =
+  [
+    ["updatedAt", isString],
+    ["kind", isOneOf(["quote", "idea"])],
+    ["source", isOneOf(["typed", "scan"])],
+    ["page", isPositiveInteger],
+    ["note", isString],
+    ["review", isReview],
+    ["experiment", isExperiment],
+  ];
+
+const OPTIONAL_BOOK_FIELDS: [keyof Book, (value: unknown) => boolean][] = [
+  ["cover", isString],
+  ["isbn", isString],
+  ["pageCount", isPositiveInteger],
+];
+
+const findInvalidField = (
+  entry: Record<string, unknown>,
+  fields: [string, (value: unknown) => boolean][],
+) => fields.find(([key, isValid]) => !isOptional(entry[key], isValid))?.[0];
+
+const linkInsights = (books: Book[], insights: Insight[]): Book[] => {
+  const idsByBook = new Map<string, Set<string>>();
+  for (const { id, bookId } of insights) {
+    idsByBook.set(bookId, (idsByBook.get(bookId) ?? new Set()).add(id));
+  }
+  return books.map((book) => ({
+    ...book,
+    insightIds: Array.from(idsByBook.get(book.id) ?? []),
+  }));
+};
+
 export const validateBackup = (
   data: unknown,
+  now: Date = new Date(),
 ): { valid: true; backup: BackupData } | { valid: false; error: string } => {
   if (typeof data !== "object" || data === null) {
     return { valid: false, error: "Invalid backup file format." };
@@ -148,13 +216,19 @@ export const validateBackup = (
         error: `Book "${book.title}" has invalid insightIds.`,
       };
     }
+    const invalidField = findInvalidField(book, OPTIONAL_BOOK_FIELDS);
+    if (invalidField) {
+      return {
+        valid: false,
+        error: `Book "${book.title}" has invalid ${invalidField}.`,
+      };
+    }
     books.push(book);
   }
 
   const rawInsights = obj.insights as unknown[];
   const insights: Record<string, unknown>[] = [];
   const bookIdSet = new Set(books.map((b) => b.id as string));
-  const insightsByBookId = new Map<string, Set<string>>();
 
   for (const insight of rawInsights) {
     if (!isPlainObject(insight)) {
@@ -200,27 +274,29 @@ export const validateBackup = (
         error: `Insight "${insight.id}" references non-existent book "${bookId}".`,
       };
     }
-    const set = insightsByBookId.get(bookId) ?? new Set<string>();
-    set.add(insight.id);
-    insightsByBookId.set(bookId, set);
+    const invalidField = findInvalidField(insight, OPTIONAL_INSIGHT_FIELDS);
+    if (invalidField) {
+      return {
+        valid: false,
+        error: `Insight "${insight.id}" has invalid ${invalidField}.`,
+      };
+    }
     insights.push(insight);
   }
 
-  // Rebuild book.insightIds from the actual insights so book↔insight links
-  // are always bidirectionally consistent after import.
-  const normalizedBooks = books.map((book) => ({
-    ...(book as unknown as Book),
-    insightIds: Array.from(
-      insightsByBookId.get(book.id as string) ?? new Set<string>(),
-    ),
-  }));
+  const scheduledInsights = spreadReviews(
+    insights as unknown as Insight[],
+    toLocalDate(now),
+  );
 
   return {
     valid: true,
     backup: {
       meta: obj.meta as BackupMeta,
-      books: normalizedBooks,
-      insights: insights as unknown as Insight[],
+      // Rebuild book.insightIds from the actual insights so book↔insight links
+      // are always bidirectionally consistent after import.
+      books: linkInsights(books as unknown as Book[], scheduledInsights),
+      insights: scheduledInsights,
     },
   };
 };
@@ -282,8 +358,8 @@ export const mergeData = (backup: BackupData) => {
     }
   }
 
-  // Insights have no `updatedAt`, so on id collision keep the current
-  // version — merge never overwrites local insight edits.
+  // On id collision keep the current version — merge never overwrites local
+  // insight edits or review state.
   const insightMap = new Map(currentInsights.map((i) => [i.id, i]));
   let insightsAdded = 0;
   for (const insight of backup.insights) {
@@ -293,8 +369,11 @@ export const mergeData = (backup: BackupData) => {
     }
   }
 
-  useBooksStore.getState().setBooks(Array.from(bookMap.values()));
-  useInsightsStore.getState().setInsights(Array.from(insightMap.values()));
+  const insights = Array.from(insightMap.values());
+  useBooksStore
+    .getState()
+    .setBooks(linkInsights(Array.from(bookMap.values()), insights));
+  useInsightsStore.getState().setInsights(insights);
 
   return { booksAdded, insightsAdded };
 };
