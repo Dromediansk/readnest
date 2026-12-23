@@ -7,7 +7,10 @@ import { makeBook } from "@/test-utils/factories";
 import { pressHeaderRight } from "@/test-utils/header";
 import type { Book } from "@/types/book";
 import { searchBooks, type BookResult } from "@/utils/bookLookup";
-import { MAX_BOOK_TITLE_CHARS } from "@/utils/contants";
+import {
+  MAX_BOOK_DESCRIPTION_CHARS,
+  MAX_BOOK_TITLE_CHARS,
+} from "@/utils/contants";
 
 jest.mock("@/utils/bookLookup", () => ({
   ...jest.requireActual("@/utils/bookLookup"),
@@ -20,6 +23,7 @@ const RANGE: BookResult = {
   author: "David Epstein",
   cover: "https://x/1.jpg",
   pageCount: 339,
+  description: "Generalists win.",
 };
 
 const open = async (overrides: Partial<Book> = {}) => {
@@ -108,6 +112,57 @@ describe("finding a book online while editing it", () => {
       cover: "https://x/old.jpg",
       pageCount: 10,
     });
+  });
+
+  it("fills in an empty description", async () => {
+    await open({ description: " " });
+    await press("Find online");
+    await press("Range by David Epstein");
+    await pressHeaderRight();
+    expect(book().description).toBe("Generalists win.");
+  });
+
+  it.each([
+    ["Another story.", "Another story."],
+    [undefined, undefined],
+  ])("replaces a wrong pick's description with %p", async (next, saved) => {
+    await open();
+    await press("Find online");
+    await press("Range by David Epstein");
+    jest
+      .mocked(searchBooks)
+      .mockResolvedValue([{ title: "Other", description: next }]);
+    await press("Find online");
+    await press("Other");
+    await pressHeaderRight();
+    expect(book().title).toBe("Other");
+    expect(book().description).toBe(saved);
+  });
+
+  it("keeps a filled-in description the reader has edited", async () => {
+    await open();
+    await press("Find online");
+    await press("Range by David Epstein");
+    await fireEvent.changeText(
+      screen.getByTestId("book-description-input"),
+      "My words",
+    );
+    await press("Find online");
+    await press("Range by David Epstein");
+    await pressHeaderRight();
+    expect(book().description).toBe("My words");
+  });
+
+  it("shortens a very long description so the book can be saved", async () => {
+    await open();
+    const description = "a".repeat(MAX_BOOK_DESCRIPTION_CHARS + 5);
+    jest
+      .mocked(searchBooks)
+      .mockResolvedValue([{ title: "Range", description }]);
+    await press("Find online");
+    await press("Range");
+    await pressHeaderRight();
+    expect(book().description).toHaveLength(MAX_BOOK_DESCRIPTION_CHARS);
   });
 
   it("shortens a very long title so the book can be saved", async () => {

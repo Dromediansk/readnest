@@ -4,6 +4,7 @@ import {
   useEffect,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
@@ -81,12 +82,22 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
     const [cover, setCover] = useState(initialValues?.cover);
     const [pageCount, setPageCount] = useState(initialValues?.pageCount);
 
+    const filledInDescription = useRef("");
+
     const fillIn = (result: BookResult) => {
       const fitted = fitToLimits(result);
       setTitle(fitted.title);
       if (fitted.author) setAuthor(fitted.author);
       if (result.cover) setCover(result.cover);
       if (result.pageCount) setPageCount(result.pageCount);
+
+      // Replace a description from an earlier pick, never the reader's own.
+      const isReplaceable =
+        !description.trim() || description === filledInDescription.current;
+      if (isReplaceable) {
+        filledInDescription.current = fitted.description ?? "";
+        setDescription(filledInDescription.current);
+      }
     };
 
     const [isBookDetailsExpanded, setIsBookDetailsExpanded] = useState(true);

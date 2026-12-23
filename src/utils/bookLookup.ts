@@ -1,11 +1,20 @@
 import { randomUUID } from "expo-crypto";
 
 import type { Book, BookStatus } from "@/types/book";
-import { MAX_BOOK_AUTHOR_CHARS, MAX_BOOK_TITLE_CHARS } from "@/utils/contants";
+import {
+  MAX_BOOK_AUTHOR_CHARS,
+  MAX_BOOK_DESCRIPTION_CHARS,
+  MAX_BOOK_TITLE_CHARS,
+} from "@/utils/contants";
 
 const API = "https://openlibrary.org";
 const TIMEOUT_MS = 6000;
+// A scanned book is shown without its description rather than late.
+const DESCRIPTION_TIMEOUT_MS = 2500;
 const MAX_RESULTS = 10;
+// Without `key`, Open Library fails when asked for descriptions.
+const SEARCH_FIELDS =
+  "key,title,author_name,cover_i,number_of_pages_median,description";
 const MIN_WORD_CHARS = 3;
 // Open Library asks apps to say who they are. Nothing here is about the reader.
 const HEADERS = { "User-Agent": "Readnest (info@bitloom.sk)" };
@@ -16,6 +25,7 @@ export type BookResult = {
   cover?: string;
   pageCount?: number;
   isbn?: string;
+  description?: string;
 };
 
 type SearchDoc = {
@@ -23,6 +33,7 @@ type SearchDoc = {
   author_name?: string[];
   cover_i?: number;
   number_of_pages_median?: number;
+  description?: unknown;
 };
 
 type IsbnRecord = {
@@ -58,10 +69,14 @@ export const buildSearchQuery = (
   return rest.join(" ") || null;
 };
 
-const fetchJson = async (url: string, signal?: AbortSignal) => {
+const fetchJson = async (
+  url: string,
+  signal?: AbortSignal,
+  timeoutMs = TIMEOUT_MS,
+) => {
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const timer = setTimeout(abort, TIMEOUT_MS);
+  const timer = setTimeout(abort, timeoutMs);
   if (signal?.aborted) abort();
   signal?.addEventListener("abort", abort);
 
@@ -84,6 +99,29 @@ const toPageCount = (pages: unknown): { pageCount?: number } => {
   return pageCount > 0 ? { pageCount } : {};
 };
 
+/** Open Library writes links in Markdown. The app shows plain text. */
+const removeLinks = (text: string) =>
+  text
+    // Link addresses on their own line: "[1]: https://…"
+    .replace(/^[ \t]*\[\w+\]:[ \t]*\S+.*$/gm, "")
+    // Credits: "([source](https://…))" or "[Source][1]"
+    .replace(/\(?\[source\](?:\[\w+\]|\([^\s)]*\))\)?/gi, "")
+    // Other links keep their words: "[Title][1]" or "[Title](https://…)"
+    .replace(
+      /\[([^[\]]+)\](?:\[\w+\]|\(https?:(?:[^\s()]|\([^\s()]*\))*\))/g,
+      "$1",
+    );
+
+/** Some descriptions end with a list of links below a line of dashes. */
+const toDescription = (text: unknown): { description?: string } => {
+  if (typeof text !== "string") return {};
+  const prose = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\n\s*-{3,}[\s\S]*$/, "");
+  const description = removeLinks(prose).trim();
+  return description ? { description } : {};
+};
+
 const toResult = (doc: SearchDoc): BookResult => ({
   title: doc.title,
   ...(doc.author_name?.[0] && { author: doc.author_name[0] }),
@@ -91,10 +129,35 @@ const toResult = (doc: SearchDoc): BookResult => ({
     cover: `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`,
   }),
   ...toPageCount(doc.number_of_pages_median),
+  ...toDescription(doc.description),
 });
 
 const isCompanion = ({ title }: BookResult) =>
   /^(summary|workbook)\b|companion workbook/i.test(title);
+
+const runSearch = async (
+  query: string,
+  signal?: AbortSignal,
+  timeoutMs?: number,
+): Promise<BookResult[]> => {
+  const params = new URLSearchParams({
+    q: query,
+    fields: SEARCH_FIELDS,
+    limit: String(MAX_RESULTS),
+  });
+  const { docs } = (await fetchJson(
+    `${API}/search.json?${params}`,
+    signal,
+    timeoutMs,
+  )) as {
+    docs: SearchDoc[];
+  };
+  const results = docs.map(toResult);
+  return [
+    ...results.filter((result) => !isCompanion(result)),
+    ...results.filter(isCompanion),
+  ];
+};
 
 type SearchOptions = {
   signal?: AbortSignal;
@@ -107,24 +170,7 @@ export const searchBooks = async (
   { signal, isComplete }: SearchOptions = {},
 ): Promise<BookResult[]> => {
   const query = buildSearchQuery(text, isComplete);
-  if (!query) return [];
-
-  const params = new URLSearchParams({
-    q: query,
-    fields: "title,author_name,cover_i,number_of_pages_median",
-    limit: String(MAX_RESULTS),
-  });
-  const { docs } = (await fetchJson(
-    `${API}/search.json?${params}`,
-    signal,
-  )) as {
-    docs: SearchDoc[];
-  };
-  const results = docs.map(toResult);
-  return [
-    ...results.filter((result) => !isCompanion(result)),
-    ...results.filter(isCompanion),
-  ];
+  return query ? runSearch(query, signal) : [];
 };
 
 const normalize = (value: string | undefined) =>
@@ -135,11 +181,29 @@ const normalize = (value: string | undefined) =>
     .trim()
     .toLowerCase();
 
+/** The ISBN record has no description, but a search by ISBN does. */
+const findDescription = async (
+  isbn: string,
+  signal?: AbortSignal,
+): Promise<string | undefined> => {
+  try {
+    const [match] = await runSearch(
+      `isbn:${isbn}`,
+      signal,
+      DESCRIPTION_TIMEOUT_MS,
+    );
+    return match?.description;
+  } catch {
+    return undefined;
+  }
+};
+
 /** null = Open Library doesn't know the book. Fails when offline. */
 export const lookupIsbn = async (
   isbn: string,
   signal?: AbortSignal,
 ): Promise<BookResult | null> => {
+  const descriptionSearch = findDescription(isbn, signal);
   const key = `ISBN:${isbn}`;
   const params = new URLSearchParams({
     bibkeys: key,
@@ -162,20 +226,23 @@ export const lookupIsbn = async (
     ...toPageCount(record.number_of_pages),
     isbn,
   };
-  if (author && cover) return result;
 
-  try {
-    const matches = await searchBooks(record.title, {
-      signal,
-      isComplete: true,
-    });
-    const match = matches.find(
-      ({ title }) => normalize(title) === normalize(record.title),
-    );
-    return { ...match, ...result };
-  } catch {
-    return result;
+  let match: BookResult | undefined;
+  if (!author || !cover) {
+    try {
+      const matches = await searchBooks(record.title, {
+        signal,
+        isComplete: true,
+      });
+      match = matches.find(
+        ({ title }) => normalize(title) === normalize(record.title),
+      );
+    } catch {
+      // The title is enough to add the book.
+    }
   }
+  // A title match may be another book, so its description isn't used.
+  return { ...match, ...result, description: await descriptionSearch };
 };
 
 export const findInLibrary = (
@@ -197,15 +264,18 @@ export const searchLibrary = (books: Book[], text: string): Book[] => {
   });
 };
 
-/** Trims an online title and author to what a saved book can hold. */
-export const fitToLimits = ({ title, author }: BookResult) => ({
+/** Trims online details to what a saved book can hold. */
+export const fitToLimits = ({ title, author, description }: BookResult) => ({
   title: title.trim().slice(0, MAX_BOOK_TITLE_CHARS),
   author: author?.trim().slice(0, MAX_BOOK_AUTHOR_CHARS) || undefined,
+  description:
+    description?.trim().slice(0, MAX_BOOK_DESCRIPTION_CHARS).trim() ||
+    undefined,
 });
 
 export const createBook = (result: BookResult, status: BookStatus): Book => {
   const now = new Date().toISOString();
-  const { title, author = "Unknown" } = fitToLimits(result);
+  const { title, author = "Unknown", description } = fitToLimits(result);
   return {
     id: randomUUID(),
     title,
@@ -219,5 +289,6 @@ export const createBook = (result: BookResult, status: BookStatus): Book => {
     ...(result.cover && { cover: result.cover }),
     ...(result.isbn && { isbn: result.isbn }),
     ...(result.pageCount && { pageCount: result.pageCount }),
+    ...(description && { description }),
   };
 };
