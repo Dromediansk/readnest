@@ -44,7 +44,16 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # The message becomes part of a command below, where a quote would end it.
+      - name: Get update message
+        id: message
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          text=$(printf '%s' "$COMMIT_MESSAGE" | head -n 1 | tr -d '"\\')
+          echo "text=$text" >> "$GITHUB_OUTPUT"
+
       - name: Create preview
         uses: expo/expo-github-action/preview@v8
         with:
-          command: eas update --branch preview --message "${{ github.event.head_commit.message }}"
+          command: eas update --branch preview --message "${{ steps.message.outputs.text }}"
