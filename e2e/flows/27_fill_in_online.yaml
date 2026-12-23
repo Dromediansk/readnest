@@ -1,0 +1,30 @@
+appId: com.dromediansk.readnest
+tags:
+  - online
+---
+# Find online in the form, then another cover. Needs a connection.
+- runFlow:
+    file: ../helpers/add_book.yaml
+    env:
+      BOOK_TITLE: "The Hobbit"
+      BOOK_AUTHOR: "Tolkien"
+- tapOn: "View details for The Hobbit"
+- tapOn: "Open book menu"
+- tapOn: "Edit"
+- tapOn: "Find online"
+- extendedWaitUntil:
+    visible: "The Hobbit.* by J.*Tolkien.*"
+    timeout: 30000
+- tapOn: "The Hobbit.* by J.*Tolkien.*"
+- assertVisible: "Details filled in. Save to keep them."
+- tapOn: "Save changes"
+- assertVisible: "Book by J.*Tolkien.*"
+- tapOn: "Open book menu"
+- tapOn: "Find cover"
+- extendedWaitUntil:
+    visible: "Use the cover of .*"
+    timeout: 30000
+- tapOn:
+    text: "Use the cover of .*"
+    index: 0
+- assertVisible: "Book by J.*Tolkien.*"

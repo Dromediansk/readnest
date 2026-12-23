@@ -1,0 +1,15 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# The message about a saved idea doesn't cover the review buttons.
+- runFlow: ../helpers/import_backup.yaml
+- tapOn: "Today"
+- tapOn: "Add an idea"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "Idea in between."
+- tapOn: "Save"
+- tapOn: "Let go"
+- assertVisible: "Won’t come back.*"
+- assertVisible: ".*Second due idea.*"

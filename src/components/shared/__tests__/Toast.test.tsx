@@ -34,14 +34,14 @@ describe("Toast", () => {
     jest.useRealTimers();
   });
 
-  it("sits at the bottom, above the tab bar and the add button", async () => {
+  it("sits below the header, away from the review buttons", async () => {
     await showToast();
 
     const style = StyleSheet.flatten(
       screen.getByTestId("toast-container").props.style,
     );
-    expect(style.top).toBeUndefined();
-    expect(style.bottom).toBe(24 + 96);
+    expect(style.bottom).toBeUndefined();
+    expect(style.top).toBe(50 + 72);
   });
 
   it("disappears by itself", async () => {

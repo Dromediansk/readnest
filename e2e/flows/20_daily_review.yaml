@@ -1,0 +1,42 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# Every answer to a review card, and undo. The ideas come from a backup,
+# because a new idea is only due the next day.
+- runFlow: ../helpers/import_backup.yaml
+- tapOn: "Today"
+- assertVisible: "1 of 5"
+- assertVisible: ".*First due idea.*"
+- tapOn: "Keep"
+- assertVisible: "Kept"
+- assertVisible: ".*Second due idea.*"
+- tapOn: "Undo"
+- assertVisible: ".*First due idea.*"
+- tapOn: "Keep"
+- assertVisible: ".*Second due idea.*"
+- tapOn: "Sharpen"
+- inputText: "In my words."
+- tapOn: "Save"
+- assertVisible: "Saved in your own words"
+- assertVisible: ".*Third due idea.*"
+- tapOn: "Apply"
+- inputText: "Try it on Monday."
+- tapOn: "Save"
+- assertVisible: "Readnest will ask in a week"
+- assertVisible: ".*Fourth due idea.*"
+- tapOn: "Let go"
+- assertVisible: "Won’t come back.*"
+- assertVisible: "5 of 5"
+- assertVisible: ".*Fifth due idea.*"
+- tapOn: "Keep"
+- assertVisible: "All done for today"
+# The daily limit is five, the sixth comes on request.
+- tapOn: "Review 5 more"
+- assertVisible: ".*Sixth due idea.*"
+- tapOn: "Keep"
+- assertVisible: "All done for today"
+- assertNotVisible: "Review 5 more"
+# The new words are kept with the idea.
+- tapOn: "Ideas"
+- assertVisible: ".*In my words.*"

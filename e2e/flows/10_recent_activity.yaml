@@ -7,3 +7,4 @@ appId: com.dromediansk.readnest
 - tapOn: "You"
 - tapOn: "Recent activity"
 - assertVisible: "Open Test Book"
+- assertVisible: ".*You saved an idea.*"

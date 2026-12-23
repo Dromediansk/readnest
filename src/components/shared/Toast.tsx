@@ -49,8 +49,10 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const DEFAULT_DURATION_MS = 5500;
 const ANIMATION_MS = 180;
-// Clears the tab bar and the add button on a book page, so neither is covered.
-const BOTTOM_OFFSET = 96;
+// Clears the header, so its buttons can still be tapped. At the bottom it would
+// cover the review buttons on Today.
+const TOP_OFFSET = 72;
+const HIDDEN_Y = -16;
 
 export const useToast = (): ToastContextValue => {
   const value = useContext(ToastContext);
@@ -63,7 +65,7 @@ export const useToast = (): ToastContextValue => {
 const Toast = ({ toast, onDismiss }: ToastProps) => {
   const insets = useSafeAreaInsets();
 
-  const [translateY] = useState(() => new Animated.Value(16));
+  const [translateY] = useState(() => new Animated.Value(HIDDEN_Y));
   const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -93,7 +95,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
           useNativeDriver: true,
         }),
         Animated.timing(translateY, {
-          toValue: 16,
+          toValue: HIDDEN_Y,
           duration: ANIMATION_MS,
           easing: Easing.in(Easing.cubic),
           useNativeDriver: true,
@@ -121,7 +123,7 @@ const Toast = ({ toast, onDismiss }: ToastProps) => {
     position: "absolute",
     left: 16,
     right: 16,
-    bottom: (insets.bottom ?? 0) + BOTTOM_OFFSET,
+    top: (insets.top ?? 0) + TOP_OFFSET,
     transform: [{ translateY }],
     opacity,
   };

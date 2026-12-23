@@ -1,0 +1,18 @@
+appId: com.dromediansk.readnest
+tags:
+  - online
+---
+# Uses the real Open Library, so it needs a connection.
+- launchApp:
+    clearState: true
+- tapOn: "Shelf"
+- tapOn: "Add your first book"
+- tapOn:
+    id: "book-search-input"
+- inputText: "The Hobbit Tolkien"
+- extendedWaitUntil:
+    visible: "The Hobbit.* by J.*Tolkien.*"
+    timeout: 30000
+- hideKeyboard
+- tapOn: "The Hobbit.* by J.*Tolkien.*"
+- assertVisible: "Book by J.*Tolkien.*"

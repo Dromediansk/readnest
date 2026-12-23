@@ -1,0 +1,28 @@
+appId: com.dromediansk.readnest
+---
+# Description, genre and status in the form, shown on the book page.
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- tapOn: "Open book menu"
+- tapOn: "Edit"
+- scrollUntilVisible:
+    element:
+      id: "book-description-input"
+    centerElement: true
+- tapOn:
+    id: "book-description-input"
+- inputText: "A book about testing."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Set status to Finished"
+    centerElement: true
+- tapOn: "Set status to Finished"
+- scrollUntilVisible:
+    element: "Set genre to Fantasy"
+    direction: UP
+- tapOn: "Set genre to Fantasy"
+- tapOn: "Save changes"
+- assertVisible: "Genre: Fantasy"
+- assertVisible: "Finished"
+- tapOn: "About the book"
+- assertVisible: "A book about testing."

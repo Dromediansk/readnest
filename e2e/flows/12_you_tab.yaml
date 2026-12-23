@@ -8,3 +8,11 @@ appId: com.dromediansk.readnest
 - tapOn: "View privacy policy"
 - assertVisible: "Privacy Policy"
 - back
+- scrollUntilVisible:
+    element: "View app information"
+- tapOn: "View contact information"
+- assertVisible: "Bitloom s. r. o."
+- tapOn: "Close"
+- tapOn: "View app information"
+- assertVisible: "Track your books, keep the ideas that matter."
+- tapOn: "Close"

@@ -1,0 +1,20 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# Replacing a library with a backup. Merging is part of the review flows.
+- runFlow:
+    file: ../helpers/import_backup.yaml
+    env:
+      BACKUP: "e2e-experiment.json"
+- runFlow:
+    file: ../helpers/pick_backup.yaml
+    env:
+      BACKUP: "e2e-review.json"
+- tapOn: "(?i)Replace"
+- assertVisible: "Replace All Data?"
+- tapOn: "(?i)Replace"
+- assertVisible: "Imported 1 books and 6 ideas."
+- tapOn: "Ideas"
+- assertVisible: "6 ideas in total"
+- assertNotVisible: ".*Idea behind the experiment.*"

@@ -1,0 +1,18 @@
+appId: com.dromediansk.readnest
+---
+# Own words and tags on an idea, then a tag opens the ideas that have it.
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- runFlow: ../helpers/add_insight.yaml
+- tapOn: "Edit idea"
+- tapOn:
+    id: "insight-note-input"
+- inputText: "What it means to me."
+- tapOn:
+    id: "insight-tags-input"
+- inputText: "focus, habits"
+- tapOn: "Save idea"
+- assertVisible: ".*What it means to me.*"
+- tapOn: "Filter ideas by tag focus"
+- assertVisible: "1 result"
+- assertVisible: ".*This is a test idea about the book.*"

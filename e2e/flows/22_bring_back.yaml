@@ -1,0 +1,18 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# An idea that was let go can come back for review.
+- runFlow:
+    file: ../helpers/import_backup.yaml
+- tapOn: "Today"
+- tapOn: "Let go"
+- assertVisible: "Won’t come back.*"
+- tapOn: "Ideas"
+- tapOn:
+    id: "insights-search-input"
+- inputText: "First due"
+- tapOn: "Edit idea"
+- assertVisible: "You let this one go, so it no longer comes back."
+- tapOn: "Bring back for review"
+- assertNotVisible: "You let this one go, so it no longer comes back."
