@@ -118,10 +118,7 @@ const toDescription = (text: unknown): { description?: string } => {
   const prose = text
     .replace(/\r\n/g, "\n")
     .replace(/\n\s*-{3,}[\s\S]*$/, "");
-  const description = removeLinks(prose)
-    .trim()
-    .slice(0, MAX_BOOK_DESCRIPTION_CHARS)
-    .trim();
+  const description = removeLinks(prose).trim();
   return description ? { description } : {};
 };
 
@@ -188,16 +185,16 @@ const normalize = (value: string | undefined) =>
 const findDescription = async (
   isbn: string,
   signal?: AbortSignal,
-): Promise<{ description?: string }> => {
+): Promise<string | undefined> => {
   try {
     const [match] = await runSearch(
       `isbn:${isbn}`,
       signal,
       DESCRIPTION_TIMEOUT_MS,
     );
-    return match?.description ? { description: match.description } : {};
+    return match?.description;
   } catch {
-    return {};
+    return undefined;
   }
 };
 
@@ -229,22 +226,23 @@ export const lookupIsbn = async (
     ...toPageCount(record.number_of_pages),
     isbn,
   };
-  if (author && cover) return { ...result, ...(await descriptionSearch) };
 
-  try {
-    const matches = await searchBooks(record.title, {
-      signal,
-      isComplete: true,
-    });
-    const match = matches.find(
-      ({ title }) => normalize(title) === normalize(record.title),
-    );
-    // A title match may be another book, so its description isn't used.
-    const { description: _, ...details } = match ?? {};
-    return { ...details, ...result, ...(await descriptionSearch) };
-  } catch {
-    return { ...result, ...(await descriptionSearch) };
+  let match: BookResult | undefined;
+  if (!author || !cover) {
+    try {
+      const matches = await searchBooks(record.title, {
+        signal,
+        isComplete: true,
+      });
+      match = matches.find(
+        ({ title }) => normalize(title) === normalize(record.title),
+      );
+    } catch {
+      // The title is enough to add the book.
+    }
   }
+  // A title match may be another book, so its description isn't used.
+  return { ...match, ...result, description: await descriptionSearch };
 };
 
 export const findInLibrary = (
@@ -266,15 +264,18 @@ export const searchLibrary = (books: Book[], text: string): Book[] => {
   });
 };
 
-/** Trims an online title and author to what a saved book can hold. */
-export const fitToLimits = ({ title, author }: BookResult) => ({
+/** Trims online details to what a saved book can hold. */
+export const fitToLimits = ({ title, author, description }: BookResult) => ({
   title: title.trim().slice(0, MAX_BOOK_TITLE_CHARS),
   author: author?.trim().slice(0, MAX_BOOK_AUTHOR_CHARS) || undefined,
+  description:
+    description?.trim().slice(0, MAX_BOOK_DESCRIPTION_CHARS).trim() ||
+    undefined,
 });
 
 export const createBook = (result: BookResult, status: BookStatus): Book => {
   const now = new Date().toISOString();
-  const { title, author = "Unknown" } = fitToLimits(result);
+  const { title, author = "Unknown", description } = fitToLimits(result);
   return {
     id: randomUUID(),
     title,
@@ -288,6 +289,6 @@ export const createBook = (result: BookResult, status: BookStatus): Book => {
     ...(result.cover && { cover: result.cover }),
     ...(result.isbn && { isbn: result.isbn }),
     ...(result.pageCount && { pageCount: result.pageCount }),
-    ...(result.description && { description: result.description }),
+    ...(description && { description }),
   };
 };

@@ -142,15 +142,6 @@ describe("searchBooks", () => {
     expect(result.description).toBe(saved);
   });
 
-  it("shortens a long description to what a book can hold", async () => {
-    const description = "a".repeat(MAX_BOOK_DESCRIPTION_CHARS + 100);
-    fetchMock.mockReturnValue(
-      respond({ docs: [{ title: "Range", description }] }),
-    );
-    const [result] = await searchBooks("range");
-    expect(result.description).toHaveLength(MAX_BOOK_DESCRIPTION_CHARS);
-  });
-
   it("moves summaries and workbooks below real books", async () => {
     const titles = [
       "Summary of Deep Work",
@@ -369,11 +360,17 @@ describe("createBook", () => {
 
   it("keeps lengths the edit form accepts", () => {
     const book = createBook(
-      { title: "t".repeat(200), author: "a".repeat(200), pageCount: 9 },
+      {
+        title: "t".repeat(200),
+        author: "a".repeat(200),
+        description: "d".repeat(MAX_BOOK_DESCRIPTION_CHARS + 100),
+        pageCount: 9,
+      },
       "to-read",
     );
     expect(book.title).toHaveLength(120);
     expect(book.author).toHaveLength(80);
+    expect(book.description).toHaveLength(MAX_BOOK_DESCRIPTION_CHARS);
     expect(book.pageCount).toBe(9);
   });
 });

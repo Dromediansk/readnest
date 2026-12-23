@@ -95,7 +95,7 @@ export const BookForm = forwardRef<BookFormHandle, BookFormProps>(
       const isReplaceable =
         !description.trim() || description === filledInDescription.current;
       if (isReplaceable) {
-        filledInDescription.current = result.description ?? "";
+        filledInDescription.current = fitted.description ?? "";
         setDescription(filledInDescription.current);
       }
     };
