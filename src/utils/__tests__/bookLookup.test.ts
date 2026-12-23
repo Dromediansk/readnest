@@ -123,6 +123,14 @@ describe("searchBooks", () => {
       "Story.\r\n\r\n----------\r\nAlso contained in:\r\n[X](https://x)",
       "Story.",
     ],
+    ["Scary. ([source](https://x.com/it.html))\r\n", "Scary."],
+    ["Magic.\r\n\r\n([source][1])\r\n\r\n  [1]: https://x.com/a/", "Magic."],
+    ["Fear.\r\n[Source][1]\r\n\r\n\r\n[1]: https://x.com", "Fear."],
+    [
+      "[Homage][1] is by [George Orwell](https://x.com/G_(writer)).\r\n\r\n[1]: http://x.com",
+      "Homage is by George Orwell.",
+    ],
+    ["[The author's] purpose.[2] Next.", "[The author's] purpose.[2] Next."],
     ["  ", undefined],
     [{ value: "Text" }, undefined],
     [undefined, undefined],
@@ -273,6 +281,30 @@ describe("lookupIsbn", () => {
       byTitle: { docs: [{ title: "Range Rover", author_name: ["A"] }] },
     });
     expect(await lookupIsbn(ISBN)).toEqual({ title: "Range", isbn: ISBN });
+  });
+
+  it("doesn't borrow a description from a book with the same title", async () => {
+    answer({
+      record: {
+        [`ISBN:${ISBN}`]: {
+          title: "Range",
+          authors: [{ name: "David Epstein" }],
+        },
+      },
+      byIsbn: new Error("500"),
+      byTitle: {
+        docs: [
+          {
+            title: "Range",
+            author_name: ["Someone Else"],
+            description: "A cowboy novel.",
+          },
+        ],
+      },
+    });
+    const result = await lookupIsbn(ISBN);
+    expect(result?.author).toBe("David Epstein");
+    expect(result?.description).toBeUndefined();
   });
 
   it("still returns the title when that search fails", async () => {

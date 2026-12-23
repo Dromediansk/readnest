@@ -17,7 +17,8 @@ book if there is one.
   empty or blank. The reader's own text is never replaced.
 - **Cleanup:** normalise line breaks, drop the link list some entries end with
   (after a `----` line, such as "Also contained in"), trim to
-  `MAX_BOOK_DESCRIPTION_CHARS`.
+  `MAX_BOOK_DESCRIPTION_CHARS`. Markdown links keep only their words, and
+  source credits are removed (added after review).
 - **No description:** the field stays empty, as today.
 - **Privacy policy:** both copies say the search finds the author, cover and
   description.

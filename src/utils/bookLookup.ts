@@ -99,12 +99,26 @@ const toPageCount = (pages: unknown): { pageCount?: number } => {
   return pageCount > 0 ? { pageCount } : {};
 };
 
+/** Open Library writes links in Markdown. The app shows plain text. */
+const removeLinks = (text: string) =>
+  text
+    // Link addresses on their own line: "[1]: https://…"
+    .replace(/^[ \t]*\[\w+\]:[ \t]*\S+.*$/gm, "")
+    // Credits: "([source](https://…))" or "[Source][1]"
+    .replace(/\(?\[source\](?:\[\w+\]|\([^\s)]*\))\)?/gi, "")
+    // Other links keep their words: "[Title][1]" or "[Title](https://…)"
+    .replace(
+      /\[([^[\]]+)\](?:\[\w+\]|\(https?:(?:[^\s()]|\([^\s()]*\))*\))/g,
+      "$1",
+    );
+
 /** Some descriptions end with a list of links below a line of dashes. */
 const toDescription = (text: unknown): { description?: string } => {
   if (typeof text !== "string") return {};
-  const description = text
+  const prose = text
     .replace(/\r\n/g, "\n")
-    .replace(/\n\s*-{3,}[\s\S]*$/, "")
+    .replace(/\n\s*-{3,}[\s\S]*$/, "");
+  const description = removeLinks(prose)
     .trim()
     .slice(0, MAX_BOOK_DESCRIPTION_CHARS)
     .trim();
@@ -225,7 +239,9 @@ export const lookupIsbn = async (
     const match = matches.find(
       ({ title }) => normalize(title) === normalize(record.title),
     );
-    return { ...match, ...result, ...(await descriptionSearch) };
+    // A title match may be another book, so its description isn't used.
+    const { description: _, ...details } = match ?? {};
+    return { ...details, ...result, ...(await descriptionSearch) };
   } catch {
     return { ...result, ...(await descriptionSearch) };
   }
