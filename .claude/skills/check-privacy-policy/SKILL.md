@@ -103,14 +103,14 @@ the policy. A cloud SDK (supabase, firebase, amplify) would contradict "stored l
 
 ### External links the user can be sent to
 
-The policy discloses specific outbound links (donation = Buy Me a Coffee). Find all of them
+The policy discloses specific outbound links (the developer contact). Find all of them
 and make sure each user-facing destination is disclosed:
 
 ```bash
 grep -rnE 'openURL|openBrowserAsync|Linking\.|WebBrowser|mailto:|https?://' src app --include="*.ts" --include="*.tsx" | grep -v 'w3.org\|schemas'
 ```
 
-Known destinations to expect: Buy Me a Coffee (donations), and the developer contact
+Known destination to expect: the developer contact
 (`info@bitloom.sk` / `https://bitloom.sk` in `ContactModal`). A new link to a third-party
 site is a new disclosure.
 

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
-import * as WebBrowser from "expo-web-browser";
 import * as Application from "expo-application";
 import { Ionicons } from "@expo/vector-icons";
 import { cssInterop } from "nativewind";
@@ -23,7 +22,6 @@ type MenuRowProps = {
   subtitle?: string;
   onPress: () => void;
   accessibilityLabel: string;
-  highlighted?: boolean;
   isLast?: boolean;
   disabled?: boolean;
 };
@@ -34,7 +32,6 @@ const MenuRow = ({
   subtitle,
   onPress,
   accessibilityLabel,
-  highlighted,
   isLast,
   disabled,
 }: MenuRowProps) => (
@@ -47,16 +44,8 @@ const MenuRow = ({
     accessibilityState={{ disabled: !!disabled }}
     hitSlop={4}
   >
-    <View
-      className={`h-9 w-9 items-center justify-center rounded-control mr-3 ${
-        highlighted ? "bg-brand" : "bg-brand-subtle"
-      }`}
-    >
-      <TailwindIonicons
-        name={icon}
-        size={20}
-        className={highlighted ? "text-text-inverse" : "text-brand"}
-      />
+    <View className="h-9 w-9 items-center justify-center rounded-control mr-3 bg-brand-subtle">
+      <TailwindIonicons name={icon} size={20} className="text-brand" />
     </View>
 
     <View className="flex-1">
@@ -141,19 +130,6 @@ export const YouTabScreen = () => {
     return { appName: name, versionLabel: label };
   }, []);
 
-  const openDonation = async () => {
-    const url = "https://buymeacoffee.com/miro_pll";
-
-    try {
-      await WebBrowser.openBrowserAsync(url, {
-        createTask: true,
-        useProxyActivity: true,
-      });
-    } catch {
-      Alert.alert("Unable to open link", `\nVisit ${url} in your browser`);
-    }
-  };
-
   return (
     <ScrollView
       className="flex-1 bg-surface-screen"
@@ -221,13 +197,6 @@ export const YouTabScreen = () => {
       </View>
 
       <View className="overflow-hidden rounded-card border border-border bg-surface">
-        <MenuRow
-          icon="heart-outline"
-          title="Support the Developer"
-          subtitle="Buy Miroslav a coffee ☕"
-          onPress={openDonation}
-          accessibilityLabel="Support the developer"
-        />
         <MenuRow
           icon="mail-outline"
           title="Contact"

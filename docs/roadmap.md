@@ -18,7 +18,7 @@ initiates. Nothing is persisted server-side, and there is no account.
 - Insight CRUD with tags
 - Insights browser with search and filtering
 - Timeline with activity feed and stats
-- More screen with about, contact, donation link, and privacy policy
+- More screen with about, contact, and privacy policy
 - Local-only data storage
 
 ### Phase 2 — Paid "Plus" tier (no privacy cost)

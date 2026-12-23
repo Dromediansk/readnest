@@ -51,14 +51,6 @@ Contact
 The app includes options to contact the developer by email (info@bitloom.sk) or by opening the developer's website (bitloom.sk) in your browser.
 These open your external email or browser app and are handled according to those services' own privacy policies.
 
-Donations
-
-The app includes an optional "Support the Developer" button that opens an external donation platform in your browser.
-This is a link to a third-party website Buy Me a Coffee.
-The app does not process, receive, or store any payment information.
-Any donations are handled entirely by the external platform according to their privacy policies.
-Donations are optional and do not unlock any features or content in the app.
-
 Your Control
 
 You are fully in control of your data.
@@ -68,7 +60,7 @@ Changes to This Policy
 
 If privacy-related features are added in the future, this policy will be updated and users will be informed.
 
-Last updated: 22.12.2026`;
+Last updated: 23.12.2026`;
 
 export const PrivacyPolicyModal = () => {
   return (

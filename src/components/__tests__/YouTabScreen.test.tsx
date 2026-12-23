@@ -20,10 +20,6 @@ jest.mock("expo-application", () => ({
   nativeBuildVersion: "42",
 }));
 
-jest.mock("expo-web-browser", () => ({
-  openBrowserAsync: jest.fn(),
-}));
-
 jest.mock("@/utils/backup", () => ({
   exportData: jest.fn().mockResolvedValue(undefined),
   importData: jest
@@ -124,7 +120,6 @@ describe("YouTabScreen", () => {
     expect(screen.getByText("Import")).toBeTruthy();
     expect(screen.getByText("About")).toBeTruthy();
     expect(screen.getByText("Contact")).toBeTruthy();
-    expect(screen.getByText("Support the Developer")).toBeTruthy();
     expect(screen.getByText("Privacy Policy")).toBeTruthy();
   });
 

@@ -58,7 +58,7 @@ Every screen provides encouraging empty states that guide the user toward their 
 
 ### More
 
-A settings-style screen with app information, developer contact, a donation link, and a privacy policy.
+A settings-style screen with app information, developer contact, and a privacy policy.
 
 ## UX Principles
 
@@ -70,7 +70,6 @@ A settings-style screen with app information, developer contact, a donation link
 ## Monetization
 
 - No ads
-- Optional donation via Buy Me a Coffee, accessible from the More screen
 - No paywalls
 
 ## Guiding Principle
