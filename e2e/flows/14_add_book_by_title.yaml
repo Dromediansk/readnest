@@ -1,0 +1,15 @@
+appId: com.dromediansk.readnest
+---
+# The quick way: type a title, one tap adds it. Works without a connection.
+- launchApp:
+    clearState: true
+- tapOn: "Shelf"
+- tapOn: "Add your first book"
+- tapOn:
+    id: "book-search-input"
+- inputText: "Quick Book"
+- tapOn: "Add “Quick Book” as a new book"
+- assertVisible: "No ideas from this book yet"
+- assertVisible: "To Read"
+- back
+- assertVisible: "View details for Quick Book"

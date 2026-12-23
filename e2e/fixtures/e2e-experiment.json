@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "app": "readnest",
+    "formatVersion": 2,
+    "exportedAt": "2026-01-05T09:00:00.000Z",
+    "appVersion": "1.2.0",
+    "bookCount": 1,
+    "insightCount": 1
+  },
+  "books": [
+    {
+      "id": "e2e-book-1",
+      "title": "Habits Book",
+      "author": "Habits Author",
+      "genre": "Self-Help",
+      "status": "reading",
+      "createdAt": "2026-01-05T09:00:00.000Z",
+      "updatedAt": "2026-01-05T09:00:00.000Z",
+      "finishedAt": null,
+      "insightIds": []
+    }
+  ],
+  "insights": [
+    {
+      "id": "e2e-idea-1",
+      "bookId": "e2e-book-1",
+      "content": "Idea behind the experiment.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:01:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2099-01-01"
+      },
+      "experiment": {
+        "note": "Read before bed",
+        "startedAt": "2026-01-05T09:00:00.000Z",
+        "reflectAt": "2026-01-12"
+      }
+    }
+  ]
+}

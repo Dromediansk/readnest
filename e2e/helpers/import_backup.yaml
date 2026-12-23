@@ -1,0 +1,15 @@
+appId: com.dromediansk.readnest
+env:
+  BACKUP: ${BACKUP || "e2e-review.json"}
+---
+# Imports a file from e2e/fixtures/ into an empty library. Ends on You.
+# Needs the files on the device: run through e2e/run.sh. Android only.
+- launchApp:
+    clearState: true
+- tapOn: "You"
+- runFlow:
+    file: pick_backup.yaml
+    env:
+      BACKUP: ${BACKUP}
+- tapOn: "(?i)Merge"
+- assertVisible: "Merged 1 new books and .* new ideas."

@@ -172,6 +172,6 @@ After completing a feature:
 
 ### E2E (Maestro)
 
-- Flows live in `e2e/flows/*.yaml`; helpers in `e2e/helpers/`; project config in `e2e/config.yaml`
-- Requires a native dev build (Expo Go is not supported) — see `e2e/TESTING_STRATEGY.md`
+- Flows live in `e2e/flows/*.yaml`; helpers in `e2e/helpers/`; backups to import in `e2e/fixtures/`; project config in `e2e/config.yaml`
+- Requires a release build and clears the app's data — see `e2e/TESTING_STRATEGY.md`
 - Selectors prefer text and `accessibilityLabel`; add `testID` only when those are insufficient

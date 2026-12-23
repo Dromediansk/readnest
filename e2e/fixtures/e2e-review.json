@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "app": "readnest",
+    "formatVersion": 2,
+    "exportedAt": "2026-01-05T09:00:00.000Z",
+    "appVersion": "1.2.0",
+    "bookCount": 1,
+    "insightCount": 6
+  },
+  "books": [
+    {
+      "id": "e2e-book-1",
+      "title": "Habits Book",
+      "author": "Habits Author",
+      "genre": "Self-Help",
+      "status": "reading",
+      "createdAt": "2026-01-05T09:00:00.000Z",
+      "updatedAt": "2026-01-05T09:00:00.000Z",
+      "finishedAt": null,
+      "insightIds": []
+    }
+  ],
+  "insights": [
+    {
+      "id": "e2e-idea-1",
+      "bookId": "e2e-book-1",
+      "content": "First due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:01:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-01"
+      }
+    },
+    {
+      "id": "e2e-idea-2",
+      "bookId": "e2e-book-1",
+      "content": "Second due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:02:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-02"
+      }
+    },
+    {
+      "id": "e2e-idea-3",
+      "bookId": "e2e-book-1",
+      "content": "Third due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:03:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-03"
+      }
+    },
+    {
+      "id": "e2e-idea-4",
+      "bookId": "e2e-book-1",
+      "content": "Fourth due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:04:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-04"
+      }
+    },
+    {
+      "id": "e2e-idea-5",
+      "bookId": "e2e-book-1",
+      "content": "Fifth due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:05:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-05"
+      }
+    },
+    {
+      "id": "e2e-idea-6",
+      "bookId": "e2e-book-1",
+      "content": "Sixth due idea.",
+      "tags": [],
+      "createdAt": "2026-01-05T09:06:00.000Z",
+      "source": "typed",
+      "kind": "quote",
+      "review": {
+        "step": 1,
+        "dueAt": "2026-01-06"
+      }
+    }
+  ]
+}

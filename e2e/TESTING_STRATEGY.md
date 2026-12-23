@@ -30,18 +30,15 @@ curl -Ls "https://get.maestro.mobile.dev" | bash
 maestro --version
 ```
 
-### 2. Create an Expo Dev Build
+### 2. Install a release build
 
-Maestro requires a native build (not Expo Go). Create a development build:
+Use a release build. A development build opens the Expo launcher after `clearState`, so the flows can't reach the app, and it needs Metro.
 
 ```bash
-# Install expo-dev-client if not already present
-npx expo install expo-dev-client
-
-# Build for your target platform
-npx expo run:android   # or
-npx expo run:ios
+npm run android:release
 ```
+
+> **The flows clear the app's data.** Use an emulator whose library you don't need.
 
 ### 3. Add `testID` Props to Components
 
@@ -50,15 +47,16 @@ Maestro can locate elements via text content, accessibility labels, or `testID`.
 ### 4. Running Tests
 
 ```bash
-# Run a single flow
-maestro test e2e/flows/<flow-file>.yaml
+npm run e2e                                    # all flows
+npm run e2e:one e2e/flows/20_daily_review.yaml # one flow
+npm run e2e -- --exclude-tags=online           # without a connection
+npm run e2e -- --exclude-tags=android          # on iOS
 
-# Run all flows
-maestro test e2e/flows/
-
-# Run with a specific device
-maestro test --device emulator-5554 e2e/flows/
+# Two emulators, each running half of the flows
+DEVICE=emulator-5554,emulator-5556 npm run e2e -- --shard-split=2
 ```
+
+Both scripts go through `e2e/run.sh`, which first copies `e2e/fixtures/` to the Downloads folder of the Android devices. Running `maestro test` directly skips that, and the flows that import a backup fail.
 
 ---
 
@@ -68,27 +66,20 @@ maestro test --device emulator-5554 e2e/flows/
 e2e/
   TESTING_STRATEGY.md        # This document
   config.yaml                # Maestro project config
-  flows/
-    01_add_book.yaml         # P0: Add a new book
-    02_view_book_details.yaml # P0: Navigate to book details
-    03_add_insight.yaml      # P0: Add an idea from book details
-    04_delete_book.yaml      # P0: Delete book (cascade)
-    05_edit_book.yaml        # P1: Edit a book
-    06_edit_insight.yaml     # P1: Edit an idea
-    07_cycle_status.yaml     # P1: Cycle book status
-    08_search_insights.yaml  # P1: Search ideas
-    10_recent_activity.yaml  # P2: Recent activity
-    11_empty_states.yaml     # P2: Empty states
-    12_you_tab.yaml          # P2: You tab navigation
-    13_capture_typed.yaml    # P0: Save a typed idea with the ＋ button
-  helpers/
-    add_book.yaml            # Reusable sub-flow: add a book
-    add_insight.yaml         # Reusable sub-flow: add the first idea to a book
+  run.sh                     # Copies the fixtures to the device, runs Maestro
+  flows/                     # One file per user flow, see Critical User Flows
+  helpers/                   # Reusable sub-flows
+    add_book.yaml            # Add the first book by hand
+    add_extra_book.yaml      # Add another book
+    add_insight.yaml         # Add the first idea to a book
+    import_backup.yaml       # Start with the library from a fixture
+    pick_backup.yaml         # Choose a fixture in the system file picker
+  fixtures/                  # Backups with ideas that are already due
 ```
 
 ### Naming Conventions
 
-- Flows are numbered by priority for easy ordering
+- Flows are numbered in the order they were added
 - Filenames use snake_case matching the user flow
 - Reusable sub-flows live in `helpers/` and are invoked via `runFlow`
 
@@ -108,22 +99,42 @@ appId: com.dromediansk.readnest
 
 The flow files are short, so read them for the exact steps. "Insight" is the name in code, "idea" is the name in the app.
 
-| Flow                 | Covers                                                                            |
-| -------------------- | --------------------------------------------------------------------------------- |
-| 01 Add a book        | Shelf → Add your first book → Enter details by hand. Doesn't use the online search |
-| 02 Book details      | Title, author and status on the book page                                         |
-| 03 Add an idea       | From a book page, through to the saved message                                    |
-| 04 Delete a book     | Its ideas are deleted too, and the app returns to Shelf                           |
-| 05 Edit a book       | Changed title on the book page                                                    |
-| 06 Edit an idea      | Changed text on the book page                                                     |
-| 07 Status            | To Read → Reading → Finished, on the book page and on Shelf                       |
-| 08 Search            | Finding one of two ideas, then clearing the search                                |
-| 10 Recent activity   | From You                                                                          |
-| 11 Empty states      | Today, Shelf, Ideas and Recent activity                                           |
-| 12 You               | Reminder setting and privacy policy                                               |
-| 13 Typed capture     | ＋ from Shelf, through to the idea on Ideas                                       |
+| Flow                               | Covers                                                               |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| 01 Add a book                      | Shelf → Add your first book → Enter details by hand                  |
+| 02 Book details                    | Title, author and status on the book page                            |
+| 03 Add an idea                     | From a book page, through to the saved message                       |
+| 04 Delete a book                   | Its ideas are deleted too, and the app returns to Shelf              |
+| 05 Edit a book                     | Changed title on the book page                                       |
+| 06 Edit an idea                    | Changed text on the book page                                        |
+| 07 Status                          | To Read → Reading → Finished, on the book page and on Shelf          |
+| 08 Search                          | Finding one of two ideas, then clearing the search                   |
+| 09 First idea                      | Empty Today → new book → first idea → what Today shows next          |
+| 10 Recent activity                 | From You                                                             |
+| 11 Empty states                    | Today, Shelf, Ideas and Recent activity                              |
+| 12 You                             | Reminder setting, privacy policy, contact and about                  |
+| 13 Typed capture                   | ＋ from Shelf, through to the idea on Ideas                           |
+| 14 Book by title                   | One tap adds the typed title                                         |
+| 15 Capture details                 | Another book, "My idea" and a page number                            |
+| 16 Delete an idea                  | From the book page                                                   |
+| 17 Note and tags                   | Added while editing, then a tag filters Ideas                        |
+| 18 Book form                       | Description, genre and status                                        |
+| 19 Restart                         | Books and ideas are still there after closing the app                |
+| 20 Daily review (`android`)        | Import by merging, Keep, Sharpen, Apply, Let go, Undo, Review 5 more |
+| 21 Experiment (`android`)          | "Did it work?" a week after Apply                                    |
+| 22 Bring back (`android`)          | An idea that was let go                                              |
+| 23 Reminder (`android`)            | Turned on from Today after the first reviews, turned off in You      |
+| 24 Import (`android`)              | Replacing the library                                                |
+| 25 Export (`android`)              | Up to the system share sheet                                         |
+| 26 Find a book (`online`)          | Open Library search while adding a book                              |
+| 27 Fill in (`online`)              | Find online in the form, then Find cover                             |
+| 28 Add while reviewing (`android`) | The saved message doesn't cover the review buttons                   |
 
-**Not covered:** the daily review, because a new idea is only due the next day. `src/components/today/__tests__/TodayScreen.test.tsx` covers it with a fixed date. Barcodes, page scan and reminders are checked by hand.
+Flows tagged `online` use the real Open Library. Flows tagged `android` use the Android file picker, share sheet or notification setup.
+
+**The daily review** needs ideas that are due, and a new one is only due the next day. So flows 20–24 and 28 import a backup from `e2e/fixtures/` through the app's own Import. `src/utils/__tests__/e2eFixtures.test.ts` checks that the app still accepts these files.
+
+**Checked by hand:** scanning a barcode, a reminder arriving, and choosing its time.
 
 ---
 
@@ -143,6 +154,7 @@ The following `testID` props should be added to enable reliable Maestro selector
 | `insight-content-input` | Content TextInput | `src/components/capture/TypeMode.tsx`, `src/components/InsightForm.tsx` |
 | `page-input` | Page TextInput | `src/components/shared/PageField.tsx` |
 | `change-book-button` | Book in the capture header | `app/capture.tsx` |
+| `insight-note-input` | Note TextInput | `src/components/InsightForm.tsx` |
 | `insight-tags-input` | Tags TextInput | `src/components/InsightForm.tsx` |
 | `insight-save-button` | Save header button | `app/books/[id]/insights/[insightId]/edit.tsx` |
 | `insights-search-input` | Search TextInput | `app/(tabs)/ideas.tsx` |
@@ -182,13 +194,10 @@ jobs:
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
 
       - name: Build Android
-        run: npx expo run:android
-
-      - name: Start Metro bundler
-        run: npx expo start &
+        run: npm run android:release
 
       - name: Run E2E tests
-        run: maestro test e2e/flows/
+        run: npm run e2e
 ```
 
 > **Note:** CI setup for iOS requires macOS runners. For Android, consider using [Maestro Cloud](https://cloud.maestro.mobile.dev/) for managed device infrastructure.

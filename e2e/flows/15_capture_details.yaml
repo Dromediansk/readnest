@@ -1,0 +1,22 @@
+appId: com.dromediansk.readnest
+---
+# Another book, "My idea" and a page number in the capture screen.
+- runFlow: ../helpers/add_book.yaml
+- runFlow: ../helpers/add_extra_book.yaml
+- tapOn: "Add an idea"
+- tapOn:
+    id: "change-book-button"
+- tapOn: "Test Book by Test Author"
+- assertVisible: "Change book. Saving into Test Book"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "Idea with details."
+- tapOn: "My idea"
+- tapOn:
+    id: "page-input"
+- inputText: "42"
+- tapOn: "Save"
+- assertVisible: "Saved. Comes back tomorrow."
+- tapOn: "View details for Test Book"
+- assertVisible: ".*Idea with details.*"
+- assertVisible: ".*p. 42.*"

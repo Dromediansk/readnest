@@ -1,0 +1,9 @@
+appId: com.dromediansk.readnest
+---
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- runFlow: ../helpers/add_insight.yaml
+- tapOn: "Delete idea"
+- assertVisible: "Delete idea?"
+- tapOn: "(?i)Delete"
+- assertVisible: "No ideas from this book yet"

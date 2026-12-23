@@ -1,0 +1,21 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# The question after the first reviews turns the reminder on, You turns it off.
+- runFlow: ../helpers/import_backup.yaml
+- tapOn: "Today"
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Keep"
+      - assertVisible: "Kept"
+- assertVisible: "Want a reminder when ideas are ready?"
+- tapOn: "Remind me"
+- assertNotVisible: "Want a reminder when ideas are ready?"
+- tapOn: "You"
+- scrollUntilVisible:
+    element: "Reminder time, 08:00"
+    centerElement: true
+- tapOn: "Daily reminder"
+- assertNotVisible: "Reminder time, 08:00"

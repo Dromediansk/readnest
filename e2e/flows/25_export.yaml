@@ -1,0 +1,14 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# Up to the system share sheet. Closing it ends the export.
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "You"
+- scrollUntilVisible:
+    element: "Export library backup"
+    centerElement: true
+- tapOn: "Export library backup"
+- assertVisible: ".*readnest-backup-.*json.*"
+- back
+- assertVisible: "Backup exported successfully!"

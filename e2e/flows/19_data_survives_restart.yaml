@@ -1,0 +1,12 @@
+appId: com.dromediansk.readnest
+---
+- runFlow: ../helpers/add_book.yaml
+- tapOn: "View details for Test Book"
+- runFlow: ../helpers/add_insight.yaml
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn: "Shelf"
+- assertVisible: "View details for Test Book"
+- tapOn: "Ideas"
+- assertVisible: ".*This is a test idea about the book.*"

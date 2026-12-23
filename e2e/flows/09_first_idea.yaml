@@ -1,0 +1,21 @@
+appId: com.dromediansk.readnest
+---
+# A new reader: from an empty Today to the first idea, adding the book on the way.
+- launchApp:
+    clearState: true
+- tapOn: "Save your first idea"
+- assertVisible: "Which book is it from?"
+- tapOn:
+    id: "book-search-input"
+- inputText: "First Book"
+- tapOn: "Add “First Book” as a new book"
+- assertVisible: "Change book. Saving into First Book"
+- tapOn:
+    id: "insight-content-input"
+- inputText: "My very first idea."
+- tapOn: "Save"
+- assertVisible: "Saved. Comes back tomorrow."
+- assertVisible: "Nothing due yet"
+- assertVisible: "Your next ideas come back tomorrow."
+- assertVisible: "Continue reading"
+- assertVisible: "View details for First Book"

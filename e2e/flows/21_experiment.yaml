@@ -1,0 +1,18 @@
+appId: com.dromediansk.readnest
+tags:
+  - android
+---
+# A week after Apply, Today asks how it went.
+- runFlow:
+    file: ../helpers/import_backup.yaml
+    env:
+      BACKUP: "e2e-experiment.json"
+- tapOn: "Today"
+- assertVisible: "Did it work?"
+- assertVisible: "Read before bed"
+- tapOn: "What happened? (optional)"
+- inputText: "I slept better."
+# The answers stay reachable with the keyboard open.
+- tapOn: "It worked"
+- assertVisible: "Saved"
+- assertNotVisible: "Did it work?"

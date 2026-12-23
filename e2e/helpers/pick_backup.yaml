@@ -1,0 +1,19 @@
+appId: com.dromediansk.readnest
+env:
+  BACKUP: ${BACKUP || "e2e-review.json"}
+---
+# Starts on You, ends on the question about the import mode.
+- scrollUntilVisible:
+    element: "Import library backup"
+    centerElement: true
+- tapOn: "Import library backup"
+- tapOn: "Show roots"
+- waitForAnimationToEnd
+# The id is the row in the drawer. The picker opens where it was last time, so
+# the folder behind the drawer can say "Downloads" too.
+- tapOn:
+    id: "android:id/title"
+    text: "Downloads"
+- assertVisible: "Files in Downloads"
+- tapOn: ${BACKUP}
+- assertVisible: "Import Mode"
