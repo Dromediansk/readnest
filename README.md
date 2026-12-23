@@ -51,3 +51,7 @@ Screens are in `app/`; everything else is in `src/`. The interface says "idea", 
 ## Contact
 
 Questions or feedback: [info@bitloom.sk](mailto:info@bitloom.sk)
+
+## License
+
+The code is licensed under the [GNU GPL v3.0](LICENSE). The Readnest name and logo are not covered by this license.

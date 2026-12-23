@@ -1,6 +1,7 @@
 {
   "name": "readnest",
   "version": "1.2.0",
+  "license": "GPL-3.0-only",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
