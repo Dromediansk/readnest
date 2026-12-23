@@ -6,6 +6,7 @@ import {
   lookupIsbn,
   searchBooks,
 } from "@/utils/bookLookup";
+import { MAX_BOOK_DESCRIPTION_CHARS } from "@/utils/contants";
 import { makeBook } from "@/test-utils/factories";
 
 const fetchMock = jest.fn();
@@ -85,6 +86,10 @@ describe("searchBooks", () => {
     expect(origin + pathname).toBe("https://openlibrary.org/search.json");
     expect(searchParams.get("q")).toBe("atomic hab*");
     expect(searchParams.get("limit")).toBe("10");
+    // Without `key`, Open Library fails when asked for descriptions.
+    expect(searchParams.get("fields")).toBe(
+      "key,title,author_name,cover_i,number_of_pages_median,description",
+    );
     expect(init.headers).toEqual({
       "User-Agent": "Readnest (info@bitloom.sk)",
     });
@@ -110,6 +115,32 @@ describe("searchBooks", () => {
     );
     const [result] = await searchBooks("range");
     expect(result.pageCount).toBe(saved);
+  });
+
+  it.each([
+    ["One.\r\n\r\nTwo. ", "One.\n\nTwo."],
+    [
+      "Story.\r\n\r\n----------\r\nAlso contained in:\r\n[X](https://x)",
+      "Story.",
+    ],
+    ["  ", undefined],
+    [{ value: "Text" }, undefined],
+    [undefined, undefined],
+  ])("reads the description %j", async (found, saved) => {
+    fetchMock.mockReturnValue(
+      respond({ docs: [{ title: "Range", description: found }] }),
+    );
+    const [result] = await searchBooks("range");
+    expect(result.description).toBe(saved);
+  });
+
+  it("shortens a long description to what a book can hold", async () => {
+    const description = "a".repeat(MAX_BOOK_DESCRIPTION_CHARS + 100);
+    fetchMock.mockReturnValue(
+      respond({ docs: [{ title: "Range", description }] }),
+    );
+    const [result] = await searchBooks("range");
+    expect(result.description).toHaveLength(MAX_BOOK_DESCRIPTION_CHARS);
   });
 
   it("moves summaries and workbooks below real books", async () => {
@@ -158,18 +189,33 @@ describe("searchBooks", () => {
 
 describe("lookupIsbn", () => {
   const ISBN = "9780735211292";
+  const FULL = {
+    [`ISBN:${ISBN}`]: {
+      title: "Atomic Habits",
+      authors: [{ name: "James Clear" }],
+      number_of_pages: 320,
+      cover: { medium: "http://covers.openlibrary.org/b/id/7-M.jpg" },
+    },
+  };
+
+  type Answers = { record?: unknown; byIsbn?: unknown; byTitle?: unknown };
+
+  /** An Error rejects, a function runs as is, anything else is the body. */
+  const answer = ({ record = {}, byIsbn, byTitle }: Answers) =>
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      const { pathname, searchParams } = new URL(url);
+      const body =
+        pathname === "/api/books"
+          ? record
+          : searchParams.get("q") === `isbn:${ISBN}`
+            ? (byIsbn ?? { docs: [] })
+            : (byTitle ?? { docs: [] });
+      if (body instanceof Error) return Promise.reject(body);
+      return typeof body === "function" ? body(url, init) : respond(body);
+    });
 
   it("reads a full record", async () => {
-    fetchMock.mockReturnValue(
-      respond({
-        [`ISBN:${ISBN}`]: {
-          title: "Atomic Habits",
-          authors: [{ name: "James Clear" }],
-          number_of_pages: 320,
-          cover: { medium: "http://covers.openlibrary.org/b/id/7-M.jpg" },
-        },
-      }),
-    );
+    answer({ record: FULL });
     expect(await lookupIsbn(ISBN)).toEqual({
       title: "Atomic Habits",
       author: "James Clear",
@@ -177,25 +223,42 @@ describe("lookupIsbn", () => {
       cover: "https://covers.openlibrary.org/b/id/7-M.jpg",
       isbn: ISBN,
     });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("adds the description found by ISBN", async () => {
+    answer({
+      record: FULL,
+      byIsbn: { docs: [{ title: "Atomic Habits", description: "Tiny." }] },
+    });
+    expect((await lookupIsbn(ISBN))?.description).toBe("Tiny.");
+  });
+
+  it("finds the book when the description search fails", async () => {
+    answer({ record: FULL, byIsbn: new Error("500") });
+    const result = await lookupIsbn(ISBN);
+    expect(result?.title).toBe("Atomic Habits");
+    expect(result?.description).toBeUndefined();
+  });
+
+  it("waits at most 2.5 seconds for a description", async () => {
+    jest.useFakeTimers();
+    answer({ record: FULL, byIsbn: hang });
+    const lookup = lookupIsbn(ISBN);
+    await jest.advanceTimersByTimeAsync(2500);
+    expect((await lookup)?.title).toBe("Atomic Habits");
+    jest.useRealTimers();
   });
 
   it("fills in a missing author and cover from a title search", async () => {
-    fetchMock
-      .mockReturnValueOnce(
-        respond({ [`ISBN:${ISBN}`]: { title: "Atomic Habits" } }),
-      )
-      .mockReturnValueOnce(
-        respond({
-          docs: [
-            {
-              title: "Atomic Habits",
-              author_name: ["James Clear"],
-              cover_i: 5,
-            },
-          ],
-        }),
-      );
+    answer({
+      record: { [`ISBN:${ISBN}`]: { title: "Atomic Habits" } },
+      byTitle: {
+        docs: [
+          { title: "Atomic Habits", author_name: ["James Clear"], cover_i: 5 },
+        ],
+      },
+    });
     expect(await lookupIsbn(ISBN)).toEqual({
       title: "Atomic Habits",
       author: "James Clear",
@@ -205,26 +268,26 @@ describe("lookupIsbn", () => {
   });
 
   it("doesn't borrow details from a different book", async () => {
-    fetchMock
-      .mockReturnValueOnce(respond({ [`ISBN:${ISBN}`]: { title: "Range" } }))
-      .mockReturnValueOnce(
-        respond({ docs: [{ title: "Range Rover", author_name: ["A"] }] }),
-      );
+    answer({
+      record: { [`ISBN:${ISBN}`]: { title: "Range" } },
+      byTitle: { docs: [{ title: "Range Rover", author_name: ["A"] }] },
+    });
     expect(await lookupIsbn(ISBN)).toEqual({ title: "Range", isbn: ISBN });
   });
 
   it("still returns the title when that search fails", async () => {
-    fetchMock
-      .mockReturnValueOnce(respond({ [`ISBN:${ISBN}`]: { title: "Range" } }))
-      .mockReturnValueOnce(Promise.reject(new Error("Offline")));
+    answer({
+      record: { [`ISBN:${ISBN}`]: { title: "Range" } },
+      byTitle: new Error("Offline"),
+    });
     expect(await lookupIsbn(ISBN)).toEqual({ title: "Range", isbn: ISBN });
   });
 
   it("returns null for an unknown book and fails when offline", async () => {
-    fetchMock.mockReturnValueOnce(respond({}));
+    answer({ record: {} });
     expect(await lookupIsbn(ISBN)).toBeNull();
 
-    fetchMock.mockReturnValueOnce(Promise.reject(new Error("Offline")));
+    answer({ record: new Error("Offline"), byIsbn: new Error("Offline") });
     await expect(lookupIsbn(ISBN)).rejects.toThrow("Offline");
   });
 });
@@ -265,6 +328,11 @@ describe("createBook", () => {
       finishedAt: null,
       insightIds: [],
     });
+  });
+
+  it("saves the description", () => {
+    const book = createBook({ title: "Range", description: "Text" }, "to-read");
+    expect(book.description).toBe("Text");
   });
 
   it("keeps lengths the edit form accepts", () => {
