@@ -68,37 +68,38 @@ export const ExperimentCard = ({
           maxLength={MAX_INSIGHT_CONTENT_CHARS}
           className="rounded-control border border-border bg-surface px-card py-field text-base font-sans text-text"
         />
-      </KeyboardAwareScrollView>
 
-      <View className="flex-row gap-3 px-card pb-card pt-2">
-        {ANSWERS.map(({ value, label }) => {
-          const isPrimary = value === "worked";
-          return (
-            <Pressable
-              key={value}
-              onPress={() => onAnswer(value, reflection)}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityHint={
-                value === "notyet" ? "Asks again in a week" : undefined
-              }
-              className={`flex-1 justify-center rounded-control border px-1 py-button ${
-                isPrimary
-                  ? "border-brand bg-brand"
-                  : "border-border bg-surface active:bg-surface-muted"
-              }`}
-            >
-              <Text
-                className={`text-center text-sm font-sansSemibold ${
-                  isPrimary ? "text-text-inverse" : "text-text"
+        {/* Next to the field, so the keyboard doesn’t cover them. */}
+        <View className="flex-row gap-3">
+          {ANSWERS.map(({ value, label }) => {
+            const isPrimary = value === "worked";
+            return (
+              <Pressable
+                key={value}
+                onPress={() => onAnswer(value, reflection)}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityHint={
+                  value === "notyet" ? "Asks again in a week" : undefined
+                }
+                className={`flex-1 justify-center rounded-control border px-1 py-button ${
+                  isPrimary
+                    ? "border-brand bg-brand"
+                    : "border-border bg-surface active:bg-surface-muted"
                 }`}
               >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+                <Text
+                  className={`text-center text-sm font-sansSemibold ${
+                    isPrimary ? "text-text-inverse" : "text-text"
+                  }`}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </KeyboardAwareScrollView>
     </View>
   );
 };
