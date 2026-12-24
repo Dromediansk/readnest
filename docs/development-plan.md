@@ -3,12 +3,12 @@
 What to build, in what order, and the rules to follow while building it. The reasoning,
 mockups and business case are in [`product-direction.html`](./product-direction.html) (Revision 3).
 
-**Status:** proposal. Nothing here is built yet unless it is listed under [Current state](#current-state).
+**Status (24 December 2026):** [MVP step 1](./superpowers/specs/2026-12-22-readnest-mvp-design.md) is
+built and merged as version 1.2.0, except page scan, which is postponed. It took the daily review
+from M1, barcodes from M2, and navigation and covers from M3. What is left before it can be released
+is under [MVP step 1: what is left](#mvp-step-1-what-is-left).
 
-**In progress (December 2026):** [MVP step 1](./superpowers/specs/2026-12-22-readnest-mvp-design.md)
-takes the daily review from M1, page scan and barcodes from M2, and navigation and covers from M3.
-Where that design differs from this plan, it wins. M1's analytics isn't part of it and is still
-needed before a beta.
+Where the step 1 design differs from this plan, the design wins.
 
 **Marking:** items tagged _(default)_ are not in the product direction. They are engineering
 choices made here to fill a gap, and can be changed freely.
@@ -37,15 +37,50 @@ When a feature doesn't serve the loop for a single reader, it waits until after 
 
 ## Current state
 
-| Area                         | Today                                                           | Consequence                                           |
-| ---------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
-| Storage                      | Zustand + AsyncStorage (`books-store-v1`, `insights-store-v1`)  | Neither store sets a persist `version` or `migrate`   |
-| Backup                       | JSON, `CURRENT_FORMAT_VERSION = 1` in `src/utils/backup.ts`     | Older app versions reject files with a higher version |
-| Insight                      | `id`, `bookId`, `tags`, `content`, `createdAt`                  | No review, kind, source or page data                  |
-| Book                         | Fixed genre list; `cover` exists in the type but is never shown | Backup import rejects any genre outside `BOOK_GENRES` |
-| Tabs                         | Library, Insights, Timeline, More                               | No daily review                                       |
-| Theme                        | Locked to light in `app.json`                                   | No dark mode                                          |
-| Backend, accounts, analytics | None                                                            | Gates can't be measured yet                           |
+Checked against the code on 24 December 2026.
+
+| Area              | Today                                                                                                | Consequence                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Storage           | Zustand + AsyncStorage. Books and insights are at persist `version` 1, with a migration from 1.0.0   | The next change of shape needs version 2                     |
+| Settings          | `settings-store-v1`: reminder and last typed kind                                                    | Belongs to the phone, not part of backups                    |
+| Backup            | JSON, `CURRENT_FORMAT_VERSION = 2`. Version 1 files still import                                     | Older app versions reject files with a higher version        |
+| Insight           | Has `kind`, `source`, `page`, `note`, `review`, `experiment`, `updatedAt`                            | `kind` is `quote` or `idea`. Nothing sets `source: scan` yet |
+| Book              | Has `cover`, `isbn`, `pageCount`, and a description from Open Library. The genre list is still fixed | Backup import rejects any genre outside `BOOK_GENRES`        |
+| Tabs              | Today, Shelf, ＋, Ideas, You                                                                         | Matches M3, except that "Mind" is called "Ideas"             |
+| Outside services  | Open Library for books. Google ML Kit, which reads barcodes on Android, sends Google diagnostics     | Both are in the privacy policy                               |
+| Theme             | Locked to light in `app.json`                                                                        | No dark mode                                                 |
+| Backend, accounts | None                                                                                                 | Expected before M4                                           |
+| Analytics         | None                                                                                                 | Gates can't be measured yet                                  |
+| iOS               | Never tested with these features                                                                     | Step 1 is Android only                                       |
+
+## MVP step 1: what is left
+
+The design's own checklist is in [Done when](./superpowers/specs/2026-12-22-readnest-mvp-design.md#done-when).
+
+**Check on a phone** (as far as the repository records, none of this has been done yet)
+
+- [ ] Scan the barcode of a real book
+- [ ] A reminder arrives on a day with something due, and none on a day without
+- [ ] Update an installed 1.0.0 with a real library to 1.2.0, and compare the book and idea counts
+- [ ] Capture and review with TalkBack
+
+**Release**
+
+- [ ] New store build. `expo-camera`, `expo-image` and `expo-notifications` can't arrive over the air
+- [ ] Publish the privacy policy in English and Slovak in `bitloom_portfolio`, from [`privacy-update-1.2.0.md`](./privacy-update-1.2.0.md)
+- [ ] Fill in the Play data safety form. The answer is no longer "no data collected", because of ML Kit
+
+**Known gaps in the app**
+
+- Screen readers announce an idea in a list as "Edit idea", without its text
+- What the reader wrote for Apply and "Did it work?" can't be seen again after answering
+- Notes stop at 3,000 characters without a warning
+- One idea with a missing date or book blocks the import of a whole backup
+
+**Decide:** what follows page scan. See [Open decisions](#open-decisions).
+
+Step 2 (book summary, speech, dark mode) is only an [outline](./superpowers/specs/2026-12-22-readnest-mvp-design.md#step-2).
+It gets its own design after step 1 has been used for a while.
 
 ## Build order
 
@@ -54,95 +89,43 @@ When a feature doesn't serve the loop for a single reader, it waits until after 
 > to a daily review of their own ideas? The backend waits until there is evidence that they do.
 > Milestones have no dates, because the dates in Chapter X assume the other order.
 
-| Milestone                  | Contents                                                                  | Needs a backend            |
-| -------------------------- | ------------------------------------------------------------------------- | -------------------------- |
-| **M1: Daily Nest**         | Review schedule, Today screen, morning notification, analytics            | No (hosted analytics only) |
-| **M2: Fast capture**       | ISBN barcode, page scan, insight kinds and page numbers                   | No                         |
-| **M3: Beta polish**        | Dark mode, covers, onboarding, imports, new navigation                    | No                         |
-| **M4: Voice + AI gateway** | On-device transcription, AI cleanup, suggested themes                     | Yes, first one             |
-| **M5: Accounts + sync**    | SQLite, optional sign-in, sync, widgets, share cards, open-source release | Yes                        |
-| **Gate 1**                 | Decide whether to continue                                                |                            |
-| **M6: Stage 2**            | Ask your library, coach, Book Memos, companions, Idea Map signals         | Yes                        |
-| **Gate 2**                 | Decide whether to continue                                                |                            |
-| **M7: Stage 3**            | Idea Map v1, Plus, Reading Wrapped                                        | Yes                        |
+| Milestone                  | Contents                                                                  | Needs a backend            | Status (24 December 2026)                                          |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------ |
+| **M1: Daily Nest**         | Review schedule, Today screen, morning notification, analytics            | No (hosted analytics only) | Built, except analytics                                            |
+| **M2: Fast capture**       | ISBN barcode, page scan, insight kinds and page numbers                   | No                         | Built, except page scan (postponed)                                |
+| **M3: Beta polish**        | Dark mode, covers, onboarding, imports, new navigation                    | No                         | Navigation and covers built. Dark mode, onboarding and imports not |
+| **M4: Voice + AI gateway** | On-device transcription, AI cleanup, suggested themes                     | Yes, first one             | Not started                                                        |
+| **M5: Accounts + sync**    | SQLite, optional sign-in, sync, widgets, share cards, open-source release | Yes                        | Not started. The licence is chosen                                 |
+| **Gate 1**                 | Decide whether to continue                                                |                            |                                                                    |
+| **M6: Stage 2**            | Ask your library, coach, Book Memos, companions, Idea Map signals         | Yes                        |                                                                    |
+| **Gate 2**                 | Decide whether to continue                                                |                            |                                                                    |
+| **M7: Stage 3**            | Idea Map v1, Plus, Reading Wrapped                                        | Yes                        |                                                                    |
 
 Run M1 and M2 with a beta group of 30–50 readers. If hardly anyone in the beta returns to the
-Daily Nest, fix that before starting M4. Spike page scan during M1: it is the largest technical unknown.
+Daily Nest, fix that before starting M4. The beta needs analytics first, or its result can't be measured.
 
 ## M1: Daily Nest
 
 **Goal:** a reader opens the app in the morning, reviews a few of their own ideas in about
 90 seconds, and leaves.
 
-### Data
+### Built in step 1
 
-```ts
-// src/types/insight.ts
-export type ReviewOutcome = "keep" | "sharpen" | "apply" | "letgo";
+The types are in `src/types/insight.ts`, the schedule and card selection in `src/utils/review.ts`, and
+the reminder in `src/utils/reminderPlan.ts` and `src/utils/reminders.ts`. The rules are in the
+[step 1 design](./superpowers/specs/2026-12-22-readnest-mvp-design.md#today). It changed this plan's original version in these ways:
 
-export type InsightReview = {
-  step: number; // index of the next review in the schedule
-  dueAt: string | null; // null = no longer scheduled
-  lastReviewedAt?: string;
-  lastOutcome?: ReviewOutcome;
-};
+- **Sharpen adds a note** under the original. A review never changes the content.
+- **Due dates are calendar dates** (`YYYY-MM-DD`), not timestamps.
+- **New ideas come before overdue old ones**, so "Comes back tomorrow" holds with a large library.
+- **Old ideas return more slowly:** 5 on the day of the update, then 2 a day, instead of 5 a day.
+- **"Review 5 more"** appears when more ideas are due. The size of the backlog is never shown.
+- **An experiment can be answered "Not yet"**, which asks again in 7 days.
+- **Reminders are planned 14 days ahead** and then stop, if the app isn't opened.
 
-export type InsightExperiment = {
-  note: string;
-  startedAt: string;
-  reflectAt: string;
-  reflection?: string;
-};
+Unchanged: up to 5 cards a day, reviews on days 1, 3, 7 and 16 after capture, then the gap doubles up to 180 days.
 
-export type Insight = {
-  // ...existing fields
-  updatedAt?: string;
-  review?: InsightReview;
-  experiment?: InsightExperiment;
-};
-```
-
-This is simpler than the model in Chapter VII. `interval` and `ease` are left out until there is
-outcome data to tune them with. `experiment` replaces `appliedAs`.
-
-### Schedule
-
-- Reviews fall on days **1, 3, 7 and 16** after capture, so the gaps are 1, 2, 4 and 9 days.
-- After day 16, double the previous gap each time (18, 36, …), up to 180 days. _(default)_
-- Count each gap from the day the review happened, so a late review doesn't cause a pile-up. _(default)_
-- "Day" means the user's local calendar day, not 24 hours. _(default)_
-
-| Outcome | Effect                                                                            |
-| ------- | --------------------------------------------------------------------------------- |
-| Keep    | Move to the next step                                                             |
-| Sharpen | Save the rewritten content, then treat as Keep                                    |
-| Apply   | Ask for a short experiment note, set `reflectAt` 7 days ahead, then treat as Keep |
-| Let go  | Set `dueAt` to `null`. **The insight is not deleted** and stays in the library    |
-
-### Today screen
-
-- Show up to **5** due cards, most overdue first, with insights from books being read first on ties. _(default)_
-- Each card shows the content, the book title and when it was captured.
-- Due experiments appear as a "Did it work?" card.
-- States to design: cards due, all done, nothing due yet, no insights at all.
-- Today becomes the first tab. The rest of the navigation changes in M3.
-
-### Notification
-
-- One local notification a day through `expo-notifications`, opt-in, 8:00 by default.
-- Ask for permission after the first completed review, not at launch. _(default)_
-- Don't send one when nothing is due. Reschedule whenever due dates change.
-
-### Migration
-
-- Set `version` and `migrate` on the insights store.
-- Give existing insights a `review`, and **spread their first due dates** at up to 5 per day.
-  Otherwise the whole library is due on the first morning. _(default)_
-- Raise `CURRENT_FORMAT_VERSION` to 2. Version 1 files must still import, with a schedule added.
-- `validateBackup` must check the new fields when present, and not require them.
-- Replace and merge imports must both keep review state.
-
-### Analytics
+### Analytics (not built)
 
 | Event                 | Properties              |
 | --------------------- | ----------------------- |
@@ -160,49 +143,62 @@ store data-safety forms must change **in the same release**.
 
 ### Done when
 
-- [ ] Schedule logic is pure functions in `src/utils/`, tested for late reviews, midnight and time-zone changes
-- [ ] Upgrading from the current release keeps every book and insight
-- [ ] Version 1 and version 2 backups both import, in replace and merge modes
-- [ ] The review works offline and with a screen reader
-- [ ] Analytics can be switched off, and no event contains note content
-- [ ] A Maestro flow covers capture → review → all done
+- [ ] Schedule logic is pure functions in `src/utils/`, tested for late reviews, midnight and time-zone changes.
+      _Only a test for the phone changing time zone is missing_
+- [ ] Upgrading from the current release keeps every book and insight.
+      _Covered by tests, but not tried on an installed 1.0.0_
+- [x] Version 1 and version 2 backups both import, in replace and merge modes
+- [ ] The review works offline and with a screen reader. _Offline checked on an emulator, screen reader not_
+- [ ] Analytics can be switched off, and no event contains note content. _Not built_
+- [x] Maestro flows cover capture and review → all done. _Separate flows, because a new idea is only due the
+      next day. They ran on an Android emulator, not in CI_
 
 ## M2: Fast capture
 
 **Goal:** median time from tapping ＋ to a saved insight is under 5 seconds.
 
-**Barcode add**
+**Barcode add: built in step 1**
 
-- Scan an ISBN with `expo-camera`, then look it up in Open Library, with Google Books as the fallback.
-- Pre-fill title, author, cover, page count and subjects. The current form stays as the fallback
-  for books that aren't found, or when offline.
-- Detect a book that is already in the library by ISBN.
-- The lookup sends the ISBN to a third party, so the privacy policy must say so in this release.
+- Scans an ISBN with `expo-camera` and looks it up in Open Library. Title search uses the same source.
+- Fills in title, author, cover, page count and description. Adding a title alone always works, also offline.
+- Recognises a book that is already in the library.
+- Google Books was left out, because it needs a key inside the app. Subjects aren't saved yet.
+- Known weakness: Open Library finds few Slovak and Czech books.
 
-**Page scan**
+**Page scan: postponed**
 
-- Take a photo, recognise the text on the device (Apple Vision / ML Kit), swipe over the passage, save.
+The [test on real pages](./superpowers/specs/2026-12-22-readnest-mvp-design.md#result-of-the-test-22-december-2026-not-passed)
+on 22 December 2026 passed 7 of 10 pages at best, and 8 were needed. Recognition was fast and worked
+offline, but it dropped hyphens at line ends and failed both Slovak pages (ť and ľ came out as t and l).
+If it is picked up again:
+
+- Take a photo, recognise the text on the device, select the passage, save.
 - Default to the book currently being read. Read the page number from the photo when possible.
 - Discard the photo after the text is extracted. _(default)_
-- The spike should answer: which module works with Expo SDK 57, accuracy on curved pages and in dim
-  light, language support, and how the swipe selection feels.
+- Update the privacy policy in the same release. The text is ready in `privacy-update-1.2.0.md`.
 
-**Data:** add to `Insight` `kind` (`quote | idea | question | action`), `source`
-(`typed | scan | voice | import | share`) and `location` (`page`, `chapter`). Add to `Book` `isbn`,
-`pageCount` and `subjects`, and use the existing `cover` field for the cover image. Existing insights
-default to `idea` and `typed`.
+**Data:** `kind`, `source`, `page`, `isbn` and `pageCount` are built. Still open from the original plan: the
+kinds `question` and `action`, the sources `voice`, `import` and `share`, `chapter`, and `subjects` on `Book`.
+Add each one together with the feature that needs it. Insights from before 1.2.0 have no `kind`.
 
 ## M3: Beta polish
 
-- **Navigation:** Today · Shelf · ＋ · Mind · You. Library becomes Shelf, Insights becomes Mind,
-  Timeline and More merge into You.
+**Built in step 1**
+
+- **Navigation:** Today · Shelf · ＋ · Ideas · You. Ideas becomes Mind once it can answer questions.
+- **Shelf:** covers and idea counts.
+
+**Not built**
+
 - **Onboarding:** pick a book that changed your thinking → write one idea you remember → see when it
-  comes back. Under 2 minutes, no account. Voice input joins in M4.
-- **Dark mode:** `src/utils/colors.ts` has light values only and needs a second set.
-- **Shelf:** covers, page progress and idea counts.
-- **Genres:** replace the fixed picker with subjects. Keep reading `genre` from old backups.
+  comes back. Under 2 minutes, no account. Voice input joins in M4. Today only shows a one-line
+  explanation and "Save your first idea" when the library is empty.
+- **Dark mode:** `src/utils/colors.ts` has light values only and needs a second set. Planned for step 2.
+- **Shelf:** page progress.
+- **Genres:** replace the fixed picker with subjects. Keep reading `genre` from old backups. New books
+  found online already get `Unknown`.
 - **Imports:** Kindle `My Clippings.txt` first, then Goodreads and StoryGraph CSV. Spread review dates
-  as in the M1 migration.
+  as in the update from 1.0.0 (`spreadReviews`).
 
 ## M4: Voice and the AI gateway
 
@@ -222,8 +218,8 @@ default to `idea` and `typed`.
 - Deletes must sync, so they need tombstones. `Insight.updatedAt` is needed to resolve conflicts.
 - Account deletion must be available in the app and must delete server data.
 - Home and lock-screen widgets, share cards, share extension.
-- Open-source release: check the git history for secrets, then add a licence, contribution guide and
-  trademark note. The backend, prompts and Idea Map data stay in a separate private repository.
+- Open-source release: check the git history for secrets, then add a contribution guide and trademark
+  note. The licence, GPL-3.0, and a readme are in place. The backend, prompts and Idea Map data stay in a separate private repository.
 
 ## After Gate 1
 
@@ -257,8 +253,8 @@ Because of the fallback, the app must always be able to run without the backend.
 
 ## Engineering notes
 
-- **Native modules can't ship over the air.** `expo-notifications`, `expo-camera`, text recognition and
-  SQLite each need a new store build. `runtimeVersion` follows `appVersion`, so raise the app version
+- **Native modules can't ship over the air.** Text recognition, speech and SQLite would each need a new
+  store build. `runtimeVersion` follows `appVersion`, so raise the app version
   whenever native code changes. Otherwise an `eas update` can reach builds that lack the module.
 - **Every change to `Book` or `Insight`** needs four things together: the type, a store migration,
   a `CURRENT_FORMAT_VERSION` bump with `validateBackup`, and tests using an old backup file.
@@ -267,18 +263,21 @@ Because of the fallback, the app must always be able to run without the backend.
 
 ## Open decisions
 
-| Decision                                              | Recommendation                                                                                                                           | Needed before |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Gates, fallback, and weekly hours and money to invest | Agree and write down                                                                                                                     | M1            |
-| Analytics tool                                        | Privacy-friendly; PostHog or TelemetryDeck. Check that it can report D30 retention                                                       | M1            |
-| Text recognition module                               | Decide from the spike                                                                                                                    | M2            |
-| Monthly AI cap and who pays                           | About $0.20 per active reader per month (estimate)                                                                                       | M4            |
-| Backend stack and AI providers                        | Managed services                                                                                                                         | M4            |
-| Licence                                               | GPL-3.0 or AGPL-3.0, after legal advice on app stores. Outside contributions need a contributor agreement if we want to keep full rights | M5            |
-| Stage 2 titles, communities and authors               | Start outreach during M1                                                                                                                 | M6            |
+| Decision                                              | Recommendation                                                                                                                                                      | Needed before |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Gates, fallback, and weekly hours and money to invest | Agree and write down                                                                                                                                                | A beta        |
+| Analytics tool                                        | Privacy-friendly; PostHog or TelemetryDeck. Check that it can report D30 retention                                                                                  | A beta        |
+| What follows page scan                                | Use step 1 for a while, then choose between speech and another try at page scan in the step 2 design. Slovak pages need better recognition than `rn-mlkit-ocr` gave | Step 2        |
+| Monthly AI cap and who pays                           | About $0.20 per active reader per month (estimate)                                                                                                                  | M4            |
+| Backend stack and AI providers                        | Managed services                                                                                                                                                    | M4            |
+| Outside contributions                                 | GPL-3.0 is chosen. Get legal advice on app stores. A contributor agreement is needed if we want to keep full rights                                                 | M5            |
+| Stage 2 titles, communities and authors               | Start outreach during M1                                                                                                                                            | M6            |
 
-## Documents that still describe the old direction
+## Documents that are out of date
 
-`docs/guidelines.md` and `docs/roadmap.md` describe a local-first app with no backend. Until they
-are updated, this plan takes precedence for new work. The privacy policy is accurate today and must
-change with the M1 release.
+- `docs/guidelines.md` and `docs/roadmap.md` describe the previous direction: no backend, and a paid tier as
+  the next phase. This plan takes precedence for new work.
+- `docs/google-play-submission-report.md` was written for 1.0.0. Its data safety answer ("everything: None")
+  is wrong for 1.2.0. Use `docs/privacy-update-1.2.0.md`.
+
+The privacy policy in the app and in `docs/privacy.html` matches 1.2.0. It must change again with analytics or page scan.

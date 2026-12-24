@@ -103,6 +103,8 @@ On 10 of the reader's own pages, **7 pass at best, and 8 were needed**:
 | 2 Slovak, on paper     | Both fail. ť and ľ mostly come out as t and l ("robiť" → "robit"), so a passage needs 3 to 5 corrections or more                                  |
 | 1 Kindle cover         | No passage to test. Counted as not passed                                                                                                         |
 
+**Decision:** page scan is postponed, and 1.2.0 ships without it (pull request #13). The parts of this document about scanning pages describe what was planned, not what the app does. Capture opens in typing.
+
 If page scan is built:
 
 - the plan's rule for joining words needs a hyphen that is no longer in the text. A word list could rejoin most of them; word positions don't help
@@ -363,14 +365,16 @@ Set the iOS camera text, keep `RECORD_AUDIO` out of the Android build (`expo-cam
 
 ## Done when
 
-- [ ] A book can be added by barcode, by title search, and with no connection
-- [ ] The page scan test passed on Miroslav's books
-- [ ] Updating from 1.0.0 keeps every book and insight
-- [ ] Capture and review work in flight mode and with a screen reader
-- [ ] Reminders arrive only on days with something due
-- [ ] No photo remains on the phone after capture
-- [ ] The privacy policy matches what the app does
-- [ ] Lint and tests pass
+Checked against the code on 24 December 2026. What is left is listed in the [plan](../../development-plan.md#mvp-step-1-what-is-left).
+
+- [ ] A book can be added by barcode, by title search, and with no connection. _Built and tested, but no real barcode has been scanned_
+- [ ] The page scan test passed on Miroslav's books. _Not passed, postponed_
+- [ ] Updating from 1.0.0 keeps every book and insight. _Covered by tests, not tried on an installed 1.0.0_
+- [ ] Capture and review work in flight mode and with a screen reader. _Offline use checked on an emulator, screen reader not_
+- [ ] Reminders arrive only on days with something due. _Planning is tested, arrival on a phone is not_
+- [x] No photo remains on the phone after capture. _The app takes no photos: the camera only reads barcodes_
+- [x] The privacy policy matches what the app does. _In the app and `docs/privacy.html`. The public page is a separate step_
+- [x] Lint and tests pass
 
 ## Differences from the plan
 
